@@ -102,7 +102,7 @@ export function AdminMfaSection() {
     <Card className="mt-6 p-4">
       <div className="flex items-center gap-2">
         {status?.habilitado ? (
-          <ShieldCheck className="h-5 w-5 text-green-600" />
+          <ShieldCheck className="h-5 w-5 text-success" />
         ) : (
           <Shield className="h-5 w-5 text-muted-foreground" />
         )}
@@ -129,13 +129,13 @@ export function AdminMfaSection() {
             : "Obrigatório para administradores. Escaneie o QR no autenticador uma única vez para liberar o painel."}
       </p>
 
-      {message && <p className="mt-3 text-sm text-green-700">{message}</p>}
+      {message && <p className="mt-3 text-sm text-[#1D5E39]">{message}</p>}
       {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
 
       {backupCodes && (
-        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
-          <p className="text-sm font-medium text-amber-900">Códigos de backup (guarde agora)</p>
-          <p className="mt-1 text-xs text-amber-800">
+        <div className="mt-4 rounded-lg border bg-[#FBEFC8] p-3">
+          <p className="text-sm font-medium text-[#5A4200]">Códigos de backup (guarde agora)</p>
+          <p className="mt-1 text-xs text-[#6A4E00]">
             Cada código só pode ser usado uma vez. Esta lista não volta a aparecer nesta tela.
           </p>
           <div className="mt-2 grid grid-cols-2 gap-1 font-mono text-sm">

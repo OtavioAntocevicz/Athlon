@@ -4,38 +4,49 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: "#FDF8F3",
+        /* V3 Clube: madeira de quadra + linha dourada (cores da logo) */
+        background: "#F3F2EF",
+        ink: "#24160F",
+        wood: {
+          DEFAULT: "#4A2E20",
+          dark: "#2E1C13",
+        },
         primary: {
-          DEFAULT: "#5C3D2E",
+          DEFAULT: "#4A2E20",
           foreground: "#FFFFFF",
         },
         accent: {
           DEFAULT: "#E8B84A",
-          foreground: "#5C3D2E",
-          strong: "#96661F",
+          foreground: "#2E1C13",
+          strong: "#8A5A12",
         },
-        destructive: "#C94C4C",
-        success: "#3D8B5F",
+        destructive: "#C0392B",
+        success: "#2E7D4F",
+        info: "#2F64B8",
         muted: {
-          DEFAULT: "#F5EDE4",
-          foreground: "#8B7355",
+          DEFAULT: "#ECE8E3",
+          foreground: "#6E625A",
         },
         card: "#FFFFFF",
+        line: "#D8D2CB",
       },
       borderRadius: {
-        lg: "12px",
-        xl: "16px",
+        lg: "14px",
+        xl: "20px",
+        "2xl": "24px",
+        "3xl": "28px",
       },
       boxShadow: {
-        brand: "0 6px 16px -4px rgba(92, 61, 46, 0.18)",
-        "brand-lg": "0 14px 32px -8px rgba(92, 61, 46, 0.24)",
-        "brand-card":
-          "0 2px 6px rgba(92, 61, 46, 0.08), 0 8px 24px -4px rgba(92, 61, 46, 0.22)",
-        "brand-card-hover":
-          "0 4px 10px rgba(92, 61, 46, 0.1), 0 16px 36px -6px rgba(92, 61, 46, 0.3)",
+        brand: "0 1px 2px rgba(46, 28, 19, 0.08)",
+        "brand-lg": "0 10px 24px -10px rgba(46, 28, 19, 0.45)",
+        "brand-card": "0 1px 0 rgba(46, 28, 19, 0.05)",
+        "brand-card-hover": "0 1px 0 rgba(46, 28, 19, 0.05)",
+        dock: "0 10px 24px -10px rgba(46, 28, 19, 0.6)",
+        sheet: "0 -12px 40px rgba(46, 28, 19, 0.25)",
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
+        display: ['"Big Shoulders"', "Inter", "system-ui", "sans-serif"],
       },
       maxWidth: {
         mobile: "430px",

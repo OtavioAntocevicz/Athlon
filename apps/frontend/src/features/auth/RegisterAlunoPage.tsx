@@ -79,12 +79,12 @@ export function RegisterAlunoPage() {
     <div className="flex min-h-screen flex-col bg-background px-6 py-8">
       <button
         onClick={() => navigate("/login/aluno")}
-        className="mb-6 flex items-center gap-2 text-sm text-muted-foreground"
+        className="mb-6 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
       >
         <ArrowLeft className="h-4 w-4" /> Voltar
       </button>
 
-      <h1 className="text-2xl font-bold text-primary">Criar conta de Aluno</h1>
+      <h1 className="num text-[40px] leading-none text-ink">Criar conta de Aluno</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Depois do cadastro, entre com seu e-mail e senha e confirme o e-mail para entrar na turma.
       </p>
@@ -174,7 +174,7 @@ export function RegisterAlunoPage() {
           </p>
         )}
 
-        {sucesso && <p className="text-sm text-green-700">{sucesso}</p>}
+        {sucesso && <p className="text-sm text-[#1D5E39]">{sucesso}</p>}
         {error && <p className="text-sm text-destructive">{error}</p>}
 
         <Button type="submit" size="lg" disabled={isSubmitting}>

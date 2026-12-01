@@ -104,7 +104,7 @@ export function EsqueciSenhaPage({
         <PageEnter>
           <div className="flex flex-col items-center pt-12 text-center">
             <CheckCircle2 className="h-14 w-14 text-accent" strokeWidth={1.75} />
-            <h1 className="mt-6 text-2xl font-bold text-primary">Senha redefinida</h1>
+            <h1 className="mt-6 num text-[40px] leading-none text-ink">Senha redefinida</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Sua nova senha foi salva. Agora você já pode entrar na sua conta.
             </p>
@@ -123,7 +123,7 @@ export function EsqueciSenhaPage({
         <button
           type="button"
           onClick={() => (step === "codigo" ? setStep("email") : navigate(loginPath))}
-          className="mb-6 flex items-center gap-2 text-sm text-muted-foreground"
+          className="mb-6 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
         >
           <ArrowLeft className="h-4 w-4" /> {step === "codigo" ? "Voltar" : "Voltar ao login"}
         </button>
@@ -132,7 +132,7 @@ export function EsqueciSenhaPage({
       </PageEnter>
 
       <PageEnter delay={70}>
-        <h1 className="mt-8 text-2xl font-bold text-primary">{title}</h1>
+        <h1 className="mt-8 num text-[40px] leading-none text-ink">{title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {step === "email"
             ? "Enviaremos um código de 6 dígitos para o seu e-mail cadastrado"

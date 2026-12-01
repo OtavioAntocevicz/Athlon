@@ -36,7 +36,7 @@ export function ConfirmExcluirModal({
   return (
     <Modal open={open} onClose={onClose} title={title}>
       <div className="space-y-4">
-        <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+        <div className="rounded-lg border bg-[#F7DDD9] p-3">
           <div className="flex gap-2">
             <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" />
             <div className="text-sm">

@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Copy, Check, Users, MapPin, Clock, CalendarDays } from "lucide-react";
+import { ArrowLeft, Copy, Check, MapPin, Clock, CalendarDays } from "lucide-react";
 import { api, getErrorMessage } from "@/lib/api";
 import { formatCurrency, formatDateTime, getInitials } from "@/lib/format";
 import { AppShell } from "@/components/layout/AppShell";
 import { Card } from "@/components/ui/card";
+import { CourtLines } from "@/components/ui/court-lines";
+import { JerseyTile } from "@/components/domain/JerseyTile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { QueryError } from "@/components/ui/query-error";
@@ -129,13 +131,13 @@ export function TurmaAlunoDetailPage() {
       <PageEnter variant="fade">
       <button
         onClick={() => navigate(-1)}
-        className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+        className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
       >
         <ArrowLeft className="h-4 w-4" /> Voltar
       </button>
 
       {turma.bloqueadoInadimplencia && (
-        <Card className="mb-4 border-destructive/30 bg-destructive/5 p-4">
+        <Card className="mb-4 bg-[#F7DDD9] p-4">
           <p className="text-sm font-semibold text-destructive">Acesso restrito por inadimplência</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Regularize sua mensalidade da turma <strong>{turma.nome}</strong> e solicite seu
@@ -144,48 +146,43 @@ export function TurmaAlunoDetailPage() {
         </Card>
       )}
 
-      <div className="flex items-stretch gap-3.5">
-        <div className="w-1/2 shrink-0">
+      <section className="bg-wood relative overflow-hidden rounded-3xl p-4 sm:p-5">
+        <CourtLines variant="side" />
+        <div className="relative flex items-start gap-4">
           {turma.fotoUrl ? (
             <img
               src={turma.fotoUrl}
               alt={turma.nome}
-              className="aspect-square w-full rounded-[10px] border-2 border-accent object-cover shadow-brand-card"
+              className="aspect-square w-20 shrink-0 rounded-[20px] object-cover ring-2 ring-accent sm:w-28"
             />
           ) : (
-            <div className="flex aspect-square w-full items-center justify-center rounded-[10px] border-2 border-accent bg-primary text-3xl font-bold text-white shadow-brand-card">
+            <div className="num flex aspect-square w-20 shrink-0 items-center justify-center rounded-[20px] bg-wood-dark text-4xl text-accent ring-2 ring-accent sm:w-28">
               {getInitials(turma.nome)}
             </div>
           )}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 py-0.5">
-          <div>
-            <h1 className="text-xl font-bold leading-tight text-primary">{turma.nome}</h1>
-            <div className="mt-2 inline-flex max-w-full items-center gap-1 rounded-md bg-accent/10 px-1.5 py-1">
-              <p className="min-w-0 truncate text-[11px] font-semibold tracking-wide text-accent-strong">
-                {turma.codigoConvite}
-              </p>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="h-6 shrink-0 px-1.5"
-                onClick={copyCodigo}
-              >
-                {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-              </Button>
-            </div>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <span className="w-fit rounded-md bg-muted px-2.5 py-1 text-xs font-semibold text-primary">
-              {turma.modalidade}
-            </span>
-            <span className="w-fit rounded-md bg-muted px-2.5 py-1 text-xs font-semibold text-primary">
-              {turma.nivel}
-            </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-white/75">
+              {[turma.modalidade, turma.nivel].filter(Boolean).join(", ").toLowerCase()}
+            </p>
+            <h1 className="num text-[32px] leading-[0.95] [overflow-wrap:anywhere] sm:text-[44px]">{turma.nome}</h1>
           </div>
         </div>
-      </div>
+        <div className="relative mt-4 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm text-white/80">
+            {turma.alunos.length} {turma.alunos.length === 1 ? "atleta" : "atletas"} no elenco
+          </span>
+          <button
+            type="button"
+            onClick={copyCodigo}
+            className="flex h-10 items-center gap-2 rounded-full bg-white/15 pl-4 pr-3 text-white hover:bg-white/25"
+            aria-label={copied ? "Código copiado" : `Copiar código de convite ${turma.codigoConvite}`}
+          >
+            <span className="text-xs text-white/75">Convite</span>
+            <span className="num text-xl tracking-wider">{turma.codigoConvite}</span>
+            {copied ? <Check className="h-4 w-4 text-accent" /> : <Copy className="h-4 w-4" />}
+          </button>
+        </div>
+      </section>
 
       <div className="mt-4 space-y-3">
         {(turma.local || turma.horarioInicio) && (
@@ -298,23 +295,12 @@ export function TurmaAlunoDetailPage() {
         </Button>
       </Card>
 
-      <h2 className="mb-3 mt-6 flex items-center gap-2 font-bold text-primary">
-        <Users className="h-5 w-5" /> Colegas ({turma.alunos.length})
+      <h2 className="mb-3 mt-7 text-[17px] font-semibold text-ink">
+        Elenco ({turma.alunos.length})
       </h2>
-      <div className="space-y-2">
+      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
         {turma.alunos.map((a, i) => (
-          <Card key={`${a.nome}-${i}`} className="flex items-center gap-3 p-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
-              {getInitials(a.nome)}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-primary">{a.nome}</p>
-              <p className="text-xs text-muted-foreground">
-                Camisa {a.numeroCamisa != null ? `#${a.numeroCamisa}` : "-"} ·{" "}
-                {a.posicao ?? "-"}
-              </p>
-            </div>
-          </Card>
+          <JerseyTile key={`${a.nome}-${i}`} nome={a.nome} numero={a.numeroCamisa} posicao={a.posicao} />
         ))}
       </div>
       </PageEnter>

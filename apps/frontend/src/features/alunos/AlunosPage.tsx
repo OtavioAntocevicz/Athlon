@@ -131,7 +131,7 @@ export function AlunosPage() {
             [1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="flex items-center gap-3 rounded-xl border border-primary/5 bg-card p-3 shadow-brand-card"
+                className="flex items-center gap-3 rounded-xl border border-primary/5 bg-card p-3 "
               >
                 <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-muted" />
                 <div className="min-w-0 flex-1 space-y-2">

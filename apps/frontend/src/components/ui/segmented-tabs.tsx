@@ -17,10 +17,7 @@ export function SegmentedTabs<T extends string>({
 }: SegmentedTabsProps<T>) {
   return (
     <div
-      className={cn(
-        "flex gap-1 rounded-xl bg-muted p-1",
-        className,
-      )}
+      className={cn("-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0", className)}
       role="tablist"
     >
       {tabs.map((tab) => {
@@ -33,8 +30,10 @@ export function SegmentedTabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(tab.id)}
             className={cn(
-              "flex-1 rounded-lg px-2 py-2 text-xs font-semibold transition-colors sm:text-sm",
-              active ? "bg-white text-primary shadow-sm" : "text-muted-foreground hover:text-primary",
+              "h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors",
+              active
+                ? "bg-primary text-white"
+                : "text-ink ring-[1.5px] ring-inset ring-line hover:bg-white",
             )}
           >
             {tab.label}

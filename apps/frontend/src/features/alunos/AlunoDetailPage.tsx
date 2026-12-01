@@ -116,12 +116,12 @@ export function AlunoDetailPage() {
     <AppShell>
       <button
         onClick={() => navigate(-1)}
-        className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+        className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
       >
         <ArrowLeft className="h-4 w-4" /> Voltar
       </button>
 
-      <h1 className="text-2xl font-bold text-primary">{nomeCompleto}</h1>
+      <h1 className="num text-[40px] leading-none text-ink">{nomeCompleto}</h1>
 
       <Card className="mt-6 space-y-4 p-4">
         <h2 className="font-semibold text-primary">Dados do aluno</h2>
@@ -156,7 +156,7 @@ export function AlunoDetailPage() {
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="text-amber-700 border-amber-300"
+                      className="text-[#6A4E00] border-transparent"
                       disabled={desbloquearMutation.isPending}
                       onClick={() => {
                         if (

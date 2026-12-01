@@ -90,7 +90,7 @@ export function NotificacoesPanel() {
     <div className="relative" ref={ref}>
       <button
         type="button"
-        className="relative rounded-full p-2 hover:bg-muted"
+        className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white hover:bg-muted"
         onClick={() => setAberto((v) => !v)}
         aria-label="Notificações"
       >
@@ -103,7 +103,7 @@ export function NotificacoesPanel() {
       </button>
 
       {aberto && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-80 max-h-96 overflow-y-auto rounded-xl border bg-white shadow-brand-lg">
+        <div className="absolute right-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] max-h-96 overflow-y-auto rounded-xl bg-white shadow-brand-lg ring-1 ring-line">
           <div className="border-b px-4 py-3">
             <p className="font-semibold text-primary">Notificações</p>
           </div>

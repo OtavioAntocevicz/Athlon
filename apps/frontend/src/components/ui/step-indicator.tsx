@@ -19,8 +19,8 @@ export function StepIndicator({ steps, current, className }: StepIndicatorProps)
             <span
               className={cn(
                 "flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold",
-                done && "bg-success text-white",
-                active && "bg-primary text-white ring-2 ring-accent",
+                done && "bg-primary text-white",
+                active && "bg-accent text-wood-dark",
                 !done && !active && "bg-muted text-muted-foreground",
               )}
             >
@@ -28,7 +28,7 @@ export function StepIndicator({ steps, current, className }: StepIndicatorProps)
             </span>
             <span
               className={cn(
-                "text-center text-[10px] font-medium leading-tight",
+                "text-center text-xs font-medium leading-tight",
                 active ? "text-primary" : "text-muted-foreground",
               )}
             >

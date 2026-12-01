@@ -69,7 +69,7 @@ export function AdminTurmaDetailPage() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+          className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
@@ -80,10 +80,10 @@ export function AdminTurmaDetailPage() {
               <img
                 src={data.fotoUrl}
                 alt={data.nome}
-                className="aspect-square w-full rounded-[10px] border-2 border-accent object-cover shadow-brand-card"
+                className="aspect-square w-full rounded-[10px] border-2 border-accent object-cover "
               />
             ) : (
-              <div className="flex aspect-square w-full items-center justify-center rounded-[10px] border-2 border-accent bg-primary text-3xl font-bold text-white shadow-brand-card">
+              <div className="flex aspect-square w-full items-center justify-center rounded-[10px] border-2 border-accent bg-primary text-3xl font-bold text-white ">
                 {getInitials(data.nome)}
               </div>
             )}

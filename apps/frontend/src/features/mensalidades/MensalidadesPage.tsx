@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, FileCheck, Search, Wallet } from "lucide-react";
+import { ChevronRight, Search, Wallet } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useAlunoBloqueado } from "@/lib/use-aluno-bloqueado";
-import { formatMes } from "@/lib/format";
+import { formatCurrency, formatMes } from "@/lib/format";
+import { CourtLines } from "@/components/ui/court-lines";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { FilterPills } from "@/components/domain/FilterPills";
@@ -74,7 +75,7 @@ export function MensalidadesPage() {
         />
 
         {!isProfessor && bloqueado && (
-          <Card className="mb-4 border-destructive/30 bg-destructive/5 p-4">
+          <Card className="mb-4 bg-[#F7DDD9] p-4">
             <p className="text-sm font-semibold text-destructive">Acesso limitado por inadimplência</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Regularize as mensalidades em atraso abaixo.
@@ -98,24 +99,7 @@ export function MensalidadesPage() {
         )}
 
         {isProfessor && (
-          <Card
-            className="mb-5 cursor-pointer bg-primary p-4 text-white transition-transform active:scale-[0.99]"
-            onClick={() => navigate("/comprovantes")}
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
-                <FileCheck className="h-5 w-5" strokeWidth={2.25} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">Aprovar comprovantes</p>
-                <p className="text-sm text-white/70">
-                  {dash?.comprovantesAguardando ?? 0} pendente
-                  {(dash?.comprovantesAguardando ?? 0) === 1 ? "" : "s"}
-                </p>
-              </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-white/50" />
-            </div>
-          </Card>
+          <ResumoCaixa dash={dash} onValidar={() => navigate("/comprovantes")} />
         )}
 
         <div className="relative mb-4">
@@ -131,11 +115,11 @@ export function MensalidadesPage() {
 
         <FilterPills options={filters} value={status} onChange={setStatus} />
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 grid gap-2.5 lg:grid-cols-2">
           {isLoading && (
             <>
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-28 animate-pulse rounded-xl bg-muted" />
+                <div key={i} className="h-20 animate-pulse rounded-xl bg-muted" />
               ))}
             </>
           )}
@@ -174,5 +158,57 @@ export function MensalidadesPage() {
         </div>
       </PageEnter>
     </AppShell>
+  );
+}
+
+function ResumoCaixa({
+  dash,
+  onValidar,
+}: {
+  dash: DashboardProfessor | undefined;
+  onValidar: () => void;
+}) {
+  const recebido = dash?.recebidoMesCentavos ?? 0;
+  const pendente = dash?.pendenteCentavos ?? 0;
+  const previsto = recebido + pendente;
+  const pct = previsto > 0 ? Math.round((recebido / previsto) * 100) : 0;
+  const fila = dash?.comprovantesAguardando ?? 0;
+  return (
+    <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <section className="bg-wood relative overflow-hidden rounded-3xl px-[18px] py-4">
+        <CourtLines variant="side" />
+        <div className="relative flex items-end gap-3.5">
+          <span className="num text-[64px] leading-[0.85] text-accent">{pct}%</span>
+          <span className="pb-1 text-sm leading-snug text-white/80">
+            recebido no mês
+            <br />
+            <b className="text-white">{formatCurrency(recebido)}</b> de {formatCurrency(previsto)}
+          </span>
+        </div>
+        <div
+          className="relative mt-3 h-2.5 overflow-hidden rounded-full bg-white/15"
+          role="img"
+          aria-label={`${pct}% recebido`}
+        >
+          <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+        </div>
+        <p className="relative mt-2 text-[13px] text-white/75">
+          {dash?.inadimplentes ?? 0} aluno{(dash?.inadimplentes ?? 0) === 1 ? "" : "s"} em atraso
+        </p>
+      </section>
+      <button
+        type="button"
+        onClick={onValidar}
+        className="flex items-center gap-3 rounded-3xl bg-accent px-[18px] py-4 text-left text-wood-dark sm:flex-col sm:items-start sm:justify-between"
+      >
+        <span className="num text-[52px] leading-none">{fila}</span>
+        <span className="flex min-w-0 flex-1 items-center justify-between gap-2 self-stretch">
+          <span className="text-[15px] font-semibold leading-tight">
+            comprovante{fila === 1 ? "" : "s"} para validar
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0" />
+        </span>
+      </button>
+    </div>
   );
 }

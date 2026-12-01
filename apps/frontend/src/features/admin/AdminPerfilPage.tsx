@@ -24,19 +24,19 @@ export function AdminPerfilPage() {
   return (
     <AdminShell>
       <PageEnter variant="fade">
-        <h1 className="pt-2 text-2xl font-bold text-primary">Perfil</h1>
+        <h1 className="pt-2 num text-[40px] leading-none text-ink">Perfil</h1>
         <p className="text-sm text-muted-foreground">Administrador da plataforma</p>
 
         {adminPrecisaConfigurarMfa(user) && (
-          <Card className="mt-4 border-amber-200 bg-amber-50 p-3">
-            <p className="text-sm font-medium text-amber-900">
+          <Card className="mt-4 bg-[#FBEFC8] p-3">
+            <p className="text-sm font-medium text-[#5A4200]">
               Ative o MFA abaixo para acessar o restante do painel.
             </p>
           </Card>
         )}
 
         <Card className="mt-6 flex items-center gap-3.5 p-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-white shadow-brand-card">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-white ">
             {getInitials(user?.nome ?? "A")}
           </div>
           <div className="min-w-0">

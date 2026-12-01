@@ -59,7 +59,7 @@ export function AdminEdicaoProfessoresPage() {
         <button
           type="button"
           onClick={() => navigate("/admin/edicao")}
-          className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+          className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>

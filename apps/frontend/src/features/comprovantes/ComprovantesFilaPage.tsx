@@ -41,7 +41,7 @@ export function ComprovantesFilaPage() {
 
   return (
     <AppShell>
-      <PageHeader title="Comprovantes" subtitle="Inbox — toque para detalhar ou use ações rápidas" />
+      <PageHeader title="Comprovantes" subtitle="Toque para ver o comprovante ou aprove direto" />
 
       {isLoading && <ListSkeleton rows={3} />}
 
@@ -61,13 +61,13 @@ export function ComprovantesFilaPage() {
         />
       )}
 
-      <PageEnter variant="fade" className="space-y-4">
+      <PageEnter variant="fade" className="grid gap-3 lg:grid-cols-2">
         {data?.map((item) => (
           <Card key={item.id} className="overflow-hidden p-0">
             {item.previewUrl && (
               <button
                 type="button"
-                className="block w-full border-b border-primary/5 bg-muted/30"
+                className="block w-full bg-background"
                 onClick={() => navigate(`/comprovantes/${item.id}`)}
               >
                 <img
@@ -84,7 +84,7 @@ export function ComprovantesFilaPage() {
                 className="flex w-full items-center gap-3 text-left"
                 onClick={() => navigate(`/comprovantes/${item.id}`)}
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold">
+                <div className="num flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-wood text-lg text-accent">
                   {getInitials(item.alunoNome)}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -93,7 +93,7 @@ export function ComprovantesFilaPage() {
                     {item.turmaNome} · {formatMes(item.mesReferencia)}
                   </p>
                 </div>
-                <p className="font-bold text-primary">{formatCurrency(item.valorCentavos)}</p>
+                <p className="num text-2xl leading-none text-ink">{formatCurrency(item.valorCentavos)}</p>
               </button>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Button

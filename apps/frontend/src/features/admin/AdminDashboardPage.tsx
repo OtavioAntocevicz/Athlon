@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { Plus, Users, GraduationCap, UserX, ChevronRight } from "lucide-react";
+import { Plus, Users, GraduationCap, UserX, Pencil } from "lucide-react";
 import { api, getErrorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import type { AdminDashboard } from "@athlon/shared-types";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { MetricCard } from "@/components/domain/MetricCard";
-import { Card } from "@/components/ui/card";
+import { CourtLines } from "@/components/ui/court-lines";
+import { RowIcon, SectionTitle, SheetList, SheetRow } from "@/components/ui/sheet-list";
+import { dataPorExtenso, saudacao } from "@/lib/greeting";
 import { QueryError } from "@/components/ui/query-error";
 import { PageEnter } from "@/components/ui/page-enter";
 
@@ -22,9 +24,10 @@ export function AdminDashboardPage() {
   if (isLoading) {
     return (
       <AdminShell>
-        <div className="space-y-3 pt-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-20 animate-pulse rounded-xl bg-muted" />
+        <div className="space-y-3 pt-2">
+          <div className="h-56 animate-pulse rounded-3xl bg-muted" />
+          {[1, 2].map((i) => (
+            <div key={i} className="h-16 animate-pulse rounded-xl bg-muted" />
           ))}
         </div>
       </AdminShell>
@@ -49,96 +52,90 @@ export function AdminDashboardPage() {
   return (
     <AdminShell>
       <PageEnter variant="fade">
-        <div className="pt-2">
-          <h1 className="text-2xl font-bold text-primary">
-            Olá, {user?.nome?.split(" ")[0]}!
-          </h1>
-          <p className="text-sm text-muted-foreground">Resumo da plataforma</p>
-        </div>
-
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <MetricCard
-            title="Professores ativos"
-            value={String(dash.professoresAtivos)}
-            subtitle={inativos > 0 ? `${inativos} inativo${inativos === 1 ? "" : "s"}` : undefined}
-            icon={Users}
-          />
-          <MetricCard
-            title="Total de turmas"
-            value={String(dash.totalTurmas)}
-            icon={GraduationCap}
-          />
-          <MetricCard
-            title="Alunos matriculados"
-            value={String(dash.totalAlunos)}
-            icon={Users}
-            accent="success"
-          />
-          <MetricCard
-            title="Alunos sem turma"
-            value={String(dash.alunosSemTurma)}
-            icon={UserX}
-            accent={dash.alunosSemTurma ? "warning" : undefined}
-          />
-        </div>
-
-        <h2 className="mb-3 mt-8 text-lg font-bold text-primary">Ações rápidas</h2>
-        <div className="grid gap-3">
-          <Card
-            className="cursor-pointer bg-primary p-4 text-white transition-transform active:scale-[0.99]"
-            onClick={() => navigate("/admin/professores/novo")}
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
-                <Plus className="h-5 w-5" strokeWidth={2.25} />
+        <div className="lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-6">
+          <div>
+            <section className="bg-wood relative overflow-hidden rounded-3xl px-5 pb-5 pt-5">
+              <CourtLines variant="side" />
+              <div className="relative">
+                <h1 className="text-2xl font-semibold">
+                  {saudacao()}, {user?.nome?.split(" ")[0]}
+                </h1>
+                <p className="mt-0.5 text-sm text-white/80">Resumo da plataforma, {dataPorExtenso().toLowerCase()}</p>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">Novo professor</p>
-                <p className="text-sm text-white/70">Criar acesso de treinador</p>
+              <div className="relative mt-5 grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => navigate("/admin/professores")}
+                  className="flex min-w-0 flex-col rounded-[20px] bg-white/10 p-3 text-left text-white"
+                >
+                  <span className="num text-[42px] leading-none">{dash.professoresAtivos}</span>
+                  <span className="text-[13px]">
+                    {dash.professoresAtivos === 1 ? "professor ativo" : "professores ativos"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/admin/alunos")}
+                  className="flex min-w-0 flex-col rounded-[20px] bg-accent p-3 text-left text-wood-dark"
+                >
+                  <span className="num text-[42px] leading-none">{dash.totalAlunos}</span>
+                  <span className="text-[13px] font-semibold">alunos matriculados</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/admin/alunos")}
+                  className={`flex min-w-0 flex-col rounded-[20px] bg-white p-3 text-left ${
+                    dash.alunosSemTurma ? "text-destructive" : "text-ink"
+                  }`}
+                >
+                  <span className="num text-[42px] leading-none">{dash.alunosSemTurma}</span>
+                  <span className="text-[13px] font-semibold">sem turma</span>
+                </button>
               </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-white/50" />
+            </section>
+
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <MetricCard title="Turmas" value={String(dash.totalTurmas)} icon={GraduationCap} />
+              <MetricCard
+                title="Professores inativos"
+                value={String(inativos)}
+                icon={UserX}
+                accent={inativos > 0 ? "warning" : "default"}
+              />
             </div>
-          </Card>
+          </div>
 
-          <Card
-            className="cursor-pointer p-4 transition-transform active:scale-[0.99]"
-            onClick={() => navigate("/admin/professores")}
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
-                <Users className="h-5 w-5" strokeWidth={2.25} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-primary">Ver professores</p>
-                <p className="text-sm text-muted-foreground">
-                  {totalProfessores}{" "}
-                  {totalProfessores === 1 ? "cadastrado" : "cadastrados"}
-                </p>
-              </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </div>
-          </Card>
-
-          <Card
-            className="cursor-pointer p-4 transition-transform active:scale-[0.99]"
-            onClick={() => navigate("/admin/alunos")}
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
-                <Users className="h-5 w-5" strokeWidth={2.25} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-primary">Ver alunos</p>
-                <p className="text-sm text-muted-foreground">
-                  {dash.totalAlunos} matriculado{dash.totalAlunos === 1 ? "" : "s"}
-                  {dash.alunosSemTurma > 0
-                    ? ` · ${dash.alunosSemTurma} sem turma`
-                    : ""}
-                </p>
-              </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </div>
-          </Card>
+          <div>
+            <SectionTitle>Atalhos</SectionTitle>
+            <SheetList>
+              <SheetRow
+                lead={<RowIcon icon={Plus} gold />}
+                title="Novo professor"
+                subtitle="Criar acesso de treinador"
+                onClick={() => navigate("/admin/professores/novo")}
+              />
+              <SheetRow
+                lead={<RowIcon icon={GraduationCap} />}
+                title="Ver professores"
+                subtitle={`${totalProfessores} ${totalProfessores === 1 ? "cadastrado" : "cadastrados"}`}
+                onClick={() => navigate("/admin/professores")}
+              />
+              <SheetRow
+                lead={<RowIcon icon={Users} />}
+                title="Ver alunos"
+                subtitle={`${dash.totalAlunos} matriculado${dash.totalAlunos === 1 ? "" : "s"}${
+                  dash.alunosSemTurma > 0 ? `, ${dash.alunosSemTurma} sem turma` : ""
+                }`}
+                onClick={() => navigate("/admin/alunos")}
+              />
+              <SheetRow
+                lead={<RowIcon icon={Pencil} />}
+                title="Edição de turmas"
+                subtitle="Matricular, trocar e desbloquear"
+                onClick={() => navigate("/admin/edicao")}
+              />
+            </SheetList>
+          </div>
         </div>
       </PageEnter>
     </AdminShell>

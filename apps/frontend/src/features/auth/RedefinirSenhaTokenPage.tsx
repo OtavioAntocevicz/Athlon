@@ -69,7 +69,7 @@ export function RedefinirSenhaTokenPage({
         <PageEnter>
           <div className="flex flex-col items-center pt-12 text-center">
             <CheckCircle2 className="h-14 w-14 text-accent" strokeWidth={1.75} />
-            <h1 className="mt-6 text-2xl font-bold text-primary">
+            <h1 className="mt-6 num text-[40px] leading-none text-ink">
               {isConvite ? "Senha criada" : "Senha redefinida"}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -93,7 +93,7 @@ export function RedefinirSenhaTokenPage({
       </PageEnter>
 
       <PageEnter delay={70}>
-        <h1 className="mt-8 text-2xl font-bold text-primary">
+        <h1 className="mt-8 num text-[40px] leading-none text-ink">
           {isConvite ? "Crie sua senha" : "Nova senha"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">

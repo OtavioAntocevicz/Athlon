@@ -22,8 +22,8 @@ export default defineConfig({
         description: "Gestão esportiva para treinadores e atletas",
         start_url: "/",
         scope: "/",
-        theme_color: "#FDF8F3",
-        background_color: "#FDF8F3",
+        theme_color: "#F3F2EF",
+        background_color: "#F3F2EF",
         display: "standalone",
         orientation: "portrait",
         icons: [

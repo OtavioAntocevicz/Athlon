@@ -1,15 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { Calendar, FileCheck, AlertTriangle, Users, Plus, ChevronRight } from "lucide-react";
+import { FileCheck, Plus, Users, Shirt, UserPlus } from "lucide-react";
 import { api, getErrorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { formatRelativeTime } from "@/lib/format";
+import { formatCurrency, formatRelativeTime } from "@/lib/format";
+import { dataPorExtenso, saudacao } from "@/lib/greeting";
 import type { DashboardProfessor } from "@athlon/shared-types";
 import { AppShell } from "@/components/layout/AppShell";
-import { MetricCard } from "@/components/domain/MetricCard";
-import { Card } from "@/components/ui/card";
 import { QueryError } from "@/components/ui/query-error";
 import { PageEnter } from "@/components/ui/page-enter";
+import { CourtLines } from "@/components/ui/court-lines";
+import { RowIcon, SectionTitle, SheetList, SheetRow } from "@/components/ui/sheet-list";
 
 export function DashboardProfessorPage() {
   const { user } = useAuth();
@@ -23,9 +24,10 @@ export function DashboardProfessorPage() {
   if (isLoading) {
     return (
       <AppShell>
-        <div className="space-y-4 pt-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-20 animate-pulse rounded-xl bg-muted" />
+        <div className="space-y-3 pt-2">
+          <div className="h-56 animate-pulse rounded-3xl bg-muted" />
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-16 animate-pulse rounded-xl bg-muted" />
           ))}
         </div>
       </AppShell>
@@ -44,111 +46,124 @@ export function DashboardProfessorPage() {
   }
 
   const dash = data;
+  const previsto = dash.recebidoMesCentavos + dash.pendenteCentavos;
+  const pct = previsto > 0 ? Math.round((dash.recebidoMesCentavos / previsto) * 100) : 0;
 
   return (
     <AppShell>
       <PageEnter variant="fade">
-      <div className="pt-2">
-        <h1 className="text-2xl font-bold text-primary">
-          Olá, {user?.nome?.split(" ")[0]}!
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Aqui está o resumo da sua quadra hoje
-        </p>
-      </div>
+        <section className="bg-wood relative overflow-hidden rounded-3xl px-5 pb-5 pt-5">
+          <CourtLines variant="side" />
+          <div className="relative">
+            <h1 className="text-2xl font-semibold">
+              {saudacao()}, {user?.nome?.split(" ")[0]}
+            </h1>
+            <p className="mt-0.5 text-sm text-white/80">{dataPorExtenso()}</p>
+          </div>
+          <div className="relative mt-5 grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => navigate("/turmas")}
+              className="flex min-w-0 flex-col rounded-[20px] bg-white/10 p-3 text-left text-white"
+            >
+              <span className="num text-[42px] leading-none">{dash.totalTurmas}</span>
+              <span className="text-[13px]">{dash.totalTurmas === 1 ? "turma ativa" : "turmas ativas"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/comprovantes")}
+              className="flex min-w-0 flex-col rounded-[20px] bg-accent p-3 text-left text-wood-dark"
+            >
+              <span className="num text-[42px] leading-none">{dash.comprovantesAguardando}</span>
+              <span className="text-[13px] font-semibold">para validar</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/mensalidades")}
+              className="flex min-w-0 flex-col rounded-[20px] bg-white p-3 text-left text-destructive"
+            >
+              <span className="num text-[42px] leading-none">{dash.inadimplentes}</span>
+              <span className="text-[13px] font-semibold">em atraso</span>
+            </button>
+          </div>
+        </section>
 
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        <MetricCard
-          title="Turmas ativas"
-          value={String(dash.totalTurmas)}
-          icon={Calendar}
-        />
-        <MetricCard
-          title="Alunos"
-          value={String(dash.totalAlunos)}
-          icon={Users}
-        />
-        <MetricCard
-          title="Comprovantes"
-          value={String(dash.comprovantesAguardando)}
-          subtitle="Aguardando"
-          icon={FileCheck}
-          accent="warning"
-        />
-        <MetricCard
-          title="Inadimplentes"
-          value={String(dash.inadimplentes)}
-          subtitle={dash.inadimplentes === 1 ? "Aluno atrasado" : "Alunos atrasados"}
-          icon={AlertTriangle}
-          accent="danger"
-        />
-      </div>
-
-      <h2 className="mt-8 mb-3 text-lg font-bold text-primary">Ações rápidas</h2>
-      <div className="grid gap-3">
-        <Card
-          className="cursor-pointer bg-primary p-4 text-white transition-transform active:scale-[0.99]"
-          onClick={() => navigate("/comprovantes")}
+        <SectionTitle>Caixa do mês</SectionTitle>
+        <button
+          type="button"
+          onClick={() => navigate("/mensalidades")}
+          className="w-full rounded-xl bg-white p-4 text-left"
         >
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
-              <FileCheck className="h-5 w-5" strokeWidth={2.25} />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">Aprovar comprovantes</p>
-              <p className="text-sm text-white/70">
-                {dash.comprovantesAguardando} pendente{dash.comprovantesAguardando === 1 ? "" : "s"}
+          <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[13px] text-muted-foreground">Recebido</p>
+              <p className="num text-[40px] leading-none text-ink">
+                {formatCurrency(dash.recebidoMesCentavos)}
               </p>
             </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-white/50" />
+            <p className="num text-[40px] leading-none text-accent-strong">{pct}%</p>
           </div>
-        </Card>
-        <div className="grid grid-cols-2 gap-3">
-          <Card
-            className="cursor-pointer p-4 transition-transform active:scale-[0.99]"
-            onClick={() => navigate("/alunos")}
+          <div
+            className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted"
+            role="img"
+            aria-label={`${pct}% do previsto recebido`}
           >
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-primary">
-              <Users className="h-5 w-5" strokeWidth={2.25} />
-            </div>
-            <p className="text-sm font-semibold text-primary">Ver alunos</p>
-            <p className="text-xs text-muted-foreground">Lista completa</p>
-          </Card>
-          <Card
-            className="cursor-pointer p-4 transition-transform active:scale-[0.99]"
-            onClick={() => navigate("/turmas/nova")}
-          >
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-primary">
-              <Plus className="h-5 w-5" strokeWidth={2.25} />
-            </div>
-            <p className="text-sm font-semibold text-primary">Criar turma</p>
-            <p className="text-xs text-muted-foreground">Novo horário</p>
-          </Card>
-        </div>
-      </div>
+            <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="mt-2 text-[13px] text-muted-foreground">
+            {formatCurrency(dash.pendenteCentavos)} a receber, {dash.mensalidadesEmAberto}{" "}
+            {dash.mensalidadesEmAberto === 1 ? "mensalidade em aberto" : "mensalidades em aberto"}
+          </p>
+        </button>
 
-      {dash.atividadesRecentes.length > 0 && (
-        <>
-          <h2 className="mt-8 mb-3 text-lg font-bold text-primary">Atividades recentes</h2>
-          <div className="space-y-2">
-            {dash.atividadesRecentes.map((a) => (
-              <Card key={a.id} className="flex items-start gap-3 p-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-primary">
-                  <FileCheck className="h-4 w-4" strokeWidth={2.25} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-primary">{a.titulo}</p>
-                  <p className="text-xs text-muted-foreground">{a.descricao}</p>
-                </div>
-                <span className="shrink-0 text-[11px] text-muted-foreground">
-                  {formatRelativeTime(a.criadoEm)}
-                </span>
-              </Card>
-            ))}
-          </div>
-        </>
-      )}
+        <SectionTitle>Atalhos</SectionTitle>
+        <SheetList>
+          <SheetRow
+            lead={<RowIcon icon={FileCheck} gold />}
+            title="Aprovar comprovantes"
+            subtitle={`${dash.comprovantesAguardando} pendente${dash.comprovantesAguardando === 1 ? "" : "s"}`}
+            onClick={() => navigate("/comprovantes")}
+          />
+          <SheetRow
+            lead={<RowIcon icon={Users} />}
+            title="Ver alunos"
+            subtitle={`${dash.totalAlunos} no elenco`}
+            onClick={() => navigate("/alunos")}
+          />
+          <SheetRow
+            lead={<RowIcon icon={Plus} />}
+            title="Criar turma"
+            subtitle="Novo horário e código de convite"
+            onClick={() => navigate("/turmas/nova")}
+          />
+          <SheetRow
+            lead={<RowIcon icon={Shirt} />}
+            title="Gerir turmas"
+            subtitle="Horários, valores e alunos"
+            onClick={() => navigate("/turmas")}
+          />
+        </SheetList>
+
+        {dash.atividadesRecentes.length > 0 && (
+          <>
+            <SectionTitle>Atividades recentes</SectionTitle>
+            <SheetList>
+              {dash.atividadesRecentes.map((a) => (
+                <SheetRow
+                  key={a.id}
+                  lead={<RowIcon icon={a.tipo?.toLowerCase().includes("aluno") ? UserPlus : FileCheck} />}
+                  title={a.titulo}
+                  subtitle={a.descricao}
+                  trail={
+                    <span className="text-xs text-muted-foreground">{formatRelativeTime(a.criadoEm)}</span>
+                  }
+                />
+              ))}
+            </SheetList>
+          </>
+        )}
       </PageEnter>
     </AppShell>
   );
 }
+

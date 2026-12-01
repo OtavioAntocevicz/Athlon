@@ -49,7 +49,7 @@ export function GerirTurmasPage() {
       <button
         type="button"
         onClick={() => navigate(-1)}
-        className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+        className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
       >
         <ArrowLeft className="h-4 w-4" /> Voltar ao perfil
       </button>
@@ -104,7 +104,7 @@ export function GerirTurmasPage() {
       >
         {selecionada && (
           <div className="space-y-4">
-            <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+            <div className="rounded-lg border bg-[#F7DDD9] p-3">
               <div className="flex gap-2">
                 <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" />
                 <div className="text-sm">
