@@ -66,12 +66,12 @@ export function NovaTurmaPage() {
     <AppShell>
       <button
         onClick={() => navigate(-1)}
-        className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+        className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
       >
         <ArrowLeft className="h-4 w-4" /> Voltar
       </button>
 
-      <h1 className="mb-2 text-2xl font-bold text-primary">Nova Turma</h1>
+      <h1 className="mb-2 num text-[40px] leading-none text-ink">Nova Turma</h1>
       <p className="mb-6 text-sm text-muted-foreground">
         A chave PIX vem do seu cadastro - altere aqui se esta turma usar outra conta.
       </p>
@@ -91,7 +91,7 @@ export function NovaTurmaPage() {
         <div>
           <label className="mb-1.5 block text-sm font-medium">Modalidade</label>
           <select
-            className="flex h-12 w-full rounded-lg border border-primary/15 bg-white px-4 text-sm text-primary"
+            className="flex h-12 w-full rounded-lg border-[1.5px] border-line bg-white px-4 text-base text-ink focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-accent/40 sm:text-sm text-primary"
             {...register("modalidade")}
           >
             {Object.values(Modalidade).map((m) => (

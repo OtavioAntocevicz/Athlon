@@ -12,13 +12,14 @@ interface MetricCardProps {
   compact?: boolean;
 }
 
-const ACCENT_STYLES = {
-  default: "bg-muted text-primary",
-  warning: "bg-accent/15 text-accent-strong",
-  success: "bg-success/10 text-success",
-  danger: "bg-destructive/10 text-destructive",
+const VALUE_COLOR = {
+  default: "text-primary",
+  warning: "text-accent-strong",
+  success: "text-success",
+  danger: "text-destructive",
 } as const;
 
+/** Número de placar em destaque, rótulo embaixo. */
 export function MetricCard({
   title,
   value,
@@ -28,24 +29,21 @@ export function MetricCard({
   compact = false,
 }: MetricCardProps) {
   return (
-    <Card className="flex items-start gap-3">
-      <div
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${ACCENT_STYLES[accent]}`}
-      >
-        <Icon className="h-5 w-5" strokeWidth={2.25} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-xs text-muted-foreground">{title}</p>
+    <Card className="flex min-w-0 flex-col gap-1 p-4">
+      <div className="flex items-start justify-between gap-2">
         <p
           className={cn(
-            "font-bold text-primary",
-            compact ? "text-sm leading-snug tabular-nums" : "text-xl",
+            "num leading-none",
+            VALUE_COLOR[accent],
+            compact ? "pt-1 text-2xl" : "text-[40px]",
           )}
         >
           {value}
         </p>
-        {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
+        <Icon className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={2} aria-hidden />
       </div>
+      <p className="text-sm font-semibold text-ink">{title}</p>
+      {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
     </Card>
   );
 }

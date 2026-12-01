@@ -5,7 +5,6 @@ import { ArrowLeft, Check, X } from "lucide-react";
 import { api, getErrorMessage } from "@/lib/api";
 import { formatCurrency, formatMes, formatDate } from "@/lib/format";
 import { AppShell } from "@/components/layout/AppShell";
-import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/domain/StatusBadge";
 import { ComprovantePreview } from "@/components/domain/ComprovantePreview";
 import { Button } from "@/components/ui/button";
@@ -79,93 +78,116 @@ export function ComprovanteValidacaoPage() {
     );
   }
 
+  const initials = data.alunoNome
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
+
   return (
     <AppShell>
-      <button
-        onClick={() => navigate(-1)}
-        className="flex items-center gap-2 text-sm text-muted-foreground mb-4"
-      >
-        <ArrowLeft className="h-4 w-4" /> Voltar
-      </button>
+      <div className="flex items-center justify-between gap-3 pt-2">
+        <button
+          onClick={() => navigate(-1)}
+          aria-label="Voltar"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-ink hover:bg-muted"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <StatusBadge status={data.status} />
+      </div>
+      <h1 className="num mb-5 mt-3 text-[40px] leading-none text-ink">Validar comprovante</h1>
 
-      <h1 className="text-xl font-bold text-primary text-center mb-6">
-        Validação de Comprovante
-      </h1>
-
-      <Card className="mb-4">
-        <p className="font-bold text-lg">{data.alunoNome}</p>
-        <p className="text-sm text-muted-foreground">{data.turmaNome}</p>
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-lg bg-muted/50 p-3">
-            <p className="text-xs text-muted-foreground">Valor</p>
-            <p className="font-bold">{formatCurrency(data.valorCentavos)}</p>
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-4">
+        <div className="rounded-3xl bg-white p-4">
+          <div className="flex items-center gap-3">
+            <span className="num flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-wood text-xl text-accent">
+              {initials}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[17px] font-semibold text-ink">{data.alunoNome}</p>
+              <p className="truncate text-[13px] text-muted-foreground">
+                {data.turmaNome}, enviado em {formatDate(data.enviadoEm)}
+              </p>
+            </div>
           </div>
-          <div className="rounded-lg bg-muted/50 p-3">
-            <p className="text-xs text-muted-foreground">Mês Ref.</p>
-            <p className="font-bold text-sm">{formatMes(data.mesReferencia)}</p>
-          </div>
-          <div className="rounded-lg bg-muted/50 p-3">
-            <p className="text-xs text-muted-foreground">Data de Envio</p>
-            <p className="font-bold text-sm">{formatDate(data.enviadoEm)}</p>
-          </div>
-          <div className="rounded-lg bg-muted/50 p-3">
-            <p className="text-xs text-muted-foreground">Status</p>
-            <StatusBadge status={data.status} />
+          <div className="mt-4 overflow-hidden rounded-[18px] bg-background p-2">
+            <ComprovantePreview url={data.arquivoUrl} />
           </div>
         </div>
-      </Card>
 
-      <Card>
-        <p className="mb-3 font-semibold">Comprovante</p>
-        <ComprovantePreview url={data.arquivoUrl} />
-      </Card>
+        <div className="mt-3 lg:mt-0">
+          <div className="divide-y divide-[#ECE8E3] rounded-3xl bg-white px-4">
+            <div className="flex items-center justify-between gap-3 py-3 text-sm">
+              <span className="text-muted-foreground">Mensalidade</span>
+              <b className="text-right text-ink">{formatMes(data.mesReferencia)}</b>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-3 text-sm">
+              <span className="text-muted-foreground">Valor cobrado</span>
+              <b className="num text-2xl leading-none text-ink">{formatCurrency(data.valorCentavos)}</b>
+            </div>
+            {data.vencimento && (
+              <div className="flex items-center justify-between gap-3 py-3 text-sm">
+                <span className="text-muted-foreground">Vencimento</span>
+                <b className="text-ink">{formatDate(data.vencimento)}</b>
+              </div>
+            )}
+          </div>
 
-      {data.inadimplencia?.desbloquearaAoPagar && (
-        <Card className="mt-4 border-amber-300 bg-amber-50 p-4">
-          <p className="text-sm font-semibold text-amber-900">Inadimplência</p>
-          <p className="mt-1 text-sm text-amber-800">
-            Após a aprovação deste comprovante, o aluno{" "}
-            <strong>{data.alunoNome}</strong> será desbloqueado de suas inadimplências
-            nesta turma.
-          </p>
-        </Card>
-      )}
+          {data.inadimplencia?.desbloquearaAoPagar && (
+            <div className="mt-3 rounded-[18px] bg-[#FBEFC8] p-4 text-[#6A4E00]">
+              <p className="text-sm font-semibold">Desbloqueio automático</p>
+              <p className="mt-1 text-sm">
+                Ao aprovar, <strong>{data.alunoNome}</strong> deixa de estar bloqueado por
+                inadimplência nesta turma.
+              </p>
+            </div>
+          )}
 
-      {showRecusa ? (
-        <div className="mt-4 space-y-3">
-          <Input
-            placeholder="Motivo da recusa"
-            value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
-          />
-          <Button
-            variant="destructive"
-            size="lg"
-            disabled={recusar.isPending || motivo.length < 3}
-            onClick={() => recusar.mutate()}
-          >
-            Confirmar recusa
-          </Button>
+          {showRecusa ? (
+            <div className="mt-4 space-y-3 rounded-3xl bg-white p-4">
+              <label htmlFor="motivo-recusa" className="text-sm font-semibold text-ink">
+                Motivo da recusa
+              </label>
+              <Input
+                id="motivo-recusa"
+                placeholder="Ex.: valor diferente da mensalidade"
+                value={motivo}
+                onChange={(e) => setMotivo(e.target.value)}
+              />
+              <div className="grid grid-cols-[1fr_1.4fr] gap-2.5">
+                <Button variant="outline" size="lg" onClick={() => setShowRecusa(false)}>
+                  Cancelar
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="lg"
+                  disabled={recusar.isPending || motivo.length < 3}
+                  onClick={() => recusar.mutate()}
+                >
+                  Confirmar recusa
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-5 grid grid-cols-[1fr_1.4fr] gap-2.5">
+              <Button variant="destructive" size="lg" onClick={() => setShowRecusa(true)}>
+                <X className="h-5 w-5" /> Recusar
+              </Button>
+              <Button
+                variant="accent"
+                size="lg"
+                disabled={aprovar.isPending}
+                onClick={() => aprovar.mutate()}
+              >
+                <Check className="h-5 w-5" strokeWidth={2.8} /> Aprovar
+              </Button>
+            </div>
+          )}
         </div>
-      ) : (
-        <div className="mt-6 space-y-3">
-          <Button
-            variant="success"
-            size="lg"
-            disabled={aprovar.isPending}
-            onClick={() => aprovar.mutate()}
-          >
-            <Check className="h-5 w-5" /> Aprovar Pagamento
-          </Button>
-          <Button
-            variant="destructive"
-            size="lg"
-            onClick={() => setShowRecusa(true)}
-          >
-            <X className="h-5 w-5" /> Recusar
-          </Button>
-        </div>
-      )}
+      </div>
     </AppShell>
   );
 }

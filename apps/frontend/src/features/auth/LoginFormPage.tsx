@@ -96,22 +96,12 @@ export function LoginFormPage({
 
   return (
     <div className="relative mx-auto flex min-h-screen max-w-mobile flex-col bg-background px-6 pb-8 pt-10">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 opacity-[0.06]"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(-25deg, #E8B84A 0px, #E8B84A 2px, transparent 2px, transparent 22px)",
-          maskImage: "linear-gradient(to bottom, black, transparent)",
-          WebkitMaskImage: "linear-gradient(to bottom, black, transparent)",
-        }}
-      />
 
       <PageEnter variant="fade">
         <button
           type="button"
           onClick={() => (mfaStep ? setMfaStep(false) : navigate("/login"))}
-          className="mb-8 flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
+          className="mb-8 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
@@ -125,11 +115,11 @@ export function LoginFormPage({
         <PageEnter variant="fade" delay={100}>
           <div className="flex items-start gap-3">
             <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] ${
                 mfaStep
                   ? "bg-primary text-white"
                   : isProfessor
-                    ? "bg-accent text-white"
+                    ? "bg-accent text-wood-dark"
                     : "bg-primary text-white"
               }`}
             >
@@ -140,7 +130,7 @@ export function LoginFormPage({
               )}
             </div>
             <div>
-              <h1 className="text-xl font-bold text-primary">
+              <h1 className="num text-[32px] leading-none text-ink">
                 {mfaStep ? "Verificação em duas etapas" : config.title}
               </h1>
               <p className="mt-0.5 text-sm font-medium text-accent-strong">
@@ -153,11 +143,11 @@ export function LoginFormPage({
         </PageEnter>
 
         <PageEnter variant="fade" delay={150}>
-          <div className="rounded-xl border border-primary/10 bg-card p-5 shadow-brand-card">
+          <div className="rounded-3xl bg-white p-5">
             {mfaStep ? (
               <form onSubmit={mfaForm.handleSubmit(onSubmitMfa)} className="space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-primary">
+                  <label className="mb-1.5 block text-sm font-semibold text-ink">
                     Código de verificação
                   </label>
                   <Controller
@@ -188,7 +178,8 @@ export function LoginFormPage({
                   type="submit"
                   size="lg"
                   disabled={mfaForm.formState.isSubmitting}
-                  className="mt-2 shadow-brand-card"
+                  variant="accent"
+                  className="mt-2"
                 >
                   {mfaForm.formState.isSubmitting ? "Verificando..." : "Confirmar"}
                 </Button>
@@ -196,7 +187,7 @@ export function LoginFormPage({
             ) : (
               <form onSubmit={loginForm.handleSubmit(onSubmitLogin)} className="space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-primary">E-mail</label>
+                  <label className="mb-1.5 block text-sm font-semibold text-ink">E-mail</label>
                   <Input type="email" placeholder="seu@email.com" {...loginForm.register("email")} />
                   {loginForm.formState.errors.email && (
                     <p className="mt-1 text-sm text-destructive">
@@ -205,7 +196,7 @@ export function LoginFormPage({
                   )}
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-primary">Senha</label>
+                  <label className="mb-1.5 block text-sm font-semibold text-ink">Senha</label>
                   <Input type="password" placeholder="••••••" {...loginForm.register("senha")} />
                   {loginForm.formState.errors.senha && (
                     <p className="mt-1 text-sm text-destructive">
@@ -215,7 +206,7 @@ export function LoginFormPage({
                   <div className="mt-2 text-right">
                     <Link
                       to={esqueciSenhaPath}
-                      className="text-sm font-medium text-primary underline decoration-primary/30"
+                      className="text-sm font-semibold text-accent-strong"
                     >
                       Esqueci minha senha
                     </Link>
@@ -229,7 +220,8 @@ export function LoginFormPage({
                   type="submit"
                   size="lg"
                   disabled={loginForm.formState.isSubmitting}
-                  className="mt-2 shadow-brand-card"
+                  variant="accent"
+                  className="mt-2"
                 >
                   {loginForm.formState.isSubmitting ? "Entrando..." : "Entrar"}
                 </Button>

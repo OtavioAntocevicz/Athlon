@@ -170,13 +170,13 @@ export function AdminProfessorDetailPage() {
         <button
           type="button"
           onClick={() => navigate("/admin/professores")}
-          className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+          className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
 
         <div className="flex items-start gap-3.5">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold text-white shadow-brand-card">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold text-white ">
             {getInitials(data.nome)}
           </div>
           <div className="min-w-0 flex-1">
@@ -236,7 +236,7 @@ export function AdminProfessorDetailPage() {
               "mt-4 space-y-2 p-4 text-sm",
               conviteFeedback.tipo === "sucesso" && "border-success/30 bg-success/5 text-success",
               conviteFeedback.tipo === "aviso" && "border-accent/30 bg-accent/5 text-primary",
-              conviteFeedback.tipo === "erro" && "border-destructive/30 bg-destructive/5 text-destructive",
+              conviteFeedback.tipo === "erro" && "bg-[#F7DDD9] text-destructive",
             )}
           >
             <p>{conviteFeedback.mensagem}</p>

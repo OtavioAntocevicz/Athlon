@@ -157,12 +157,12 @@ export function AdminChamadoDetailPage() {
         <button
           type="button"
           onClick={() => navigate("/admin/chamados")}
-          className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+          className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
 
-        <h1 className="text-xl font-bold text-primary">{data.assunto}</h1>
+        <h1 className="num text-[32px] leading-none text-ink">{data.assunto}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {data.autorTipo === "PROFESSOR" ? "Treinador" : "Aluno"} ·{" "}
           {data.autorNome || data.alunoNome} · {formatDateTime(data.criadoEm)} ·{" "}
@@ -212,7 +212,7 @@ export function AdminChamadoDetailPage() {
             className="space-y-3"
           >
             <textarea
-              className="flex min-h-[100px] w-full rounded-lg border border-primary/15 bg-white px-4 py-3 text-sm"
+              className="flex min-h-[100px] w-full rounded-lg border-[1.5px] border-line text-ink focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-accent/40 bg-white px-4 py-3 text-sm"
               placeholder="Escreva a resposta ao aluno..."
               {...register("respostaAdmin")}
             />
@@ -222,7 +222,7 @@ export function AdminChamadoDetailPage() {
             <div>
               <label className="mb-1.5 block text-sm font-medium">Status</label>
               <select
-                className="flex h-12 w-full rounded-lg border border-primary/15 bg-white px-4 text-sm"
+                className="flex h-12 w-full rounded-lg border-[1.5px] border-line bg-white px-4 text-base text-ink focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-accent/40 sm:text-sm"
                 {...register("status")}
               >
                 <option value={StatusChamado.RESPONDIDO}>Respondido</option>

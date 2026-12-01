@@ -70,7 +70,7 @@ export function AlunoChamadosPage() {
         <button
           type="button"
           onClick={() => navigate("/perfil")}
-          className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+          className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
@@ -106,7 +106,7 @@ export function AlunoChamadosPage() {
               <div>
                 <label className="mb-1.5 block text-sm font-medium">Mensagem</label>
                 <textarea
-                  className="flex min-h-[100px] w-full rounded-lg border border-primary/15 bg-white px-4 py-3 text-sm"
+                  className="flex min-h-[100px] w-full rounded-lg border-[1.5px] border-line text-ink focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-accent/40 bg-white px-4 py-3 text-sm"
                   placeholder="Descreva o que aconteceu..."
                   {...register("mensagem")}
                 />

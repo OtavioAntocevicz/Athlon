@@ -1,28 +1,22 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import {
-  MapPin,
-  Wallet,
-  AlertTriangle,
-  GraduationCap,
-  ChevronRight,
-  Calendar,
-  Plus,
-} from "lucide-react";
+import { MapPin, Wallet, AlertTriangle, Plus, Copy } from "lucide-react";
 import { api, getErrorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useAlunoBloqueado } from "@/lib/use-aluno-bloqueado";
 import { formatCurrency, formatDate, formatDateTime, formatMes } from "@/lib/format";
 import { AppShell } from "@/components/layout/AppShell";
-import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/domain/StatusBadge";
 import { MetricCard } from "@/components/domain/MetricCard";
 import { Button } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import type { StatusMensalidade } from "@athlon/shared-types";
 import { PageEnter } from "@/components/ui/page-enter";
-import { eventoTipoStyles, labelTipoEvento } from "@/components/domain/EventoTurma";
+import { labelTipoEvento } from "@/components/domain/EventoTurma";
+import { CourtLines } from "@/components/ui/court-lines";
+import { SectionTitle, SheetList, SheetRow } from "@/components/ui/sheet-list";
+import { saudacao } from "@/lib/greeting";
 import { EntrarTurmaModal } from "@/features/turmas/EntrarTurmaModal";
 
 interface DashboardAluno {
@@ -71,6 +65,7 @@ export function DashboardAlunoPage() {
   const queryClient = useQueryClient();
   const { bloqueado, bloqueios } = useAlunoBloqueado();
   const [entrarTurmaOpen, setEntrarTurmaOpen] = useState(false);
+  const [copiado, setCopiado] = useState(false);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["dashboard", "aluno"],
@@ -115,22 +110,26 @@ export function DashboardAlunoPage() {
 
   const copyPix = () => {
     if (fin.chavePix) {
-      navigator.clipboard.writeText(fin.chavePix);
+      void navigator.clipboard?.writeText(fin.chavePix).then(
+        () => setCopiado(true),
+        () => setCopiado(false),
+      );
     }
   };
+
+  const primeiroNome = user?.nome?.split(" ")[0] ?? "";
+  const iniciais = (user?.nome ?? "")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
+  const turmaPrincipal = data.turmas[0];
 
   return (
     <AppShell>
       <PageEnter variant="fade">
-        <div className="pt-2">
-          <h1 className="text-2xl font-bold text-primary">
-            Olá, {user?.nome?.split(" ")[0]}!
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {semTurmas ? "Entre na sua primeira turma para começar" : "Sua situação hoje"}
-          </p>
-        </div>
-
         <EntrarTurmaModal
           open={entrarTurmaOpen}
           onClose={() => setEntrarTurmaOpen(false)}
@@ -140,189 +139,196 @@ export function DashboardAlunoPage() {
           }}
         />
 
+        <section
+          aria-label="Sua carteirinha"
+          className="bg-wood relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-3xl px-5 py-5"
+        >
+          <CourtLines variant="card" />
+          <span
+            aria-hidden
+            className="num pointer-events-none absolute -top-1 right-4 text-[128px] leading-none text-transparent [-webkit-text-stroke:2px_rgba(232,184,74,0.5)]"
+          >
+            {iniciais}
+          </span>
+          <div className="relative">
+            <p className="text-sm text-white/80">{saudacao()},</p>
+            <h1 className="text-2xl font-semibold">{primeiroNome}</h1>
+          </div>
+          <div className="relative mt-8">
+            <p className="text-[19px] font-bold leading-tight">{user?.nome}</p>
+            <p className="mt-0.5 text-sm text-white/85">
+              {semTurmas
+                ? "Entre na sua primeira turma para começar"
+                : data.turmas.length === 1
+                  ? `${turmaPrincipal.nome}, ${turmaPrincipal.modalidade.toLowerCase()}`
+                  : `${data.turmas.length} turmas`}
+            </p>
+          </div>
+        </section>
+
         {semTurmas && (
-          <Card className="mt-6 flex flex-col items-center px-6 py-10 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-xl border-2 border-accent bg-primary text-white">
-              <GraduationCap className="h-8 w-8" />
-            </div>
-            <p className="text-lg font-semibold text-primary">Nenhuma turma ainda</p>
-            <p className="mt-2 max-w-xs text-sm text-muted-foreground">
+          <div className="mt-4 rounded-3xl bg-white px-6 py-8 text-center">
+            <p className="text-lg font-semibold text-ink">Nenhuma turma ainda</p>
+            <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">
               Peça o código de convite ao seu treinador e entre na sua primeira turma.
             </p>
-            <Button className="mt-6 w-full max-w-xs" onClick={() => setEntrarTurmaOpen(true)}>
+            <Button
+              variant="accent"
+              size="lg"
+              className="mx-auto mt-6 max-w-xs"
+              onClick={() => setEntrarTurmaOpen(true)}
+            >
               <Plus className="h-4 w-4" /> Entrar com código da turma
             </Button>
-          </Card>
+          </div>
         )}
 
         {!semTurmas && bloqueado && (
-          <Card className="mt-4 border-destructive/30 bg-destructive/5 p-4">
-            <p className="text-sm font-semibold text-destructive">
-              Conta bloqueada por inadimplência
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Seu acesso está limitado. Regularize as mensalidades em atraso e peça o
-              desbloqueio ao professor.
+          <div className="mt-4 rounded-3xl bg-[#F7DDD9] p-4 text-[#9B2A1F]">
+            <p className="text-sm font-semibold">Conta bloqueada por inadimplência</p>
+            <p className="mt-1 text-sm">
+              Seu acesso está limitado. Regularize as mensalidades em atraso e peça o desbloqueio
+              ao treinador.
             </p>
             {turmasBloqueadas.length > 0 && (
-              <ul className="mt-2 list-inside list-disc text-xs text-muted-foreground">
+              <ul className="mt-2 list-inside list-disc text-xs">
                 {turmasBloqueadas.map((b) => (
                   <li key={b.turmaId}>{b.turmaNome}</li>
                 ))}
               </ul>
             )}
             <Button className="mt-3 w-full" onClick={() => navigate("/mensalidades")}>
-              Ir para mensalidades
+              Ir para pagamentos
             </Button>
-          </Card>
+          </div>
         )}
 
         {!semTurmas && (
           <>
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <MetricCard
-                title="Em aberto"
-                value={String(fin.totalEmAberto)}
-                icon={Wallet}
-                accent={fin.totalEmAberto > 0 ? "warning" : "default"}
-              />
-              <MetricCard
-                title="Atrasadas"
-                value={String(fin.totalAtrasadas)}
-                icon={AlertTriangle}
-                accent={fin.totalAtrasadas > 0 ? "danger" : "default"}
-              />
-              <MetricCard
-                title="Turmas"
-                value={String(data.turmas.length)}
-                icon={GraduationCap}
-              />
-              <MetricCard
-                title="Próx. venc."
-                value={fin.vencimento && precisaPagar ? formatDate(fin.vencimento) : "-"}
-                icon={Calendar}
-                compact
-              />
-            </div>
-
-            {precisaPagar && (
-              <Card
-                className="mt-5 cursor-pointer bg-primary p-4 text-white transition-transform active:scale-[0.99]"
-                onClick={() =>
-                  navigate(fin.pagamentoId ? `/mensalidades/${fin.pagamentoId}` : "/mensalidades")
-                }
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
-                    <Wallet className="h-5 w-5" strokeWidth={2.25} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold">
-                      {fin.status === "RECUSADO" ? "Reenviar comprovante" : "Pagar mensalidade"}
-                    </p>
-                    <p className="text-sm text-white/70">
-                      {formatCurrency(fin.valorCentavos)}
-                      {fin.turmaNome ? ` · ${fin.turmaNome}` : ""}
-                    </p>
-                  </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-white/50" />
+            <section aria-label="Mensalidade" className="mt-3.5 overflow-hidden rounded-3xl bg-white">
+              <div className="flex flex-col gap-2 px-[18px] pb-4 pt-[18px]">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="min-w-0 truncate text-[15px] font-semibold text-ink">
+                    {fin.mesReferencia ? formatMes(fin.mesReferencia) : "Mensalidade"}
+                  </span>
+                  <StatusBadge status={fin.status} />
                 </div>
-              </Card>
-            )}
-
-            <Card className="mt-4">
-              <div className="mb-3 flex items-center justify-between">
-                <p className="font-semibold text-primary">Situação financeira</p>
-                <StatusBadge status={fin.status} />
+                <span className="num text-[52px] leading-[0.95] text-ink">
+                  {formatCurrency(fin.valorCentavos)}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {fin.vencimento && precisaPagar
+                    ? `Vence em ${formatDate(fin.vencimento)}`
+                    : STATUS_MSG[fin.status]}
+                </span>
               </div>
 
-              {fin.mesReferencia && (
-                <p className="text-sm font-medium text-primary">
-                  {formatMes(fin.mesReferencia)}
-                  {fin.turmaNome ? ` · ${fin.turmaNome}` : ""}
-                </p>
+              {precisaPagar ? (
+                <div className="flex flex-col gap-3 border-t border-dashed border-line px-[18px] pb-[18px] pt-3.5">
+                  {fin.chavePix && (
+                    <div className="min-w-0">
+                      <p className="text-[13px] text-muted-foreground">Chave Pix do treinador</p>
+                      <p className="truncate text-[15px] font-semibold text-ink">{fin.chavePix}</p>
+                    </div>
+                  )}
+                  {fin.chavePix && (
+                    <Button variant="accent" size="lg" onClick={copyPix}>
+                      <Copy className="h-[18px] w-[18px]" strokeWidth={2.4} />
+                      {copiado ? "Chave Pix copiada" : "Copiar chave Pix"}
+                    </Button>
+                  )}
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    onClick={() =>
+                      navigate(fin.pagamentoId ? `/mensalidades/${fin.pagamentoId}` : "/mensalidades")
+                    }
+                  >
+                    {fin.status === "RECUSADO" ? "Reenviar comprovante" : "Já paguei, enviar comprovante"}
+                  </Button>
+                </div>
+              ) : (
+                <div className="border-t border-dashed border-line px-[18px] pb-[18px] pt-3.5">
+                  <Button variant="secondary" size="lg" onClick={() => navigate("/mensalidades")}>
+                    Ver pagamentos
+                  </Button>
+                </div>
               )}
+            </section>
 
-              <p className="mt-2 text-2xl font-bold">{formatCurrency(fin.valorCentavos)}</p>
-
-              {fin.vencimento && precisaPagar && (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Vencimento: {formatDate(fin.vencimento)}
-                </p>
-              )}
-
-              {STATUS_MSG[fin.status] && (
-                <p className="mt-2 text-sm text-muted-foreground">{STATUS_MSG[fin.status]}</p>
-              )}
-
-              {fin.chavePix && precisaPagar && (
-                <Button variant="secondary" className="mt-4 w-full" onClick={copyPix}>
-                  Copiar PIX
-                </Button>
-              )}
-
-              <Button
-                variant="outline"
-                className="mt-2 w-full"
-                onClick={() => navigate("/mensalidades")}
-              >
-                Ver mensalidades
-              </Button>
-            </Card>
+            {(fin.totalAtrasadas > 0 || fin.totalEmAberto > 1) && (
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <MetricCard
+                  title="Em aberto"
+                  value={String(fin.totalEmAberto)}
+                  icon={Wallet}
+                  accent={fin.totalEmAberto > 0 ? "warning" : "default"}
+                />
+                <MetricCard
+                  title="Atrasadas"
+                  value={String(fin.totalAtrasadas)}
+                  icon={AlertTriangle}
+                  accent={fin.totalAtrasadas > 0 ? "danger" : "default"}
+                />
+              </div>
+            )}
 
             {!bloqueado && proximoEvento && (() => {
-              const styles = eventoTipoStyles(proximoEvento.tipo);
-              const Icon = styles.Icon;
+              const d = new Date(proximoEvento.inicio);
               return (
-                <Card
-                  className={`mt-4 cursor-pointer p-4 active:scale-[0.99] ${styles.cardClass}`}
+                <button
+                  type="button"
+                  className="mt-3.5 flex w-full items-center gap-3.5 rounded-xl bg-white px-[18px] py-3.5 text-left"
                   onClick={() => navigate(`/minhas-turmas/${proximoEvento.turmaId}`)}
                 >
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <p className="font-semibold text-primary">Próximo evento</p>
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${styles.badgeClass}`}
-                    >
-                      <Icon className="h-3 w-3" />
-                      {labelTipoEvento(proximoEvento.tipo)}
+                  <span className="flex w-[52px] shrink-0 flex-col items-center">
+                    <span className="num text-[38px] leading-[0.9] text-primary">
+                      {String(d.getDate()).padStart(2, "0")}
                     </span>
-                  </div>
-                  <p className="font-medium text-primary">{proximoEvento.titulo}</p>
-                  <p className="text-sm text-muted-foreground">{proximoEvento.turmaNome}</p>
-                  <p className="mt-2 text-sm font-medium">{formatDateTime(proximoEvento.inicio)}</p>
-                  {proximoEvento.local && (
-                    <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-                      <MapPin className="h-3.5 w-3.5" /> {proximoEvento.local}
-                    </p>
-                  )}
-                </Card>
+                    <span className="text-xs text-muted-foreground">
+                      {d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}
+                    </span>
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-[13px] text-muted-foreground">
+                      Próximo {labelTipoEvento(proximoEvento.tipo).toLowerCase()}, {formatDateTime(proximoEvento.inicio)}
+                    </span>
+                    <span className="truncate text-base font-semibold text-ink">{proximoEvento.titulo}</span>
+                    {proximoEvento.local && (
+                      <span className="flex items-center gap-1 truncate text-[13px] text-muted-foreground">
+                        <MapPin className="h-3.5 w-3.5 shrink-0" /> {proximoEvento.local}
+                      </span>
+                    )}
+                  </span>
+                </button>
               );
             })()}
 
             {!bloqueado && (
               <>
-                <h2 className="mb-3 mt-8 text-lg font-bold text-primary">Minhas Turmas</h2>
-                <div className="space-y-3">
-                  {data.turmas.map((t) => (
-                    <Card
-                      key={t.id}
-                      className="flex cursor-pointer items-center gap-3 p-3 active:scale-[0.99]"
-                      onClick={() => navigate(`/minhas-turmas/${t.id}`)}
+                <SectionTitle
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => setEntrarTurmaOpen(true)}
+                      className="text-sm font-semibold text-accent-strong"
                     >
-                      <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-primary">{t.nome}</p>
-                        <p className="text-xs text-muted-foreground">{t.modalidade}</p>
-                        {t.horarioInicio && (
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {t.horarioInicio}
-                            {t.local ? ` - ${t.local}` : ""}
-                          </p>
-                        )}
-                      </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    </Card>
+                      Entrar em outra
+                    </button>
+                  }
+                >
+                  Minhas turmas
+                </SectionTitle>
+                <SheetList>
+                  {data.turmas.map((t) => (
+                    <SheetRow
+                      key={t.id}
+                      title={t.nome}
+                      subtitle={[t.modalidade, t.horarioInicio, t.local].filter(Boolean).join(", ")}
+                      onClick={() => navigate(`/minhas-turmas/${t.id}`)}
+                    />
                   ))}
-                </div>
+                </SheetList>
               </>
             )}
           </>

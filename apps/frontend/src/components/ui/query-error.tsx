@@ -10,7 +10,7 @@ export function QueryError({
   onRetry,
 }: QueryErrorProps) {
   return (
-    <div className="mt-6 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-center">
+    <div className="mt-6 rounded-xl border bg-[#F7DDD9] p-4 text-center">
       <p className="text-sm text-destructive">{message}</p>
       {onRetry && (
         <Button type="button" size="sm" variant="outline" className="mt-3" onClick={onRetry}>

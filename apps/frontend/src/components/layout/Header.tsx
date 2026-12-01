@@ -9,14 +9,16 @@ export function Header() {
   const { user } = useAuth();
 
   return (
-    <header className="flex items-center justify-between px-4 py-3">
-      <Logo size="sm" />
-      <div className="flex items-center gap-3">
+    <header className="flex items-center justify-between px-4 pb-2 pt-4 sm:px-6">
+      <Link to={user?.perfil === "ADM" ? "/admin" : "/"} aria-label="Início">
+        <Logo size="sm" />
+      </Link>
+      <div className="flex items-center gap-2">
         <ProfessorAvisosButton />
         <NotificacoesPanel />
         <Link
           to={user?.perfil === "ADM" ? "/admin/perfil" : "/perfil"}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-sm font-bold text-wood-dark"
           aria-label="Perfil"
         >
           {user ? getInitials(user.nome) : "?"}

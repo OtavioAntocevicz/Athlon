@@ -53,7 +53,7 @@ export function TurmasPage() {
             [1, 2].map((i) => (
               <div
                 key={i}
-                className="flex items-center gap-3.5 rounded-xl border border-primary/5 bg-card p-2 shadow-brand-card"
+                className="flex items-center gap-3.5 rounded-xl border border-primary/5 bg-card p-2 "
               >
                 <div className="h-24 w-24 shrink-0 animate-pulse rounded-[8px] bg-muted" />
                 <div className="flex min-w-0 flex-1 flex-col gap-2.5">
@@ -84,7 +84,7 @@ export function TurmasPage() {
           {data?.map((turma) => (
             <Card
               key={turma.id}
-              className="cursor-pointer border-primary/5 p-2 transition-all hover:border-accent/40 hover:shadow-brand-card-hover active:scale-[0.99]"
+              className="cursor-pointer border-primary/5 p-2 transition-all hover:border-accent/40 hover:-hover active:scale-[0.99]"
               onClick={() => navigate(`/turmas/${turma.id}`)}
             >
               <div className="flex items-center gap-3.5">

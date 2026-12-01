@@ -55,7 +55,7 @@ export function TurmasAlunoPage() {
           [1, 2].map((i) => (
             <div
               key={i}
-              className="mb-3 flex items-center gap-3.5 rounded-xl border border-primary/5 bg-card p-2 shadow-brand-card"
+              className="mb-3 flex items-center gap-3.5 rounded-xl border border-primary/5 bg-card p-2 "
             >
               <div className="h-20 w-20 shrink-0 animate-pulse rounded-[8px] bg-muted" />
               <div className="min-w-0 flex-1 space-y-2">

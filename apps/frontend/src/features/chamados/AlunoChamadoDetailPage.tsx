@@ -52,13 +52,13 @@ export function AlunoChamadoDetailPage() {
         <button
           type="button"
           onClick={() => navigate("/chamados")}
-          className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+          className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
 
         <div className="flex items-start justify-between gap-2">
-          <h1 className="text-xl font-bold text-primary">{data.assunto}</h1>
+          <h1 className="num text-[32px] leading-none text-ink">{data.assunto}</h1>
           <span
             className={cn(
               "shrink-0 rounded-md bg-muted px-2 py-0.5 text-[11px] font-semibold text-primary",

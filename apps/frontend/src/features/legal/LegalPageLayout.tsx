@@ -20,12 +20,12 @@ export function LegalPageLayout({ title, children }: LegalPageLayoutProps) {
         <button
           type="button"
           onClick={() => navigate(backTo)}
-          className="mb-6 flex items-center gap-2 text-sm text-muted-foreground"
+          className="mb-6 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
 
-        <h1 className="text-2xl font-bold text-primary">{title}</h1>
+        <h1 className="num text-[40px] leading-none text-ink">{title}</h1>
         <p className="mt-1 text-xs text-muted-foreground">Última atualização: junho de 2026</p>
       </PageEnter>
 

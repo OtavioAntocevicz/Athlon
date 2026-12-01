@@ -30,7 +30,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
     <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center">
       <button
         type="button"
-        className="absolute inset-0 bg-black/50"
+        className="absolute inset-0 bg-wood-dark/55"
         aria-label="Fechar"
         onClick={onClose}
       />
@@ -39,18 +39,18 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
         aria-modal="true"
         aria-labelledby="modal-title"
         className={cn(
-          "relative z-10 w-full max-w-mobile rounded-t-2xl bg-white p-5 shadow-xl sm:mx-4 sm:max-w-md sm:rounded-2xl",
+          "relative z-10 w-full max-w-mobile max-h-[90vh] overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] shadow-sheet sm:mx-4 sm:max-w-md sm:rounded-3xl sm:pb-5",
           className,
         )}
       >
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 id="modal-title" className="text-lg font-bold text-primary">
+          <h2 id="modal-title" className="text-lg font-bold text-ink">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-muted text-ink hover:bg-muted/70"
             aria-label="Fechar"
           >
             <X className="h-5 w-5" />

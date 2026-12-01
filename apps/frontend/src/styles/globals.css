@@ -8,8 +8,34 @@
   }
 
   body {
-    @apply bg-background text-primary antialiased;
+    @apply bg-background text-ink antialiased;
     font-family: "Inter", system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(232, 184, 74, 0.9);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Piso de madeira da quadra: cor da logo + tábuas sutis */
+  .bg-wood {
+    background-color: #4a2e20;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 0 1px,
+      transparent 1px 38px
+    );
+    color: #fff;
+  }
+
+  /* Números de placar */
+  .num {
+    font-family: "Big Shoulders", Inter, system-ui, sans-serif;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
   }
 }
 

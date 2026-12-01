@@ -77,7 +77,7 @@ export function VerificarEmailPage() {
       <AppShell showNav={false}>
         <PageEnter variant="fade" className="flex min-h-[70vh] flex-col items-center justify-center px-2 text-center">
           <CheckCircle2 className="h-16 w-16 text-success" />
-          <h1 className="mt-6 text-2xl font-bold text-primary">E-mail confirmado!</h1>
+          <h1 className="mt-6 num text-[40px] leading-none text-ink">E-mail confirmado!</h1>
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">
             Agora peça o código da turma ao seu treinador e entre na sua primeira turma.
           </p>
@@ -104,7 +104,7 @@ export function VerificarEmailPage() {
             <Mail className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-primary">Confirme seu e-mail</h1>
+            <h1 className="num text-[32px] leading-none text-ink">Confirme seu e-mail</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Enviamos um código de 6 dígitos para{" "}
               <span className="font-medium text-primary">{user?.email}</span>

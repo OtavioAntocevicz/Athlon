@@ -8,19 +8,20 @@ interface FilterPillsProps {
 
 export function FilterPills({ options, value, onChange }: FilterPillsProps) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
       {options.map((opt) => {
         const active = value === opt.value;
         return (
           <button
             key={opt.value}
             type="button"
+            aria-pressed={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm",
+              "h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors",
               active
-                ? "bg-primary text-white shadow-brand-card ring-1 ring-primary/20"
-                : "border border-primary/10 bg-card text-primary shadow-sm hover:border-primary/25 hover:bg-muted/60",
+                ? "bg-primary text-white"
+                : "bg-white text-ink ring-[1.5px] ring-inset ring-line hover:bg-muted/60",
             )}
           >
             {opt.label}

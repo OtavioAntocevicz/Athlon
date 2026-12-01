@@ -85,7 +85,7 @@ export function AdminEdicaoPage() {
               className="flex cursor-pointer items-center gap-3 p-3 active:scale-[0.99]"
               onClick={() => navigate(to)}
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
                 <Icon className="h-5 w-5" strokeWidth={2.25} />
               </div>
               <div className="min-w-0 flex-1">

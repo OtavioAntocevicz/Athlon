@@ -98,7 +98,7 @@ export function AvisosProfessorPage() {
         <button
           type="button"
           onClick={fecharForm}
-          className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+          className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
@@ -203,7 +203,7 @@ export function AvisosProfessorPage() {
       <button
         type="button"
         onClick={() => navigate(-1)}
-        className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+        className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
       >
         <ArrowLeft className="h-4 w-4" /> Voltar
       </button>
@@ -217,7 +217,7 @@ export function AvisosProfessorPage() {
         <Plus className="h-5 w-5" /> Novo aviso
       </Button>
 
-      <h2 className="mb-3 text-lg font-bold text-primary">Histórico de avisos</h2>
+      <h2 className="mb-3 text-[17px] font-semibold text-ink">Histórico de avisos</h2>
 
       <div className="space-y-3">
         {isLoading && (
@@ -240,8 +240,8 @@ export function AvisosProfessorPage() {
               <span
                 className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                   a.status === "ENVIADO"
-                    ? "bg-green-100 text-green-800"
-                    : "bg-amber-100 text-amber-800"
+                    ? "bg-[#DDEEE3] text-[#1D5E39]"
+                    : "bg-[#FBEFC8] text-[#6A4E00]"
                 }`}
               >
                 {a.status === "ENVIADO" ? (

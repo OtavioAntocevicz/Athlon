@@ -146,7 +146,7 @@ export function MensalidadeDetailPage() {
     <AppShell>
       <button
         onClick={() => navigate(-1)}
-        className="flex items-center gap-2 text-sm text-muted-foreground mb-4"
+        className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
       >
         <ArrowLeft className="h-4 w-4" /> Voltar
       </button>
@@ -185,9 +185,9 @@ export function MensalidadeDetailPage() {
         )}
 
         {user?.perfil === "PROFESSOR" && data.inadimplencia?.desbloquearaAoPagar && (
-          <Card className="mt-4 border-amber-300 bg-amber-50 p-3">
-            <p className="text-sm font-semibold text-amber-900">Inadimplência</p>
-            <p className="mt-1 text-sm text-amber-800">
+          <Card className="mt-4 bg-[#FBEFC8] p-3">
+            <p className="text-sm font-semibold text-[#5A4200]">Inadimplência</p>
+            <p className="mt-1 text-sm text-[#6A4E00]">
               Ao marcar como paga, o aluno <strong>{data.alunoNome}</strong> será
               desbloqueado de suas inadimplências nesta turma.
             </p>

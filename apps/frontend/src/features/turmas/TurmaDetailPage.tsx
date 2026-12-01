@@ -1,4 +1,5 @@
 import { useState, useRef, type MouseEvent } from "react";
+import { CourtLines } from "@/components/ui/court-lines";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useToast } from "@/components/ui/toast";
 import { copyTextWithToast } from "@/lib/copy-with-toast";
@@ -6,7 +7,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Users, Copy, Check, ClipboardList, Pencil, X, MapPin, Clock, Plus, CalendarDays, Trash2, Camera, Wallet } from "lucide-react";
+import { ArrowLeft, Copy, Check, ClipboardList, Pencil, X, MapPin, Clock, Plus, CalendarDays, Trash2, Camera, Wallet } from "lucide-react";
 import {
   updateTurmaBasicoSchema,
   type UpdateTurmaBasicoInput,
@@ -30,7 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MaskedInput } from "@/components/ui/masked-input";
 import { QueryError } from "@/components/ui/query-error";
-import { StatusDot } from "@/components/domain/StatusDot";
+import { JerseyTile } from "@/components/domain/JerseyTile";
 import {
   eventoTipoStyles,
   fromDatetimeLocalValue,
@@ -370,100 +371,89 @@ export function TurmaDetailPage() {
     <AppShell>
       <button
         onClick={() => navigate(-1)}
-        className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"
+        className="mb-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-3 pr-4 text-sm font-semibold text-ink transition-colors hover:bg-muted"
       >
         <ArrowLeft className="h-4 w-4" /> Voltar
       </button>
 
-      {/* Hero - identidade */}
-      <div className="flex items-stretch gap-3.5">
-        <div className="relative w-1/2 shrink-0">
-          {turma.fotoUrl ? (
-            <img
-              src={turma.fotoUrl}
-              alt={turma.nome}
-              className="aspect-square w-full rounded-[10px] border-2 border-accent object-cover shadow-brand-card"
-            />
-          ) : (
-            <div className="flex aspect-square w-full items-center justify-center rounded-[10px] border-2 border-accent bg-primary text-3xl font-bold text-white shadow-brand-card">
-              {getInitials(turma.nome)}
-            </div>
-          )}
-          <input
-            ref={fotoInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="hidden"
-            onChange={handleFotoChange}
-          />
-          <button
-            type="button"
-            onClick={() => fotoInputRef.current?.click()}
-            disabled={uploadingFoto}
-            className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-accent text-primary shadow-brand-card disabled:opacity-60"
-            aria-label="Alterar foto da turma"
-          >
-            <Camera className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 py-0.5">
-          <div>
-            <h1 className="text-xl font-bold leading-tight text-primary">{turma.nome}</h1>
-
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <div className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-md bg-accent/10 px-1.5 py-1">
-                <p className="min-w-0 truncate text-[11px] font-semibold tracking-wide text-accent-strong">
-                  {turma.codigoConvite}
-                </p>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="h-6 shrink-0 px-1.5"
-                  onClick={copyCodigo}
-                  aria-label={copiedCodigo ? "Copiado" : "Copiar código"}
-                >
-                  {copiedCodigo ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                </Button>
+      {/* Hero - piso de madeira com a identidade da turma */}
+      <section className="bg-wood relative overflow-hidden rounded-3xl p-4 sm:p-5">
+        <CourtLines variant="side" />
+        <div className="relative flex items-start gap-4">
+          <div className="relative w-20 shrink-0 sm:w-28">
+            {turma.fotoUrl ? (
+              <img
+                src={turma.fotoUrl}
+                alt={turma.nome}
+                className="aspect-square w-full rounded-[20px] object-cover ring-2 ring-accent"
+              />
+            ) : (
+              <div className="num flex aspect-square w-full items-center justify-center rounded-[20px] bg-wood-dark text-4xl text-accent ring-2 ring-accent">
+                {getInitials(turma.nome)}
               </div>
-              {!editing && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-7 shrink-0 px-2"
-                  onClick={iniciarEdicao}
-                  aria-label="Editar dados da turma"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </Button>
-              )}
-            </div>
-
-            {uploadingFoto && (
-              <p className="mt-1 text-xs text-muted-foreground">Enviando foto...</p>
             )}
-            {fotoError && <p className="mt-1 text-xs text-destructive">{fotoError}</p>}
+            <input
+              ref={fotoInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={handleFotoChange}
+            />
+            <button
+              type="button"
+              onClick={() => fotoInputRef.current?.click()}
+              disabled={uploadingFoto}
+              className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-full bg-accent text-wood-dark ring-4 ring-wood disabled:opacity-60"
+              aria-label="Alterar foto da turma"
+            >
+              <Camera className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-white/75">
+              {[turma.modalidade, turma.nivel].filter(Boolean).join(", ").toLowerCase()}
+            </p>
+            <h1 className="num text-[32px] leading-[0.95] [overflow-wrap:anywhere] sm:text-[44px]">{turma.nome}</h1>
+            {uploadingFoto && <p className="mt-1 text-xs text-white/75">Enviando foto...</p>}
+            {fotoError && <p className="mt-1 text-xs text-[#F7B5AC]">{fotoError}</p>}
           </div>
 
           {!editing && (
-            <div className="flex flex-col gap-1.5">
-              <span className="w-fit rounded-md bg-muted px-2.5 py-1 text-xs font-semibold text-primary">
-                {turma.modalidade}
-              </span>
-              <span className="w-fit rounded-md bg-muted px-2.5 py-1 text-xs font-semibold text-primary">
-                {turma.nivel}
-              </span>
-              <span className="inline-flex w-fit items-center gap-1 rounded-md bg-muted px-2.5 py-1 text-xs font-semibold text-primary">
-                <Users className="h-3.5 w-3.5" />
-                {alunos?.length ?? 0}{" "}
-                {(alunos?.length ?? 0) === 1 ? "aluno" : "alunos"}
-              </span>
-            </div>
+            <button
+              type="button"
+              onClick={iniciarEdicao}
+              aria-label="Editar dados da turma"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
           )}
         </div>
-      </div>
+
+        {!editing && (
+          <div className="relative mt-4 flex flex-wrap items-end justify-between gap-3">
+            <div className="flex gap-5">
+              <span className="flex flex-col">
+                <span className="num text-[30px] leading-none">{alunos?.length ?? 0}</span>
+                <span className="text-xs text-white/75">
+                  {(alunos?.length ?? 0) === 1 ? "aluno" : "alunos"}
+                </span>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={copyCodigo}
+              className="flex h-10 items-center gap-2 rounded-full bg-white/15 pl-4 pr-3 text-white hover:bg-white/25"
+              aria-label={copiedCodigo ? "Código copiado" : `Copiar código de convite ${turma.codigoConvite}`}
+            >
+              <span className="text-xs text-white/75">Convite</span>
+              <span className="num text-xl tracking-wider">{turma.codigoConvite}</span>
+              {copiedCodigo ? <Check className="h-4 w-4 text-accent" /> : <Copy className="h-4 w-4" />}
+            </button>
+          </div>
+        )}
+      </section>
 
       {!editing && (
         <SegmentedTabs
@@ -493,7 +483,7 @@ export function TurmaDetailPage() {
             <div>
               <label className="mb-1.5 block text-sm font-medium">Modalidade</label>
               <select
-                className="flex h-12 w-full rounded-lg border border-primary/15 bg-white px-4 text-sm"
+                className="flex h-12 w-full rounded-lg border-[1.5px] border-line bg-white px-4 text-base text-ink focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-accent/40 sm:text-sm"
                 {...register("modalidade")}
               >
                 {Object.values(Modalidade).map((m) => (
@@ -507,7 +497,7 @@ export function TurmaDetailPage() {
             <div>
               <label className="mb-1.5 block text-sm font-medium">Nível</label>
               <select
-                className="flex h-12 w-full rounded-lg border border-primary/15 bg-white px-4 text-sm"
+                className="flex h-12 w-full rounded-lg border-[1.5px] border-line bg-white px-4 text-base text-ink focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-accent/40 sm:text-sm"
                 {...register("nivel")}
               >
                 {Object.values(NivelTurma).map((n) => (
@@ -690,7 +680,7 @@ export function TurmaDetailPage() {
           <div>
             <label className="mb-1.5 block text-sm font-medium">Tipo</label>
             <select
-              className="flex h-12 w-full rounded-lg border border-primary/15 bg-white px-4 text-sm"
+              className="flex h-12 w-full rounded-lg border-[1.5px] border-line bg-white px-4 text-base text-ink focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-accent/40 sm:text-sm"
               value={eventoForm.tipo}
               onChange={(e) =>
                 setEventoForm((f) => ({
@@ -736,7 +726,7 @@ export function TurmaDetailPage() {
             <textarea
               rows={3}
               placeholder="Detalhes extras para os alunos..."
-              className="w-full rounded-lg border border-primary/15 px-3 py-2 text-sm"
+              className="w-full rounded-lg border-[1.5px] border-line text-ink focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-accent/40 px-3 py-2 text-sm"
               value={eventoForm.descricao}
               onChange={(e) => setEventoForm((f) => ({ ...f, descricao: e.target.value }))}
             />
@@ -858,13 +848,11 @@ export function TurmaDetailPage() {
 
       {!editing && tab === "alunos" && (
       <>
-      <div className="mt-6 mb-3 flex items-center justify-between gap-2">
-        <h2 className="font-bold text-primary flex items-center gap-2">
-          <Users className="h-5 w-5" /> Alunos ({alunos?.length ?? 0})
-        </h2>
+      <div className="mb-3 mt-5 flex items-center justify-between gap-2">
+        <h2 className="text-[17px] font-semibold text-ink">Elenco</h2>
         <Button
           type="button"
-          variant="secondary"
+          variant="outline"
           size="sm"
           disabled={!alunos?.length}
           onClick={copyAlunos}
@@ -881,39 +869,24 @@ export function TurmaDetailPage() {
         </Button>
       </div>
 
-      <div className="space-y-2">
+      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
         {alunos?.map((a) => {
           const nomeCompleto = [a.nome, a.sobrenome].filter(Boolean).join(" ");
-          const camisa = a.numeroCamisa != null ? `#${a.numeroCamisa}` : "-";
-          const posicao = a.posicao ?? "-";
-
           return (
-            <Card key={a.id} className="flex items-center gap-3 p-3">
-              <StatusDot status={a.statusFinanceiro} />
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-primary">
-                {getInitials(nomeCompleto)}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-primary">{nomeCompleto}</p>
-                <p className="text-xs text-muted-foreground">
-                  Camisa {camisa} · {posicao}
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="shrink-0"
-                onClick={() => navigate(`/alunos/${a.id}`)}
-              >
-                Ver
-              </Button>
-            </Card>
+            <JerseyTile
+              key={a.id}
+              nome={nomeCompleto}
+              numero={a.numeroCamisa}
+              posicao={a.posicao}
+              status={a.statusFinanceiro}
+              onClick={() => navigate(`/alunos/${a.id}`)}
+            />
           );
         })}
-
+      </div>
+      <div>
         {alunos?.length === 0 && (
-          <p className="text-sm text-muted-foreground">Nenhum aluno nesta turma</p>
+          <p className="rounded-xl bg-white p-4 text-sm text-muted-foreground">Nenhum aluno nesta turma ainda. Compartilhe o código de convite.</p>
         )}
       </div>
       </>
