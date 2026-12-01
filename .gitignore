@@ -10,3 +10,4 @@ coverage
 .turbo
 *.pem
 .cursor/
+node-compile-cache/
