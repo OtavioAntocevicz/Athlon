@@ -427,6 +427,7 @@ type MeUsuarioRow = {
   mfa_habilitado_em: string | null;
   professor_id: string | null;
   chave_pix: string | null;
+  assinatura_bloqueada: boolean | null;
   aluno_id: string | null;
   aluno_nome: string | null;
   aluno_sobrenome: string | null;
@@ -438,7 +439,7 @@ type MeUsuarioRow = {
 export async function getMe(userId: string) {
   const usuario = await queryOne<MeUsuarioRow>(
     `SELECT u.id, u.email, u.nome, u.perfil, u.email_verificado_em, u.mfa_habilitado_em,
-            p.id AS professor_id, p.chave_pix,
+            p.id AS professor_id, p.chave_pix, p.assinatura_bloqueada,
             a.id AS aluno_id, a.nome AS aluno_nome, a.sobrenome AS aluno_sobrenome,
             a.telefone AS aluno_telefone, a.rg AS aluno_rg, a.cpf AS aluno_cpf
      FROM "Usuario" u
@@ -459,6 +460,7 @@ export async function getMe(userId: string) {
     professorId: usuario.professor_id ?? undefined,
     alunoId: usuario.aluno_id ?? undefined,
     chavePix: usuario.chave_pix ?? null,
+    assinaturaBloqueada: usuario.professor_id ? !!usuario.assinatura_bloqueada : undefined,
     aluno: usuario.aluno_id
       ? {
           nome: usuario.aluno_nome!,

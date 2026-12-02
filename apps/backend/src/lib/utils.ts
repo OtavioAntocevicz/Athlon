@@ -97,3 +97,13 @@ export function toIsoSafe(value: string | Date | null | undefined): string | nul
   if (Number.isNaN(d.getTime())) return null;
   return d.toISOString();
 }
+
+/**
+ * Primeiro mês de uma cobrança recorrente: o mês de início, ou o seguinte quando
+ * o vencimento daquele mês já passou na data de início (evita nascer atrasada).
+ */
+export function primeiroMesCobranca(inicio: Date, diaVencimento: number): Date {
+  const mes = inicioDoMes(inicio);
+  const venc = calcularVencimento(mes, diaVencimento);
+  return toDateOnly(venc) < toDateOnly(inicio) ? addMeses(mes, 1) : mes;
+}

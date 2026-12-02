@@ -10,6 +10,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { QueryError } from "@/components/ui/query-error";
 import { PageEnter } from "@/components/ui/page-enter";
 import { CourtLines } from "@/components/ui/court-lines";
+import { AssinaturaAviso } from "@/features/assinatura/AssinaturaAviso";
 import { RowIcon, SectionTitle, SheetList, SheetRow } from "@/components/ui/sheet-list";
 
 export function DashboardProfessorPage() {
@@ -87,6 +88,8 @@ export function DashboardProfessorPage() {
             </button>
           </div>
         </section>
+
+        <AssinaturaAviso />
 
         <SectionTitle>Caixa do mês</SectionTitle>
         <button

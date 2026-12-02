@@ -15,6 +15,7 @@ import { api, getErrorMessage } from "@/lib/api";
 import { maskChavePix } from "@/lib/masks";
 import type { AdminProfessorConviteReenviado, AdminProfessorDetalhe } from "@athlon/shared-types";
 import { AdminShell } from "@/components/layout/AdminShell";
+import { AdminAssinaturaSection } from "./AdminAssinaturaSection";
 import { MetricCard } from "@/components/domain/MetricCard";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -265,6 +266,8 @@ export function AdminProfessorDetailPage() {
           <MetricCard title="Turmas" value={String(data.totalTurmas)} icon={GraduationCap} />
           <MetricCard title="Alunos" value={String(data.totalAlunos)} icon={Users} />
         </div>
+
+        <AdminAssinaturaSection professorId={id!} />
 
         <section className="mt-8">
           <h2 className="mb-3 flex items-center gap-2 font-bold text-primary">

@@ -32,6 +32,8 @@ export interface AuthUser {
   /** Admin: MFA TOTP ativo. Sem isso o painel fica bloqueado. */
   mfaHabilitado?: boolean;
   chavePix?: string | null;
+  /** Professor: acesso bloqueado por assinatura em atraso com a plataforma. */
+  assinaturaBloqueada?: boolean;
   aluno?: AlunoPerfilDados | null;
 }
 

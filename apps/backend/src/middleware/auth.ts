@@ -36,11 +36,38 @@ export function authenticate(req: Request, _res: Response, next: NextFunction) {
   }
 }
 
-export function requireProfessor(req: Request, _res: Response, next: NextFunction) {
-  if (req.user?.perfil !== "PROFESSOR") {
+/** Professor sem checar assinatura (usado pela tela de assinatura, para ele conseguir pagar). */
+export function requireProfessorBase(req: Request, _res: Response, next: NextFunction) {
+  if (req.user?.perfil !== "PROFESSOR" || !req.user.professorId) {
     return next(new AppError(403, "FORBIDDEN", "Acesso restrito a treinadores"));
   }
   next();
+}
+
+/** Professor com assinatura em dia (bloqueado com 2+ mensalidades da plataforma em atraso). */
+export async function requireProfessor(req: Request, _res: Response, next: NextFunction) {
+  if (req.user?.perfil !== "PROFESSOR" || !req.user.professorId) {
+    return next(new AppError(403, "FORBIDDEN", "Acesso restrito a treinadores"));
+  }
+  try {
+    const { queryMaybeOne } = await import("../lib/db.js");
+    const prof = await queryMaybeOne<{ assinatura_bloqueada: boolean }>(
+      `SELECT assinatura_bloqueada FROM "Professor" WHERE id = $1`,
+      [req.user.professorId],
+    );
+    if (prof?.assinatura_bloqueada) {
+      return next(
+        new AppError(
+          403,
+          "ASSINATURA_BLOQUEADA",
+          "Seu acesso está bloqueado por mensalidades do ATHLON em atraso. Regularize em Assinatura.",
+        ),
+      );
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
 }
 
 export async function requireAluno(req: Request, _res: Response, next: NextFunction) {

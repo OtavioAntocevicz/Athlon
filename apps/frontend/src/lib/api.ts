@@ -155,6 +155,17 @@ export async function api<T>(
   }
 
   if (!res.ok) {
+    if (res.status === 403) {
+      const body = (await readJsonBody(res.clone())) as { error?: { code?: string } } | null;
+      if (
+        body?.error?.code === "ASSINATURA_BLOQUEADA" &&
+        typeof window !== "undefined" &&
+        window.location.pathname !== "/assinatura"
+      ) {
+        // Professor bloqueado por assinatura em atraso: leva direto para pagar.
+        window.location.assign("/assinatura");
+      }
+    }
     const message = await parseErrorMessage(res);
     if (path.startsWith("/auth/login") && res.status === 401) {
       clearSession();

@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LogOut, Pencil, X, KeyRound, Settings, MessageSquare } from "lucide-react";
+import { LogOut, Pencil, X, KeyRound, Settings, MessageSquare, Wallet } from "lucide-react";
 import { AlterarSenhaModal } from "./AlterarSenhaModal";
 import {
   updateProfessorPerfilSchema,
@@ -282,6 +282,14 @@ export function PerfilPage() {
           </div>
         )}
       </Card>
+
+      {isProfessor && (
+        <Link to="/assinatura" className="mt-4 block">
+          <Button type="button" variant="outline" size="lg" className="w-full">
+            <Wallet className="h-4 w-4" /> Minha assinatura ATHLON
+          </Button>
+        </Link>
+      )}
 
       {isProfessor && (
         <Link to="/gerir-turmas" className="mt-4 block">

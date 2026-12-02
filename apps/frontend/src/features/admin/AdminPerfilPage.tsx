@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AlterarSenhaModal } from "@/features/perfil/AlterarSenhaModal";
 import { AdminMfaSection } from "@/features/admin/AdminMfaSection";
+import { AdminPixPlataformaSection } from "@/features/admin/AdminPixPlataformaSection";
 import { KeyRound, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { PageEnter } from "@/components/ui/page-enter";
@@ -46,6 +47,7 @@ export function AdminPerfilPage() {
         </Card>
 
         <AdminMfaSection />
+        {user?.mfaHabilitado && <AdminPixPlataformaSection />}
 
         <div className="mt-6 space-y-2">
           <Button
