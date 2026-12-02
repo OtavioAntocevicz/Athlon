@@ -69,3 +69,29 @@ export function getInitials(name: string): string {
     .join("")
     .toUpperCase();
 }
+
+/** Troca o hífen por um hífen que não quebra linha (ex.: "Sub-17" fica inteiro). */
+export function semQuebrarHifen(texto: string): string {
+  return texto.replace(/-/g, "\u2011");
+}
+
+const MODALIDADE_LABEL: Record<string, string> = {
+  VOLEI: "Vôlei",
+  FUTEBOL: "Futebol",
+  BASQUETE: "Basquete",
+  FUTSAL: "Futsal",
+  HANDEBOL: "Handebol",
+  OUTRO: "Outra modalidade",
+};
+const NIVEL_LABEL: Record<string, string> = {
+  INICIANTE: "iniciante",
+  INTERMEDIARIO: "intermediário",
+  AVANCADO: "avançado",
+};
+
+/** "VOLEI" + "AVANCADO" → "Vôlei, avançado". */
+export function rotuloModalidadeNivel(modalidade?: string | null, nivel?: string | null): string {
+  const m = modalidade ? (MODALIDADE_LABEL[modalidade] ?? modalidade) : "";
+  const n = nivel ? (NIVEL_LABEL[nivel] ?? nivel.toLowerCase()) : "";
+  return [m, n].filter(Boolean).join(", ");
+}

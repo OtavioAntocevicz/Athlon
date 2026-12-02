@@ -50,3 +50,19 @@ export const uploadFotoTurmaSchema = z.object({
 });
 
 export type UploadFotoTurmaInput = z.infer<typeof uploadFotoTurmaSchema>;
+
+/** Valor da mensalidade do aluno na turma: desconto/bolsa (valor próprio) ou isenção. */
+export const valorAlunoTurmaSchema = z.object({
+  valorCentavos: z.number().int().min(1).max(100_000_00).nullable(),
+  isento: z.boolean().default(false),
+  motivo: z.string().max(200).nullable().optional(),
+});
+export type ValorAlunoTurmaInput = z.infer<typeof valorAlunoTurmaSchema>;
+
+export const salvarChamadaSchema = z.object({
+  data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida"),
+  presencas: z
+    .array(z.object({ alunoId: z.string().min(1), presente: z.boolean() }))
+    .max(500),
+});
+export type SalvarChamadaInput = z.infer<typeof salvarChamadaSchema>;

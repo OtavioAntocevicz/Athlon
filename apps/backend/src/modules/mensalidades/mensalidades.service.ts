@@ -3,6 +3,7 @@ import {
   generateId,
   now,
   query,
+  queryMaybeOne,
   queryOne,
   turmaIdsDoProfessor,
 } from "../../lib/db.js";
@@ -13,6 +14,7 @@ import {
   chaveDiaCalendario,
   inicioDoMes,
   isMesFuturo,
+  primeiroMesCobranca,
   toDateOnly,
   toMesReferenciaDate,
 } from "../../lib/utils.js";
@@ -24,7 +26,16 @@ type TurmaRow = {
   dia_vencimento: number | null;
 };
 
-type MatriculaRow = { aluno_id: string };
+type MatriculaRow = { aluno_id: string; valor_centavos: number | null; isento: boolean };
+
+/** Valor da mensalidade do aluno na turma: isento → null; valor próprio (desconto/bolsa) ou o da turma. */
+export function valorDaMatricula(
+  matricula: { valor_centavos: number | null; isento: boolean },
+  valorTurma: number,
+): number | null {
+  if (matricula.isento) return null;
+  return matricula.valor_centavos ?? valorTurma;
+}
 
 function toIso(value: string | Date): string {
   return value instanceof Date ? value.toISOString() : value;
@@ -95,16 +106,16 @@ export async function sincronizarVencimentosTodasTurmas() {
 }
 
 export async function gerarMensalidadesParaTurma(turmaId: string, meses = 1) {
-  const turma = await queryOne<TurmaRow>(
-    `SELECT id, mensalidade_centavos, dia_vencimento FROM "Turma" WHERE id = $1`,
+  const turma = await queryOne<TurmaRow & { arquivada_em: string | null }>(
+    `SELECT id, mensalidade_centavos, dia_vencimento, arquivada_em FROM "Turma" WHERE id = $1`,
     [turmaId],
     { message: "Turma não encontrada" },
   );
 
-  if (!turma.mensalidade_centavos || !turma.dia_vencimento) return;
+  if (!turma.mensalidade_centavos || !turma.dia_vencimento || turma.arquivada_em) return;
 
   const matriculas = await query<MatriculaRow>(
-    `SELECT aluno_id FROM "MatriculaTurma" WHERE turma_id = $1 AND afastado = false`,
+    `SELECT aluno_id, valor_centavos, isento FROM "MatriculaTurma" WHERE turma_id = $1 AND afastado = false`,
     [turmaId],
   );
 
@@ -114,35 +125,39 @@ export async function gerarMensalidadesParaTurma(turmaId: string, meses = 1) {
     const vencimento = calcularVencimento(mesRef, turma.dia_vencimento);
 
     for (const matricula of matriculas) {
-      await upsertPagamento(
-        matricula.aluno_id,
-        turmaId,
-        mesRef,
-        vencimento,
-        turma.mensalidade_centavos,
-      );
+      const valor = valorDaMatricula(matricula, turma.mensalidade_centavos);
+      if (valor == null || valor <= 0) continue;
+      await upsertPagamento(matricula.aluno_id, turmaId, mesRef, vencimento, valor);
     }
   }
 }
 
+/**
+ * Primeira mensalidade do aluno ao entrar na turma. Se o vencimento deste mês já
+ * passou, a cobrança começa no mês seguinte (o aluno não entra já atrasado).
+ */
 export async function gerarMensalidadesParaAluno(alunoId: string, turmaId: string) {
-  const turma = await queryOne<TurmaRow>(
-    `SELECT id, mensalidade_centavos, dia_vencimento FROM "Turma" WHERE id = $1`,
+  const turma = await queryOne<TurmaRow & { arquivada_em: string | null }>(
+    `SELECT id, mensalidade_centavos, dia_vencimento, arquivada_em FROM "Turma" WHERE id = $1`,
     [turmaId],
     { message: "Turma não encontrada" },
   );
 
-  if (!turma.mensalidade_centavos || !turma.dia_vencimento) return;
+  if (!turma.mensalidade_centavos || !turma.dia_vencimento || turma.arquivada_em) return;
 
-  const mesRef = inicioDoMes();
-  const vencimento = calcularVencimento(mesRef, turma.dia_vencimento);
-  await upsertPagamento(
-    alunoId,
-    turmaId,
-    mesRef,
-    vencimento,
+  const matricula = await queryMaybeOne<MatriculaRow>(
+    `SELECT aluno_id, valor_centavos, isento FROM "MatriculaTurma" WHERE aluno_id = $1 AND turma_id = $2`,
+    [alunoId, turmaId],
+  );
+  const valor = valorDaMatricula(
+    matricula ?? { valor_centavos: null, isento: false },
     turma.mensalidade_centavos,
   );
+  if (valor == null || valor <= 0) return;
+
+  const mesRef = primeiroMesCobranca(new Date(), turma.dia_vencimento);
+  const vencimento = calcularVencimento(mesRef, turma.dia_vencimento);
+  await upsertPagamento(alunoId, turmaId, mesRef, vencimento, valor);
 }
 
 export async function marcarAtrasados() {
@@ -248,13 +263,18 @@ export async function getMensalidade(
     chave_pix: string | null;
     comprovante_id: string | null;
     comprovante_arquivo_url: string | null;
+    aluno_telefone: string | null;
+    professor_nome: string | null;
   }>(
     `SELECT p.id, p.aluno_id, p.turma_id, p.mes_referencia, p.vencimento, p.valor_centavos, p.status,
-            a.nome AS aluno_nome, t.nome AS turma_nome, t.professor_id, t.chave_pix,
-            c.id AS comprovante_id, c.arquivo_url AS comprovante_arquivo_url
+            a.nome AS aluno_nome, a.telefone AS aluno_telefone, t.nome AS turma_nome, t.professor_id, t.chave_pix,
+            c.id AS comprovante_id, c.arquivo_url AS comprovante_arquivo_url,
+            u.nome AS professor_nome
      FROM "Pagamento" p
      JOIN "Aluno" a ON a.id = p.aluno_id
      JOIN "Turma" t ON t.id = p.turma_id
+     JOIN "Professor" pr ON pr.id = t.professor_id
+     JOIN "Usuario" u ON u.id = pr.usuario_id
      LEFT JOIN "Comprovante" c ON c.pagamento_id = p.id AND c.ativo = true
      WHERE p.id = $1`,
     [id],
@@ -291,6 +311,10 @@ export async function getMensalidade(
     comprovanteUrl: p.comprovante_arquivo_url ?? null,
     comprovanteId: p.comprovante_id ?? null,
     inadimplencia,
+    /** Recebedor do Pix (nome do treinador), usado no Pix copia e cola. */
+    recebedorPix: p.professor_nome ?? null,
+    /** Só o professor vê o telefone do aluno (cobrança pelo WhatsApp). */
+    alunoTelefone: user.perfil === "PROFESSOR" ? p.aluno_telefone : undefined,
   };
 }
 

@@ -137,8 +137,13 @@ export async function dashboardProfessor(professorId: string) {
     };
   });
 
+  const turmasAtivas = await query<{ id: string }>(
+    `SELECT id FROM "Turma" WHERE professor_id = $1 AND arquivada_em IS NULL`,
+    [professorId],
+  );
+
   return {
-    totalTurmas: turmaIds.length,
+    totalTurmas: turmasAtivas.length,
     totalAlunos,
     recebidoMesCentavos,
     pendenteCentavos,

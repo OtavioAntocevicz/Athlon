@@ -89,7 +89,42 @@ export async function confirmarComprovante(
 
   await execute(`UPDATE "Pagamento" SET status = 'EM_ANALISE' WHERE id = $1`, [pagamentoId]);
 
+  await notificarProfessorComprovante(pagamentoId, comprovanteId).catch((err) =>
+    console.error("[comprovante] Falha ao notificar professor:", err),
+  );
+
   return comprovante;
+}
+
+/** Avisa o professor da turma que chegou um comprovante para validar. */
+async function notificarProfessorComprovante(pagamentoId: string, comprovanteId: string) {
+  const info = await queryOne<{
+    professor_usuario_id: string;
+    aluno_nome: string;
+    turma_nome: string;
+    valor_centavos: number;
+  }>(
+    `SELECT pr.usuario_id AS professor_usuario_id, a.nome AS aluno_nome, t.nome AS turma_nome,
+            p.valor_centavos
+     FROM "Pagamento" p
+     JOIN "Aluno" a ON a.id = p.aluno_id
+     JOIN "Turma" t ON t.id = p.turma_id
+     JOIN "Professor" pr ON pr.id = t.professor_id
+     WHERE p.id = $1`,
+    [pagamentoId],
+  );
+  const valor = (info.valor_centavos / 100).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+  const { criarNotificacao } = await import("../../lib/notificacoes.js");
+  await criarNotificacao(
+    info.professor_usuario_id,
+    "Comprovante para validar",
+    `${info.aluno_nome} enviou o comprovante de ${valor} (${info.turma_nome}).`,
+    "COMPROVANTE_RECEBIDO",
+    `/comprovantes/${comprovanteId}`,
+  );
 }
 
 export async function criarUploadUrlComprovante(

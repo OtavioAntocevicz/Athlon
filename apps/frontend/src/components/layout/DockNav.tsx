@@ -31,7 +31,7 @@ export function DockNav({ items, wide = false }: { items: DockItem[]; wide?: boo
             end={end}
             className={({ isActive }) =>
               cn(
-                "relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 text-[11px] font-semibold leading-tight transition-colors",
+                "relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] px-0.5 text-[10px] font-semibold leading-tight tracking-tight transition-colors min-[380px]:text-[11px]",
                 isActive ? "bg-accent text-wood-dark" : "text-[#F3E9DF]/80 hover:text-white",
               )
             }

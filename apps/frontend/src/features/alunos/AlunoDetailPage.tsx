@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, UserMinus, Unlock } from "lucide-react";
+import { ArrowLeft, MessageCircle, UserMinus, Unlock } from "lucide-react";
 import { api, getErrorMessage } from "@/lib/api";
 import { formatCurrency, formatDate, formatMes } from "@/lib/format";
 import { maskCpf, maskRg, maskWhatsApp } from "@/lib/masks";
+import { linkWhatsApp } from "@/lib/pix";
+import { ValorAlunoModal, type ValorAlunoAlvo } from "./ValorAlunoModal";
 import { AppShell } from "@/components/layout/AppShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,6 +28,10 @@ interface AlunoDetail {
     numeroCamisa: number | null;
     posicao: string | null;
     bloqueadoInadimplencia: boolean;
+    valorCentavos?: number | null;
+    isento?: boolean;
+    valorMotivo?: string | null;
+    mensalidadeTurmaCentavos?: number | null;
   }[];
   mensalidades: {
     id: string;
@@ -46,6 +53,7 @@ function DadoAluno({ label, value }: { label: string; value: string | null | und
 }
 
 export function AlunoDetailPage() {
+  const [valorAlvo, setValorAlvo] = useState<ValorAlunoAlvo | null>(null);
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -121,7 +129,18 @@ export function AlunoDetailPage() {
         <ArrowLeft className="h-4 w-4" /> Voltar
       </button>
 
-      <h1 className="num text-[40px] leading-none text-ink">{nomeCompleto}</h1>
+      <h1 className="num text-[40px] leading-none text-ink [overflow-wrap:anywhere]">{nomeCompleto}</h1>
+
+      {data.telefone && linkWhatsApp(data.telefone, `Oi, ${data.nome}!`) && (
+        <a
+          href={linkWhatsApp(data.telefone, `Oi, ${data.nome}!`)!}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-[#1F8B4C] px-5 text-sm font-semibold text-white hover:bg-[#19743F]"
+        >
+          <MessageCircle className="h-4 w-4" /> Conversar no WhatsApp
+        </a>
+      )}
 
       <Card className="mt-6 space-y-4 p-4">
         <h2 className="font-semibold text-primary">Dados do aluno</h2>
@@ -143,12 +162,37 @@ export function AlunoDetailPage() {
           data.turmas.map((t) => (
             <Card key={t.id} className="p-3">
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="font-semibold text-primary">{t.nome}</p>
+                <div className="min-w-0">
+                  <p className="font-semibold text-ink">{t.nome}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Camisa {t.numeroCamisa != null ? `#${t.numeroCamisa}` : "-"} · Posição{" "}
-                    {t.posicao ?? "-"}
+                    Camisa {t.numeroCamisa != null ? `${t.numeroCamisa}` : "-"}, posição {t.posicao ?? "-"}
                   </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setValorAlvo({
+                        alunoId: data.id,
+                        alunoNome: nomeCompleto,
+                        turmaId: t.id,
+                        turmaNome: t.nome,
+                        valorTurmaCentavos: t.mensalidadeTurmaCentavos ?? null,
+                        valorCentavos: t.valorCentavos ?? null,
+                        isento: !!t.isento,
+                        motivo: t.valorMotivo ?? null,
+                      })
+                    }
+                    className="mt-2 inline-flex min-h-9 flex-wrap items-center gap-x-1.5 rounded-full bg-muted px-3.5 py-1.5 text-left text-sm font-semibold text-ink hover:bg-muted/70"
+                  >
+                    <span className="whitespace-nowrap">
+                      {t.isento
+                        ? "Isento"
+                        : formatCurrency(t.valorCentavos ?? t.mensalidadeTurmaCentavos ?? 0) + "/mês"}
+                    </span>
+                    {!t.isento && t.valorCentavos != null && (
+                      <span className="whitespace-nowrap font-normal text-muted-foreground">com desconto</span>
+                    )}
+                    <span className="whitespace-nowrap text-accent-strong">Alterar</span>
+                  </button>
                 </div>
                 <div className="flex shrink-0 gap-1">
                   {t.bloqueadoInadimplencia && (
@@ -213,6 +257,7 @@ export function AlunoDetailPage() {
           ))}
         </div>
       )}
+      <ValorAlunoModal alvo={valorAlvo} onClose={() => setValorAlvo(null)} />
     </AppShell>
   );
 }

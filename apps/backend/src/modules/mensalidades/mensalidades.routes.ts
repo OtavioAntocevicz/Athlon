@@ -8,6 +8,7 @@ import {
 } from "../../middleware/auth.js";
 import { AppError } from "../../middleware/error-handler.js";
 import * as mensalidadesService from "./mensalidades.service.js";
+import * as relatorioService from "./relatorio.service.js";
 import type { StatusMensalidade } from "@athlon/shared-types";
 
 export const mensalidadesRouter = Router();
@@ -26,6 +27,31 @@ mensalidadesRouter.get("/", requireAlunoEmailVerificado, async (req, res, next) 
       status,
     });
     res.json({ data });
+  } catch (e) {
+    next(e);
+  }
+});
+
+mensalidadesRouter.get("/relatorio", requireProfessor, async (req, res, next) => {
+  try {
+    const meses = Number(req.query.meses ?? 6) || 6;
+    const data = await relatorioService.relatorioMensal(req.user!.professorId!, meses);
+    res.json({ data });
+  } catch (e) {
+    next(e);
+  }
+});
+
+mensalidadesRouter.get("/exportar.csv", requireProfessor, async (req, res, next) => {
+  try {
+    const mes = typeof req.query.mes === "string" ? req.query.mes : undefined;
+    const csv = await relatorioService.exportarCsv(req.user!.professorId!, mes);
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="mensalidades-${mes ?? "todas"}.csv"`,
+    );
+    res.send(csv);
   } catch (e) {
     next(e);
   }

@@ -1,5 +1,6 @@
 import { useState, useRef, type MouseEvent } from "react";
 import { CourtLines } from "@/components/ui/court-lines";
+import { rotuloModalidadeNivel, semQuebrarHifen } from "@/lib/format";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useToast } from "@/components/ui/toast";
 import { copyTextWithToast } from "@/lib/copy-with-toast";
@@ -32,6 +33,8 @@ import { Input } from "@/components/ui/input";
 import { MaskedInput } from "@/components/ui/masked-input";
 import { QueryError } from "@/components/ui/query-error";
 import { JerseyTile } from "@/components/domain/JerseyTile";
+import { ChamadaTab } from "./ChamadaTab";
+import { ConfirmacoesEventoModal } from "./ConfirmacoesEventoModal";
 import {
   eventoTipoStyles,
   fromDatetimeLocalValue,
@@ -52,6 +55,7 @@ interface TurmaDetail {
   horarioInicio: string | null;
   horarioFim: string | null;
   fotoUrl: string | null;
+  arquivadaEm?: string | null;
 }
 
 interface AlunoTurma {
@@ -73,6 +77,8 @@ interface EventoTurmaItem {
   local: string | null;
   inicio: string;
   passado: boolean;
+  confirmados?: number;
+  recusas?: number;
 }
 
 interface EventoFormState {
@@ -105,7 +111,7 @@ function formatAlunosParaCopia(alunos: AlunoTurma[]): string {
   return linhas.join("\n");
 }
 
-type TurmaTab = "alunos" | "dados" | "eventos";
+type TurmaTab = "alunos" | "chamada" | "dados" | "eventos";
 
 export function TurmaDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -113,6 +119,7 @@ export function TurmaDetailPage() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [tab, setTab] = useState<TurmaTab>("alunos");
+  const [confirmacoesEventoId, setConfirmacoesEventoId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [copiedCodigo, setCopiedCodigo] = useState(false);
   const [copiedAlunos, setCopiedAlunos] = useState(false);
@@ -412,9 +419,9 @@ export function TurmaDetailPage() {
 
           <div className="min-w-0 flex-1">
             <p className="text-sm text-white/75">
-              {[turma.modalidade, turma.nivel].filter(Boolean).join(", ").toLowerCase()}
+              {rotuloModalidadeNivel(turma.modalidade, turma.nivel)}
             </p>
-            <h1 className="num text-[32px] leading-[0.95] [overflow-wrap:anywhere] sm:text-[44px]">{turma.nome}</h1>
+            <h1 className="num break-words text-[28px] leading-[0.95] min-[400px]:text-[32px] sm:text-[44px]">{semQuebrarHifen(turma.nome)}</h1>
             {uploadingFoto && <p className="mt-1 text-xs text-white/75">Enviando foto...</p>}
             {fotoError && <p className="mt-1 text-xs text-[#F7B5AC]">{fotoError}</p>}
           </div>
@@ -455,11 +462,19 @@ export function TurmaDetailPage() {
         )}
       </section>
 
+      {turma.arquivadaEm && (
+        <div className="mt-3 rounded-xl bg-[#FBEFC8] p-4 text-sm text-[#5A4200]">
+          <b>Turma arquivada.</b> Não gera mensalidades nem aceita novos alunos. Para reativar, vá em
+          Perfil, Gerir turmas.
+        </div>
+      )}
+
       {!editing && (
         <SegmentedTabs
           className="mt-4"
           tabs={[
             { id: "alunos", label: `Alunos (${alunos?.length ?? 0})` },
+            { id: "chamada", label: "Chamada" },
             { id: "dados", label: "Dados" },
             { id: "eventos", label: "Eventos" },
           ]}
@@ -778,6 +793,13 @@ export function TurmaDetailPage() {
                     {evento.descricao && (
                       <p className="mt-2 text-sm text-muted-foreground">{evento.descricao}</p>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setConfirmacoesEventoId(evento.id)}
+                      className="mt-2 inline-flex h-9 items-center whitespace-nowrap rounded-full bg-muted px-3.5 text-sm font-semibold text-ink hover:bg-muted/70"
+                    >
+                      Quem vai ({evento.confirmados ?? 0})
+                    </button>
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-1">
@@ -811,9 +833,7 @@ export function TurmaDetailPage() {
 
       {eventosPassados.length > 0 && (
         <>
-          <p className="mb-2 mt-4 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Eventos passados
-          </p>
+          <p className="mb-2 mt-5 text-sm font-semibold text-muted-foreground">Eventos passados</p>
           <div className="space-y-2 opacity-70">
             {eventosPassados.map((evento) => {
               const styles = eventoTipoStyles(evento.tipo);
@@ -845,6 +865,13 @@ export function TurmaDetailPage() {
       )}
       </>
       )}
+
+      {!editing && tab === "chamada" && <ChamadaTab turmaId={turma.id} />}
+
+      <ConfirmacoesEventoModal
+        eventoId={confirmacoesEventoId}
+        onClose={() => setConfirmacoesEventoId(null)}
+      />
 
       {!editing && tab === "alunos" && (
       <>

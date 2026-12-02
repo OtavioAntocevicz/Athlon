@@ -30,16 +30,17 @@ import {
 
 type TurmaRow = Record<string, unknown>;
 
-export async function listarTurmas(professorId: string) {
+export async function listarTurmas(professorId: string, opts: { arquivadas?: boolean } = {}) {
   const turmas = await query<TurmaRow & { total_alunos: string }>(
     `SELECT t.*,
             COALESCE(COUNT(m.id) FILTER (WHERE m.afastado = false), 0)::text AS total_alunos
      FROM "Turma" t
      LEFT JOIN "MatriculaTurma" m ON m.turma_id = t.id
      WHERE t.professor_id = $1
+       AND (CASE WHEN $2::boolean THEN t.arquivada_em IS NOT NULL ELSE t.arquivada_em IS NULL END)
      GROUP BY t.id
      ORDER BY t.criado_em DESC`,
-    [professorId],
+    [professorId, !!opts.arquivadas],
   );
 
   const result = [];
@@ -62,6 +63,7 @@ export async function listarTurmas(professorId: string) {
       totalAlunos,
       fotoUrl: (t.foto_url as string | null) ?? null,
       criadoEm: new Date(t.criado_em as string).toISOString(),
+      arquivadaEm: t.arquivada_em ? new Date(t.arquivada_em as string).toISOString() : null,
     });
   }
 
@@ -198,6 +200,7 @@ function mapTurmaDetalhe(turma: Record<string, unknown>, totalAlunos: number) {
     horarioFim: turma.horario_fim as string | null,
     fotoUrl: (turma.foto_url as string | null) ?? null,
     totalAlunos,
+    arquivadaEm: turma.arquivada_em ? new Date(turma.arquivada_em as string).toISOString() : null,
   };
 }
 
@@ -270,8 +273,11 @@ export async function listarAlunosTurma(turmaId: string, professorId: string) {
     rg: string | null;
     telefone: string | null;
     email: string | null;
+    valor_centavos: number | null;
+    isento: boolean;
+    valor_motivo: string | null;
   }>(
-    `SELECT m.matriculado_em, m.posicao, m.numero_camisa,
+    `SELECT m.matriculado_em, m.posicao, m.numero_camisa, m.valor_centavos, m.isento, m.valor_motivo,
             a.id AS aluno_id, a.nome, a.sobrenome, a.rg, a.telefone, a.email
      FROM "MatriculaTurma" m
      JOIN "Aluno" a ON a.id = m.aluno_id
@@ -307,6 +313,9 @@ export async function listarAlunosTurma(turmaId: string, professorId: string) {
       posicao: m.posicao,
       statusFinanceiro,
       matriculadoEm: new Date(m.matriculado_em).toISOString(),
+      valorCentavos: m.valor_centavos,
+      isento: m.isento,
+      valorMotivo: m.valor_motivo,
     });
   }
 

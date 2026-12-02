@@ -1,7 +1,7 @@
 import { useRef, useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Copy, Upload, FileCheck, Banknote } from "lucide-react";
+import { ArrowLeft, Upload, FileCheck, Banknote } from "lucide-react";
 import { api, getErrorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { formatCurrency, formatMes, formatDate } from "@/lib/format";
@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import { StepIndicator } from "@/components/ui/step-indicator";
 import { useToast } from "@/components/ui/toast";
-import { copyTextWithToast } from "@/lib/copy-with-toast";
+import { PixPagamento } from "@/components/domain/PixPagamento";
+import { CobrarWhatsApp } from "@/components/domain/CobrarWhatsApp";
 import type { InadimplenciaPrevisao, StatusMensalidade } from "@athlon/shared-types";
 
 interface MensalidadeDetail {
@@ -27,6 +28,8 @@ interface MensalidadeDetail {
   comprovanteUrl?: string | null;
   comprovanteId?: string | null;
   inadimplencia?: InadimplenciaPrevisao | null;
+  recebedorPix?: string | null;
+  alunoTelefone?: string | null;
 }
 
 export function MensalidadeDetailPage() {
@@ -151,37 +154,53 @@ export function MensalidadeDetailPage() {
         <ArrowLeft className="h-4 w-4" /> Voltar
       </button>
 
-      <Card>
-        <div className="flex justify-between items-start mb-4">
-          <div>
-            <p className="font-bold text-lg text-primary">{data.alunoNome}</p>
-            <p className="text-sm text-muted-foreground">{data.turmaNome}</p>
-            <p className="text-sm text-muted-foreground">{formatMes(data.mesReferencia)}</p>
+      <Card className="rounded-3xl">
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[17px] font-semibold text-ink">
+              {user?.perfil === "PROFESSOR" ? data.alunoNome : formatMes(data.mesReferencia)}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {user?.perfil === "PROFESSOR"
+                ? `${formatMes(data.mesReferencia)}, ${data.turmaNome}`
+                : data.turmaNome}
+            </p>
           </div>
           <StatusBadge status={data.status} />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg bg-muted/50 p-3">
-            <p className="text-xs text-muted-foreground">Valor</p>
-            <p className="font-bold">{formatCurrency(data.valorCentavos)}</p>
-          </div>
-          {data.vencimento && (
-            <div className="rounded-lg bg-muted/50 p-3">
-              <p className="text-xs text-muted-foreground">Vencimento</p>
-              <p className="font-bold">{formatDate(data.vencimento)}</p>
-            </div>
-          )}
-        </div>
+        <p className="num text-[52px] leading-[0.95] text-ink">{formatCurrency(data.valorCentavos)}</p>
+        {data.vencimento && (
+          <p className="mt-1 text-sm text-muted-foreground">Vencimento {formatDate(data.vencimento)}</p>
+        )}
 
-        {data.chavePix && user?.perfil === "ALUNO" && (
-          <Button
-            variant="secondary"
-            className="mt-4 w-full"
-            onClick={() => void copyTextWithToast(data.chavePix!, toast, "PIX copiado!")}
-          >
-            <Copy className="h-4 w-4" /> Copiar PIX
-          </Button>
+        {data.chavePix && user?.perfil === "ALUNO" && data.status !== "PAGO" && data.status !== "EM_ANALISE" && (
+          <div className="mt-4 border-t border-dashed border-line pt-4">
+            <p className="mb-3 text-[13px] text-muted-foreground">
+              Pague por Pix{data.recebedorPix ? ` para ${data.recebedorPix}` : ""}. Chave:{" "}
+              <b className="break-all text-ink">{data.chavePix}</b>
+            </p>
+            <PixPagamento
+              chave={data.chavePix}
+              valorCentavos={data.valorCentavos}
+              recebedor={data.recebedorPix ?? null}
+              txid={data.id}
+            />
+          </div>
+        )}
+
+        {user?.perfil === "PROFESSOR" && data.status !== "PAGO" && data.status !== "EM_ANALISE" && (
+          <CobrarWhatsApp
+            className="mt-4"
+            telefone={data.alunoTelefone}
+            alunoNome={data.alunoNome}
+            turmaNome={data.turmaNome}
+            mesReferencia={data.mesReferencia}
+            valorCentavos={data.valorCentavos}
+            vencimento={data.vencimento}
+            atrasada={data.status === "ATRASADO" || data.status === "RECUSADO"}
+            chavePix={data.chavePix}
+          />
         )}
 
         {user?.perfil === "PROFESSOR" && data.inadimplencia?.desbloquearaAoPagar && (

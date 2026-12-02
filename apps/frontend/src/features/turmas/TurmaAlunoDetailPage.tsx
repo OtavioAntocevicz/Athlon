@@ -7,7 +7,9 @@ import { formatCurrency, formatDateTime, getInitials } from "@/lib/format";
 import { AppShell } from "@/components/layout/AppShell";
 import { Card } from "@/components/ui/card";
 import { CourtLines } from "@/components/ui/court-lines";
+import { rotuloModalidadeNivel, semQuebrarHifen } from "@/lib/format";
 import { JerseyTile } from "@/components/domain/JerseyTile";
+import { ConfirmarPresenca } from "@/components/domain/ConfirmarPresenca";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { QueryError } from "@/components/ui/query-error";
@@ -46,6 +48,7 @@ interface EventoTurmaItem {
   descricao: string | null;
   local: string | null;
   inicio: string;
+  minhaConfirmacao?: "CONFIRMADA" | "AUSENTE" | null;
 }
 
 export function TurmaAlunoDetailPage() {
@@ -162,9 +165,9 @@ export function TurmaAlunoDetailPage() {
           )}
           <div className="min-w-0 flex-1">
             <p className="text-sm text-white/75">
-              {[turma.modalidade, turma.nivel].filter(Boolean).join(", ").toLowerCase()}
+              {rotuloModalidadeNivel(turma.modalidade, turma.nivel)}
             </p>
-            <h1 className="num text-[32px] leading-[0.95] [overflow-wrap:anywhere] sm:text-[44px]">{turma.nome}</h1>
+            <h1 className="num break-words text-[28px] leading-[0.95] min-[400px]:text-[32px] sm:text-[44px]">{semQuebrarHifen(turma.nome)}</h1>
           </div>
         </div>
         <div className="relative mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -251,6 +254,7 @@ export function TurmaAlunoDetailPage() {
                       )}
                     </div>
                   </div>
+                  <ConfirmarPresenca className="mt-3" eventoId={evento.id} atual={evento.minhaConfirmacao} />
                 </Card>
               );
             })}
