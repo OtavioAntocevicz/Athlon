@@ -26,6 +26,11 @@ const ACAO_LABEL: Record<string, string> = {
   responder_chamado: "Responder chamado",
   mfa_habilitar: "MFA habilitado",
   mfa_desabilitar: "MFA desabilitado",
+  assinatura_config_pix: "Pix de recebimento",
+  assinatura_ficha: "Assinatura do professor",
+  assinatura_paga: "Assinatura paga",
+  assinatura_recusada: "Comprovante de assinatura recusado",
+  assinatura_desbloqueio: "Acesso do professor liberado",
 };
 
 const filtros = [

@@ -64,9 +64,9 @@ export function AdminProfessoresPage() {
   return (
     <AdminShell>
       <PageEnter variant="fade">
-        <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="mb-5 flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between [&>div:first-child]:mb-0">
           <PageHeader title="Professores" subtitle={subtitle} />
-          <Button className="shrink-0" onClick={() => navigate("/admin/professores/novo")}>
+          <Button className="w-full shrink-0 sm:w-auto" onClick={() => navigate("/admin/professores/novo")}>
             <Plus className="h-4 w-4" /> Novo professor
           </Button>
         </div>
