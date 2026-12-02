@@ -32,3 +32,26 @@ export function verifyMfaPendingToken(token: string): MfaPendingPayload {
   }
   return payload;
 }
+
+/** "Lembrar este aparelho": dispensa o código MFA por 7 dias neste navegador. */
+export interface MfaDevicePayload {
+  sub: string;
+  purpose: "mfa_device";
+  /** Data de ativação do MFA; reconfigurar o MFA invalida os aparelhos lembrados. */
+  mfa: string;
+}
+
+export function signMfaDeviceToken(userId: string, mfaHabilitadoEm: string): string {
+  return jwt.sign({ sub: userId, purpose: "mfa_device", mfa: mfaHabilitadoEm }, env.jwtSecret, {
+    expiresIn: "7d",
+  });
+}
+
+export function verifyMfaDeviceToken(token: string): MfaDevicePayload | null {
+  try {
+    const payload = jwt.verify(token, env.jwtSecret) as MfaDevicePayload;
+    return payload.purpose === "mfa_device" ? payload : null;
+  } catch {
+    return null;
+  }
+}

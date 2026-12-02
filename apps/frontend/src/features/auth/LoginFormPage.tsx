@@ -169,7 +169,7 @@ export function LoginFormPage({
                     </p>
                   )}
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Use o código de 6 dígitos da conta ATHLON no autenticador (a mais recente, se houver várias) ou um código de backup.
+                    Use o código de 6 dígitos da conta ATHLON no autenticador (a mais recente, se houver várias) ou um código de backup. Este navegador fica lembrado por 7 dias.
                   </p>
                 </div>
 

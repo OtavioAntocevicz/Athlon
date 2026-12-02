@@ -3,6 +3,12 @@ import { execute, generateId, now, queryMaybeOne } from "./db.js";
 import { AppError } from "../middleware/error-handler.js";
 
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/**
+ * Janela em que um refresh token recém-rotacionado ainda é aceito. Cobre a resposta
+ * perdida (F5 no meio da renovação, duas abas, API acordando devagar) sem tratar
+ * como roubo de sessão.
+ */
+const ROTACAO_GRACA_MS = 60 * 1000;
 
 function hashToken(value: string): string {
   return createHash("sha256").update(value).digest("hex");
@@ -15,7 +21,8 @@ function generateRefreshToken(): string {
 type SessaoRow = {
   id: string;
   usuario_id: string;
-  revogada_em: string | null;
+  revogada_em: string | Date | null;
+  ultimo_uso_em: string | Date | null;
   expira_em: string;
 };
 
@@ -60,7 +67,7 @@ export async function rotacionarSessao(
   const ts = now();
 
   const sessao = await queryMaybeOne<SessaoRow>(
-    `SELECT id, usuario_id, revogada_em, expira_em FROM "Sessao" WHERE token_hash = $1`,
+    `SELECT id, usuario_id, revogada_em, ultimo_uso_em, expira_em FROM "Sessao" WHERE token_hash = $1`,
     [hash],
   );
 
@@ -69,6 +76,14 @@ export async function rotacionarSessao(
   }
 
   if (sessao.revogada_em) {
+    // Rotação recente (revogada pela própria renovação, não por logout): reemite.
+    const revogadaMs = new Date(sessao.revogada_em).getTime();
+    const foiRotacao =
+      !!sessao.ultimo_uso_em && new Date(sessao.ultimo_uso_em).getTime() === revogadaMs;
+    if (foiRotacao && Date.now() - revogadaMs < ROTACAO_GRACA_MS) {
+      const newRefreshToken = await criarSessao(sessao.usuario_id);
+      return { usuarioId: sessao.usuario_id, newRefreshToken };
+    }
     await revogarTodasSessoes(sessao.usuario_id);
     throw new AppError(401, "SESSION_REUSE", "Sessão inválida. Faça login novamente.");
   }
