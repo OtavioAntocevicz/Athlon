@@ -162,7 +162,7 @@ export function AdminChamadoDetailPage() {
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
 
-        <h1 className="num text-[32px] leading-none text-ink">{data.assunto}</h1>
+        <h1 className="text-[22px] font-semibold leading-snug text-ink sm:text-2xl">{data.assunto}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {data.autorTipo === "PROFESSOR" ? "Treinador" : "Aluno"} ·{" "}
           {data.autorNome || data.alunoNome} · {formatDateTime(data.criadoEm)} ·{" "}
@@ -190,7 +190,7 @@ export function AdminChamadoDetailPage() {
         )}
 
         <Card className="mt-4 space-y-2 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="text-sm font-semibold text-ink">
             Mensagem
           </p>
           <p className="whitespace-pre-wrap text-sm text-primary">{data.mensagem}</p>
@@ -198,7 +198,7 @@ export function AdminChamadoDetailPage() {
 
         {data.respostaAdmin && (
           <Card className="mt-3 space-y-2 border-accent/30 bg-accent/5 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-accent-strong">
+            <p className="text-sm font-semibold text-accent-strong">
               Resposta atual
             </p>
             <p className="whitespace-pre-wrap text-sm text-primary">{data.respostaAdmin}</p>

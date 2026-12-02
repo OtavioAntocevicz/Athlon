@@ -263,23 +263,25 @@ export function AdminAssinaturaSection({ professorId }: { professorId: string })
           {data.pagamentos.map((p) => {
             const aberta = ["PENDENTE", "ATRASADO", "RECUSADO"].includes(p.status);
             return (
-              <div key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3.5">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-semibold text-ink">
+              <div key={p.id} className="px-4 py-3.5">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="min-w-0 truncate text-[15px] font-semibold text-ink">
                     {p.mesReferencia ? formatMes(p.mesReferencia) : "-"}
                   </p>
-                  <p className="text-[13px] text-muted-foreground">
+                  <StatusBadge status={p.status} />
+                </div>
+                <div className="mt-1 flex items-baseline justify-between gap-3">
+                  <p className="min-w-0 text-[13px] text-muted-foreground">
                     {p.status === "PAGO" && p.pagoEm
                       ? `Pago em ${formatDate(p.pagoEm)}${p.formaPagamento ? `, ${FORMAS.find((f) => f.value === p.formaPagamento)?.label ?? p.formaPagamento}` : ""}`
                       : p.vencimento
                         ? `Vence em ${formatDate(p.vencimento)}`
                         : ""}
                   </p>
+                  <span className="num shrink-0 text-xl leading-none text-ink">{formatCurrency(p.valorCentavos)}</span>
                 </div>
-                <span className="num text-xl leading-none text-ink">{formatCurrency(p.valorCentavos)}</span>
-                <StatusBadge status={p.status} />
                 {p.status === "EM_ANALISE" && (
-                  <div className="flex w-full flex-wrap gap-2">
+                  <div className="mt-3 flex w-full flex-wrap gap-2">
                     {p.comprovante?.arquivoUrl && (
                       <a
                         href={p.comprovante.arquivoUrl}
@@ -299,7 +301,7 @@ export function AdminAssinaturaSection({ professorId }: { professorId: string })
                   </div>
                 )}
                 {aberta && (
-                  <div className="flex w-full">
+                  <div className="mt-3 flex w-full">
                     <Button size="sm" variant="outline" onClick={() => { setForma("PIX"); setBaixa(p); }}>
                       Registrar pagamento
                     </Button>

@@ -176,59 +176,50 @@ export function AdminProfessorDetailPage() {
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
 
-        <div className="flex items-start gap-3.5">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold text-white ">
+        <div className="flex items-center gap-3.5">
+          <div className="num flex h-16 w-16 shrink-0 items-center justify-center rounded-[20px] bg-wood text-2xl text-accent">
             {getInitials(data.nome)}
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-bold leading-tight text-primary">{data.nome}</h1>
-            <p className="mt-0.5 truncate text-sm text-muted-foreground">{data.email}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span
-                className={cn(
-                  "rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide ring-1",
-                  data.ativo
-                    ? "bg-success/10 text-success ring-success/20"
-                    : "bg-destructive/10 text-destructive ring-destructive/20",
-                )}
-              >
-                {data.ativo ? "Ativo" : "Inativo"}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-7 px-2 text-xs"
-                disabled={statusMutation.isPending}
-                onClick={toggleStatus}
-              >
-                {data.ativo ? "Desativar" : "Reativar"}
-              </Button>
-              {data.ativo && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-7 px-2 text-xs"
-                  disabled={reenviarConviteMutation.isPending}
-                  onClick={() => reenviarConviteMutation.mutate()}
-                >
-                  <Mail className="h-3.5 w-3.5" />
-                  {reenviarConviteMutation.isPending ? "Enviando..." : "Reenviar convite"}
-                </Button>
-              )}
-              <Button
-                variant="destructive"
-                size="sm"
-                className="h-7 px-2 text-xs"
-                onClick={() => {
-                  setErroExcluir("");
-                  setExcluirAberto(true);
-                }}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                Excluir conta
-              </Button>
-            </div>
+            <h1 className="num break-words text-[32px] leading-none text-ink">{data.nome}</h1>
+            <p className="mt-1 truncate text-sm text-muted-foreground">{data.email}</p>
           </div>
+          <span
+            className={cn(
+              "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold",
+              data.ativo ? "bg-[#DDEEE3] text-[#1D5E39]" : "bg-[#F7DDD9] text-[#9B2A1F]",
+            )}
+          >
+            {data.ativo ? "Ativo" : "Inativo"}
+          </span>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" disabled={statusMutation.isPending} onClick={toggleStatus}>
+            {data.ativo ? "Desativar" : "Reativar"}
+          </Button>
+          {data.ativo && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={reenviarConviteMutation.isPending}
+              onClick={() => reenviarConviteMutation.mutate()}
+            >
+              <Mail className="h-4 w-4" />
+              {reenviarConviteMutation.isPending ? "Enviando..." : "Reenviar convite"}
+            </Button>
+          )}
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => {
+              setErroExcluir("");
+              setExcluirAberto(true);
+            }}
+          >
+            <Trash2 className="h-4 w-4" />
+            Excluir conta
+          </Button>
         </div>
 
         {conviteFeedback && (

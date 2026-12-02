@@ -15,6 +15,7 @@ import { api } from "@/lib/api";
 import type { AdminTurmaDetalhe } from "@athlon/shared-types";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Card } from "@/components/ui/card";
+import { CourtLines } from "@/components/ui/court-lines";
 import { StatusBadge } from "@/components/domain/StatusBadge";
 import { PageEnter } from "@/components/ui/page-enter";
 import { Button } from "@/components/ui/button";
@@ -74,62 +75,50 @@ export function AdminTurmaDetailPage() {
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
 
-        <div className="flex items-stretch gap-3.5">
-          <div className="relative w-1/2 shrink-0">
+        <section className="bg-wood relative overflow-hidden rounded-3xl p-4 sm:p-5">
+          <CourtLines variant="side" />
+          <div className="relative flex items-start gap-4">
             {data.fotoUrl ? (
               <img
                 src={data.fotoUrl}
                 alt={data.nome}
-                className="aspect-square w-full rounded-[10px] border-2 border-accent object-cover "
+                className="aspect-square w-20 shrink-0 rounded-[20px] object-cover ring-2 ring-accent sm:w-28"
               />
             ) : (
-              <div className="flex aspect-square w-full items-center justify-center rounded-[10px] border-2 border-accent bg-primary text-3xl font-bold text-white ">
+              <div className="num flex aspect-square w-20 shrink-0 items-center justify-center rounded-[20px] bg-wood-dark text-4xl text-accent ring-2 ring-accent sm:w-28">
                 {getInitials(data.nome)}
               </div>
             )}
-          </div>
-
-          <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 py-0.5">
-            <div>
-              <h1 className="text-xl font-bold leading-tight text-primary">{data.nome}</h1>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-white/75">
+                {[data.modalidade, data.nivel].filter(Boolean).join(", ").toLowerCase()}
+              </p>
+              <h1 className="num text-[32px] leading-[0.95] [overflow-wrap:anywhere] sm:text-[40px]">{data.nome}</h1>
               <button
                 type="button"
                 onClick={() => navigate(`/admin/professores/${data.professor.id}`)}
-                className="mt-1 text-left text-sm text-muted-foreground underline-offset-2 hover:text-primary hover:underline"
+                className="mt-1 text-left text-sm text-white/85 underline-offset-2 hover:underline"
               >
                 {data.professor.nome}
               </button>
-              <div className="mt-2 inline-flex max-w-full items-center gap-1 rounded-md bg-accent/10 px-1.5 py-1">
-                <p className="min-w-0 truncate text-[11px] font-semibold tracking-wide text-accent-strong">
-                  {data.codigoConvite}
-                </p>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="h-6 shrink-0 px-1.5"
-                  onClick={copyCodigo}
-                  aria-label={copied ? "Copiado" : "Copiar código"}
-                >
-                  {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <span className="w-fit rounded-md bg-muted px-2.5 py-1 text-xs font-semibold text-primary">
-                {data.modalidade}
-              </span>
-              <span className="w-fit rounded-md bg-muted px-2.5 py-1 text-xs font-semibold text-primary">
-                {data.nivel}
-              </span>
-              <span className="inline-flex w-fit items-center gap-1 rounded-md bg-muted px-2.5 py-1 text-xs font-semibold text-primary">
-                <Users className="h-3.5 w-3.5" />
-                {data.totalAlunos} {data.totalAlunos === 1 ? "aluno" : "alunos"}
-              </span>
             </div>
           </div>
-        </div>
+          <div className="relative mt-4 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-sm text-white/80">
+              {data.totalAlunos} {data.totalAlunos === 1 ? "aluno" : "alunos"}
+            </span>
+            <button
+              type="button"
+              onClick={copyCodigo}
+              className="flex h-10 items-center gap-2 rounded-full bg-white/15 pl-4 pr-3 text-white hover:bg-white/25"
+              aria-label={copied ? "Código copiado" : `Copiar código de convite ${data.codigoConvite}`}
+            >
+              <span className="text-xs text-white/75">Convite</span>
+              <span className="num text-xl tracking-wider">{data.codigoConvite}</span>
+              {copied ? <Check className="h-4 w-4 text-accent" /> : <Copy className="h-4 w-4" />}
+            </button>
+          </div>
+        </section>
 
         <div className="mt-4 space-y-3">
           {(data.local || data.horarioInicio) && (
