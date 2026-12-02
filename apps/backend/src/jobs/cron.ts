@@ -11,6 +11,10 @@ import {
   usuarioIdDoAluno,
 } from "../lib/notificacoes.js";
 import { processarAvisosAgendados } from "../modules/avisos/avisos.service.js";
+import {
+  runAssinaturasDiario,
+  runAssinaturasMensal,
+} from "../modules/assinaturas/assinaturas.service.js";
 
 async function notificarNovasMensalidades() {
   const turmas = await query<{ id: string; nome: string; dia_vencimento: number | null }>(
@@ -83,6 +87,8 @@ export async function runDiarioJob() {
   await marcarAtrasados();
   await sincronizarBloqueiosInadimplencia();
   await notificarAtrasos();
+  console.log("[cron] Assinaturas dos professores (atrasos, bloqueios, lembretes)...");
+  await runAssinaturasDiario();
 }
 
 export async function runMensalJob() {
@@ -96,6 +102,8 @@ export async function runMensalJob() {
   }
   await notificarNovasMensalidades();
   await sincronizarBloqueiosInadimplencia();
+  console.log("[cron] Gerando cobranças de assinatura dos professores...");
+  await runAssinaturasMensal();
 }
 
 export function startCronJobs() {
@@ -104,10 +112,15 @@ export function startCronJobs() {
   });
 
   cron.schedule("0 6 * * *", () => {
-    void runDiarioJob();
+    void runDiarioJob().then(() => registrarExecucaoLazy("diario"));
   });
 
   cron.schedule("0 7 1 * *", () => {
-    void runMensalJob();
+    void runMensalJob().then(() => registrarExecucaoLazy("mensal"));
   });
+}
+
+async function registrarExecucaoLazy(job: "diario" | "mensal") {
+  const { registrarExecucao } = await import("./catch-up.js");
+  await registrarExecucao(job).catch(() => undefined);
 }

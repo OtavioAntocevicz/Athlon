@@ -79,6 +79,17 @@ export function ProfessorRoute({ children }: { children: ReactNode }) {
   if (!user) return <Navigate to="/login" replace />;
   if (user.perfil === "ADM") return <Navigate to="/admin" replace />;
   if (!isProfessorUser(user)) return <Navigate to="/" replace />;
+  if (user.assinaturaBloqueada) return <Navigate to="/assinatura" replace />;
+  return <>{children}</>;
+}
+
+/** Tela de assinatura: professor entra mesmo bloqueado (para conseguir pagar). */
+export function ProfessorAssinaturaRoute({ children }: { children: ReactNode }) {
+  const { user, isLoading } = useAuth();
+  if (isLoading) return <LoadingScreen />;
+  if (!user) return <Navigate to="/login/professor" replace />;
+  if (user.perfil === "ADM") return <Navigate to="/admin" replace />;
+  if (!isProfessorUser(user)) return <Navigate to="/" replace />;
   return <>{children}</>;
 }
 

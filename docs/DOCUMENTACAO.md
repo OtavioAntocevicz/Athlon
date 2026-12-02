@@ -271,6 +271,12 @@ Navegador (athlonsport.app.br)
     - Notificação automática aos alunos matriculados
 12. BottomNav: Eventos | Mensal | Início | Turmas | Alunos
 13. Edita perfil, altera senha, gerencia/exclui turmas
+14. Assinatura do ATHLON (/assinatura) - o professor é cliente da plataforma
+    - Vê a mensalidade combinada com o dono, a chave Pix e o histórico
+    - Envia o comprovante pelo app (mesmo fluxo do aluno)
+    - Lembrete diário a partir de 3 dias antes do vencimento até pagar
+    - Com 2 mensalidades em atraso: acesso bloqueado (só a tela de assinatura e o perfil);
+      os alunos dele continuam usando o app normalmente
 ```
 
 ### 6.2 Jornada do Aluno
@@ -333,7 +339,14 @@ Navegador (athlonsport.app.br)
    - Professores: ativar, desativar **ou excluir** a conta
    - **Log de auditoria** (`/admin/auditoria`) — ações registradas em `AuditoriaAdmin`
    - Atalho para alunos sem turma
-10. Perfil (/admin/perfil) - MFA obrigatório, alterar senha, logout
+10. Perfil (/admin/perfil) - MFA obrigatório, alterar senha, logout,
+    **chave Pix de recebimento das assinaturas** (exibida para os professores)
+10b. Assinaturas dos professores (clientes pagantes, acesso só por convite)
+    - Início: recebido × previsto no mês e quem precisa de atenção
+    - Detalhe do professor: valor mensal e vencimento combinados caso a caso,
+      início da cobrança, observações internas, histórico
+    - Aprovar/recusar comprovante, registrar pagamento recebido por fora (Pix,
+      transferência, dinheiro), liberar acesso por 7 dias
 11. BottomNav: Profs | Alunos | Início | Edição | Perfil
 ```
 
@@ -709,6 +722,16 @@ Usuario (1) ── (N) Chamado
 - Professor pode adicionar aluno sem conta (só nome/telefone).
 - Excluir turma remove dados relacionados (pagamentos, comprovantes, matrículas).
 
+### Assinatura do professor (cobrança da plataforma)
+
+- Professor só entra por convite do ADM (sem cadastro aberto); o valor é combinado caso a caso.
+- Ficha no `Professor`: `assinatura_valor_centavos`, `assinatura_dia_vencimento` (1 a 28), `assinatura_inicio`, `assinatura_observacoes`.
+- Cobranças em `AssinaturaPagamento` (uma por mês, única por professor e mês), comprovantes em `AssinaturaComprovante` (R2, mesmo prefixo `comprovantes/`).
+- Primeira cobrança: mês do início, ou o seguinte se o vencimento daquele mês já passou na data de início.
+- Bloqueio: `MESES_PARA_BLOQUEIO_PROFESSOR = 2` cobranças atrasadas → `assinatura_bloqueada`; a API responde `403 ASSINATURA_BLOQUEADA` nas rotas de professor (exceto `/assinatura`). Desbloqueia sozinho ao regularizar ou por 7 dias via ADM (`assinatura_liberada_ate`).
+- Chave Pix do dono em `ConfiguracaoPlataforma` (`pix_chave`, `pix_recebedor`).
+- API: `GET /assinatura`, `POST /assinatura/pagamentos/:id/upload-url`, `POST /assinatura/pagamentos/:id/comprovante`; ADM em `/admin/assinaturas/*` (`resumo`, `config`, `professores/:id`, `pagamentos/:id/marcar-pago`, `pagamentos/:id/recusar`, `professores/:id/desbloquear`).
+
 ### Avisos
 
 - Enviados para todos alunos **ativos** (não afastados) da turma.
@@ -742,6 +765,9 @@ Usuario (1) ── (N) Chamado
 | Comprovante aprovado | Aluno | `COMPROVANTE_APROVADO` | Ação do professor |
 | Comprovante recusado | Aluno | `COMPROVANTE_RECUSADO` | Ação do professor |
 | Pagamento confirmado | Aluno | `PAGAMENTO_CONFIRMADO` | Marcar pago manual |
+| Cobrança da assinatura | Professor | `ASSINATURA_COBRANCA` | Cron diário (1x/dia, de 3 dias antes do vencimento até pagar) |
+| Assinatura paga / recusada | Professor | `ASSINATURA_PAGA` / `ASSINATURA_RECUSADA` | Ação do ADM |
+| Comprovante de assinatura | ADM | `ASSINATURA_COMPROVANTE` | Professor envia comprovante |
 
 Toda notificação in-app também dispara **Web Push** (barra do sistema / PWA), se o usuário tiver um dispositivo `WEB` registrado.
 
@@ -782,7 +808,8 @@ O endpoint legado `POST /notificacoes/push-token` delega ao `DeviceService` (com
 
 Endpoints manuais (opcional, com `CRON_SECRET`): `GET /api/cron/avisos`, `/diario`, `/mensal`.
 
-> Todos os crons rodam no processo Express do Railway (`CRON_ENABLED=true` por padrão). O `railway.toml` também executa migrations e seed do ADM na subida do serviço.
+> Todos os crons rodam no processo Express do Railway (`CRON_ENABLED=true` por padrão).
+> Como a API pode "dormir" no Railway (`sleepApplication`), há **recuperação automática** (`jobs/catch-up.ts`): a última execução do diário e do mensal fica em `ConfiguracaoPlataforma` (`job_diario_ultimo`, `job_mensal_ultimo`), e ao subir ou receber tráfego (no máximo a cada 10 min) a API roda o que ficou pendente. Os jobs são idempotentes. O `railway.toml` também executa migrations e seed do ADM na subida do serviço.
 
 ---
 

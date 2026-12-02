@@ -108,6 +108,11 @@ export async function listarAuditoriaAdmin(opts: {
 
 export const AcoesAuditoria = {
   CRIAR_PROFESSOR: "criar_professor",
+  ASSINATURA_CONFIG_PIX: "assinatura_config_pix",
+  ASSINATURA_FICHA: "assinatura_ficha",
+  ASSINATURA_DESBLOQUEIO: "assinatura_desbloqueio",
+  ASSINATURA_PAGA: "assinatura_paga",
+  ASSINATURA_RECUSADA: "assinatura_recusada",
   ATUALIZAR_STATUS_PROFESSOR: "atualizar_status_professor",
   REENVIAR_CONVITE_PROFESSOR: "reenviar_convite_professor",
   EXCLUIR_PROFESSOR: "excluir_professor",

@@ -6,6 +6,7 @@ import {
   ProtectedRoute,
   GuestRoute,
   ProfessorRoute,
+  ProfessorAssinaturaRoute,
   AlunoTurmasRoute,
   AdminRoute,
   AlunoRoute,
@@ -50,6 +51,10 @@ const PoliticaPrivacidadePage = lazyNamed(
 const DashboardAlunoPage = lazyNamed(
   () => import("@/features/dashboard/DashboardAlunoPage"),
   "DashboardAlunoPage",
+);
+const AssinaturaPage = lazyNamed(
+  () => import("@/features/assinatura/AssinaturaPage"),
+  "AssinaturaPage",
 );
 const DashboardProfessorPage = lazyNamed(
   () => import("@/features/dashboard/DashboardProfessorPage"),
@@ -197,6 +202,7 @@ const AdminChamadoDetailPage = lazyNamed(
 function HomePage() {
   const { user } = useAuth();
   if (user?.perfil === "ADM") return <Navigate to="/admin" replace />;
+  if (user?.assinaturaBloqueada) return <Navigate to="/assinatura" replace />;
   if (user?.perfil === "ALUNO") {
     return (
       <LazyRoute>
@@ -522,6 +528,16 @@ export function AppRouter() {
       />
 
       <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+      <Route
+        path="/assinatura"
+        element={
+          <ProfessorAssinaturaRoute>
+            <LazyRoute>
+              <AssinaturaPage />
+            </LazyRoute>
+          </ProfessorAssinaturaRoute>
+        }
+      />
       <Route
         path="/chamados"
         element={

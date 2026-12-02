@@ -21,7 +21,12 @@ import { cronRouter } from "./modules/cron/cron.routes.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
 import { dispositivosRouter } from "./modules/dispositivos/dispositivos.routes.js";
 import { eventosRouter } from "./modules/eventos/eventos.routes.js";
+import { catchUpMiddleware } from "./jobs/catch-up.js";
 import { chamadosRouter, adminChamadosRouter } from "./modules/chamados/chamados.routes.js";
+import {
+  assinaturaAdminRouter,
+  assinaturaProfessorRouter,
+} from "./modules/assinaturas/assinaturas.routes.js";
 
 const app = express();
 
@@ -65,6 +70,7 @@ app.get("/health", (_req, res) => res.json({ status: "ok" }));
 const api = express.Router();
 api.use(globalApiLimiter);
 api.use(validateOrigin);
+if (env.cronEnabled) api.use(catchUpMiddleware);
 api.use("/auth", authRouter);
 api.use("/turmas", turmasRouter);
 api.use("/alunos", alunosRouter);
@@ -78,6 +84,8 @@ api.use("/avisos", avisosRouter);
 api.use("/eventos", eventosRouter);
 api.use("/chamados", chamadosRouter);
 api.use("/admin/chamados", adminChamadosRouter);
+api.use("/admin/assinaturas", assinaturaAdminRouter);
+api.use("/assinatura", assinaturaProfessorRouter);
 api.use("/admin", adminRouter);
 
 app.use("/api/v1", api);

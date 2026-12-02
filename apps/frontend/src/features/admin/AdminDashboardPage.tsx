@@ -7,6 +7,7 @@ import type { AdminDashboard } from "@athlon/shared-types";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { MetricCard } from "@/components/domain/MetricCard";
 import { CourtLines } from "@/components/ui/court-lines";
+import { AdminAssinaturasResumo } from "./AdminAssinaturasResumo";
 import { RowIcon, SectionTitle, SheetList, SheetRow } from "@/components/ui/sheet-list";
 import { dataPorExtenso, saudacao } from "@/lib/greeting";
 import { QueryError } from "@/components/ui/query-error";
@@ -103,6 +104,8 @@ export function AdminDashboardPage() {
                 accent={inativos > 0 ? "warning" : "default"}
               />
             </div>
+
+            <AdminAssinaturasResumo />
           </div>
 
           <div>

@@ -1,6 +1,7 @@
 import app from "./app.js";
 import { env } from "./config/env.js";
 import { startCronJobs } from "./jobs/cron.js";
+import { dispararCatchUp } from "./jobs/catch-up.js";
 
 if (env.cronEnabled) {
   startCronJobs();
@@ -11,6 +12,10 @@ if (env.cronEnabled) {
 
 const server = app.listen(env.port, () => {
   console.log(`ATHLON API rodando em http://localhost:${env.port}`);
+  if (env.cronEnabled) {
+    // A API pode ter dormido no horário dos jobs: roda o que ficou pendente.
+    setTimeout(() => void dispararCatchUp(), 5_000);
+  }
   if (!env.vapidPublicKey || !env.vapidPrivateKey) {
     console.warn("[web-push] VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY ausentes — push da barra do sistema desligado");
   }
