@@ -339,7 +339,7 @@ Navegador (athlonsport.app.br)
    - Professores: ativar, desativar **ou excluir** a conta
    - **Log de auditoria** (`/admin/auditoria`) — ações registradas em `AuditoriaAdmin`
    - Atalho para alunos sem turma
-10. Perfil (/admin/perfil) - MFA obrigatório, alterar senha, logout,
+10. Perfil (/admin/perfil) - MFA obrigatório (o navegador fica lembrado por 7 dias após digitar o código; a senha continua sendo pedida), alterar senha, logout,
     **chave Pix de recebimento das assinaturas** (exibida para os professores)
 10b. Assinaturas dos professores (clientes pagantes, acesso só por convite)
     - Início: recebido × previsto no mês e quem precisa de atenção
@@ -817,13 +817,13 @@ Endpoints manuais (opcional, com `CRON_SECRET`): `GET /api/cron/avisos`, `/diari
 
 - Senhas com **bcrypt** (12 rounds).
 - Tokens JWT com secrets separados (access e refresh).
-- **Sessão httpOnly:** refresh opaco em cookie (`COOKIE_DOMAIN`, ex. `.athlonsport.app.br`), rotação em `POST /auth/refresh` e revogação na tabela `Sessao` (migration `004_sessao_refresh_token.sql`).
+- **Sessão httpOnly:** refresh opaco em cookie (`COOKIE_DOMAIN`, ex. `.athlonsport.app.br`), rotação em `POST /auth/refresh` e revogação na tabela `Sessao` (migration `004_sessao_refresh_token.sql`). Um token recém-rotacionado ainda é aceito por **60 s** (resposta perdida por F5, duas abas ou API acordando); reuso depois disso derruba todas as sessões do usuário.
 - Refresh automático no frontend (`apps/frontend/src/lib/api.ts`).
 - Rate limit em login/cadastro.
 - `CRON_SECRET` protege endpoints de cron manuais.
 - **Nunca** commitar `.env` (está no `.gitignore`).
 - Secrets (`JWT_*`, `DATABASE_URL`, `R2_*`, `VAPID_PRIVATE_KEY`) **somente** no Railway.
-- **MFA TOTP obrigatório para ADM** (`/admin/perfil`). O secret pendente é reutilizado (não gera conta nova no autenticador a cada clique). Login: `POST /auth/login` + `POST /auth/login/mfa`.
+- **MFA TOTP obrigatório para ADM** (`/admin/perfil`). O secret pendente é reutilizado (não gera conta nova no autenticador a cada clique). Login: `POST /auth/login` + `POST /auth/login/mfa`. Após o código, o cookie httpOnly `athlon_mfa_device` (7 dias) **lembra o navegador**: nos logins seguintes basta a senha. Ele é ligado à data de ativação do MFA, então reconfigurar o MFA invalida os aparelhos lembrados; o logout não o apaga.
 - **Auditoria ADM:** ações sensíveis (login MFA, CRUD admin, etc.) registradas em `AuditoriaAdmin`; consulta em `GET /admin/auditoria` e tela `/admin/auditoria`.
 
 ### Recuperação de senha ("Esqueci minha senha")

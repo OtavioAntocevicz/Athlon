@@ -404,6 +404,30 @@ export async function loginMfa(usuarioId: string, codigo: string) {
   return buildAuthResponse(usuarioId);
 }
 
+/** Data de ativação do MFA, como string estável (usada no token de aparelho lembrado). */
+export async function mfaHabilitadoEmChave(usuarioId: string): Promise<string | null> {
+  const row = await queryMaybeOne<{ mfa_habilitado_em: string | Date | null }>(
+    `SELECT mfa_habilitado_em FROM "Usuario" WHERE id = $1`,
+    [usuarioId],
+  );
+  if (!row?.mfa_habilitado_em) return null;
+  return new Date(row.mfa_habilitado_em).toISOString();
+}
+
+/**
+ * Login de ADM num aparelho lembrado (código MFA digitado nos últimos 7 dias).
+ * Devolve null se o aparelho não vale mais (outro usuário ou MFA reconfigurado).
+ */
+export async function loginComAparelhoLembrado(
+  usuarioId: string,
+  device: { sub: string; mfa: string } | null,
+) {
+  if (!device || device.sub !== usuarioId) return null;
+  const atual = await mfaHabilitadoEmChave(usuarioId);
+  if (!atual || atual !== device.mfa) return null;
+  return buildAuthResponse(usuarioId);
+}
+
 export { getMfaStatus, iniciarMfaSetup, confirmarMfaSetup, regenerarBackupCodes };
 
 export async function desabilitarMfaAdmin(

@@ -4,10 +4,12 @@ import { env } from "../config/env.js";
 export const ACCESS_COOKIE = "athlon_access";
 export const REFRESH_COOKIE = "athlon_refresh";
 export const MFA_PENDING_COOKIE = "athlon_mfa_pending";
+export const MFA_DEVICE_COOKIE = "athlon_mfa_device";
 
 const ACCESS_MAX_AGE_MS = 15 * 60 * 1000;
 const REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const MFA_PENDING_MAX_AGE_MS = 5 * 60 * 1000;
+const MFA_DEVICE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 function baseCookieOptions(): CookieOptions {
   return {
@@ -68,4 +70,14 @@ export function getRefreshTokenFromRequest(req: Request): string | null {
   }
 
   return null;
+}
+
+/** Mantido no logout de propósito: é o aparelho que fica lembrado, não a sessão. */
+export function setMfaDeviceCookie(res: Response, token: string): void {
+  res.cookie(MFA_DEVICE_COOKIE, token, { ...baseCookieOptions(), maxAge: MFA_DEVICE_MAX_AGE_MS });
+}
+
+export function getMfaDeviceFromRequest(req: Request): string | null {
+  const v = req.cookies?.[MFA_DEVICE_COOKIE];
+  return typeof v === "string" && v.length > 0 ? v : null;
 }

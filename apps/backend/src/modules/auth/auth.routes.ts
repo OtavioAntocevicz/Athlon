@@ -23,8 +23,15 @@ import {
   getMfaPendingFromRequest,
   getRefreshTokenFromRequest,
   setMfaPendingCookie,
+  getMfaDeviceFromRequest,
+  setMfaDeviceCookie,
 } from "../../lib/auth-cookies.js";
-import { signMfaPendingToken, verifyMfaPendingToken } from "../../lib/jwt.js";
+import {
+  signMfaDeviceToken,
+  signMfaPendingToken,
+  verifyMfaDeviceToken,
+  verifyMfaPendingToken,
+} from "../../lib/jwt.js";
 import { AcoesAuditoria, auditoriaFromRequest, registrarAuditoriaAdmin } from "../../lib/auditoria.js";
 import { sendAuthResponse } from "./auth-response.js";
 import * as authService from "./auth.service.js";
@@ -55,6 +62,16 @@ authRouter.post("/login", loginLimiter, validate(loginSchema), async (req, res, 
   try {
     const data = await authService.login(req.body);
     if ("requiresMfa" in data && data.requiresMfa) {
+      // Aparelho lembrado (código MFA digitado nos últimos 7 dias): entra só com a senha.
+      const deviceCookie = getMfaDeviceFromRequest(req);
+      const lembrado = await authService.loginComAparelhoLembrado(
+        data.usuarioId,
+        deviceCookie ? verifyMfaDeviceToken(deviceCookie) : null,
+      );
+      if (lembrado) {
+        clearMfaPendingCookie(res);
+        return sendAuthResponse(res, lembrado);
+      }
       const token = signMfaPendingToken(data.usuarioId);
       setMfaPendingCookie(res, token);
       return res.json({ data: { requiresMfa: true } });
@@ -81,6 +98,8 @@ authRouter.post("/login/mfa", loginLimiter, validate(loginMfaSchema), async (req
 
     const data = await authService.loginMfa(usuarioId, req.body.codigo);
     clearMfaPendingCookie(res);
+    const mfaEm = await authService.mfaHabilitadoEmChave(usuarioId);
+    if (mfaEm) setMfaDeviceCookie(res, signMfaDeviceToken(usuarioId, mfaEm));
     sendAuthResponse(res, data);
   } catch (e) {
     next(e);
