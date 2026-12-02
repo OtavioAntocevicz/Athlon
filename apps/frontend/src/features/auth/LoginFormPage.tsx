@@ -62,6 +62,7 @@ export function LoginFormPage({
 
   const mfaForm = useForm<LoginMfaInput>({
     resolver: zodResolver(loginMfaSchema),
+    defaultValues: { codigo: "" },
   });
 
   const onSubmitLogin = async (data: LoginInput) => {

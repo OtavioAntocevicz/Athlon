@@ -45,10 +45,12 @@ export function AdminMfaSection() {
 
   const confirmForm = useForm<ConfirmMfaInput>({
     resolver: zodResolver(confirmMfaSchema),
+    defaultValues: { codigo: "" },
   });
 
   const regenerateForm = useForm<ConfirmMfaInput>({
     resolver: zodResolver(confirmMfaSchema),
+    defaultValues: { codigo: "" },
   });
 
   const confirmMutation = useMutation({

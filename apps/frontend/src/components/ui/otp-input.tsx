@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 const LENGTH = 6;
 
 type OtpInputProps = {
-  value: string;
+  value: string | undefined;
   onChange: (value: string) => void;
   disabled?: boolean;
   autoFocus?: boolean;
@@ -12,7 +12,7 @@ type OtpInputProps = {
 
 export function OtpInput({ value, onChange, disabled, autoFocus }: OtpInputProps) {
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
-  const digits = value.padEnd(LENGTH, " ").slice(0, LENGTH).split("");
+  const digits = (value ?? "").padEnd(LENGTH, " ").slice(0, LENGTH).split("");
 
   const setAt = (index: number, char: string) => {
     const next = digits.map((d, i) => (i === index ? char : d === " " ? "" : d)).join("").slice(0, LENGTH);
