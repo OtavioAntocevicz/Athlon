@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useAlunoBloqueado } from "@/lib/use-aluno-bloqueado";
 import { formatCurrency, formatMes } from "@/lib/format";
 import { CourtLines } from "@/components/ui/court-lines";
+import { RelatorioMensal } from "./RelatorioMensal";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { FilterPills } from "@/components/domain/FilterPills";
@@ -101,6 +102,11 @@ export function MensalidadesPage() {
         {isProfessor && (
           <ResumoCaixa dash={dash} onValidar={() => navigate("/comprovantes")} />
         )}
+        {isProfessor && (
+          <div className="mb-6">
+            <RelatorioMensal />
+          </div>
+        )}
 
         <div className="relative mb-4">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -115,7 +121,7 @@ export function MensalidadesPage() {
 
         <FilterPills options={filters} value={status} onChange={setStatus} />
 
-        <div className="mt-4 grid gap-2.5 lg:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-2.5 lg:grid-cols-2 [&>*]:min-w-0">
           {isLoading && (
             <>
               {[1, 2, 3].map((i) => (

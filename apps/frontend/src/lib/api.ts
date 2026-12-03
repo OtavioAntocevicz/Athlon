@@ -2,6 +2,11 @@ import { notifySessionLost } from "./session-events";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "/api/v1";
 
+/** URL completa de uma rota da API (para downloads que não são JSON). */
+export function apiUrl(path: string): string {
+  return `${API_URL}${path}`;
+}
+
 const USER_STORAGE_KEY = "athlon_user";
 
 /** Remove tokens legados do localStorage (migração para cookies httpOnly). */

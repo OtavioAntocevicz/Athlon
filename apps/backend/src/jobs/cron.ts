@@ -18,7 +18,7 @@ import {
 
 async function notificarNovasMensalidades() {
   const turmas = await query<{ id: string; nome: string; dia_vencimento: number | null }>(
-    `SELECT id, nome, dia_vencimento FROM "Turma"`,
+    `SELECT id, nome, dia_vencimento FROM "Turma" WHERE arquivada_em IS NULL`,
   );
 
   for (const turma of turmas) {
@@ -94,7 +94,7 @@ export async function runDiarioJob() {
 export async function runMensalJob() {
   console.log("[cron] Gerando mensalidades do mês...");
   const turmas = await query<{ id: string }>(
-    `SELECT id FROM "Turma" WHERE mensalidade_centavos IS NOT NULL`,
+    `SELECT id FROM "Turma" WHERE mensalidade_centavos IS NOT NULL AND arquivada_em IS NULL`,
   );
 
   for (const turma of turmas) {

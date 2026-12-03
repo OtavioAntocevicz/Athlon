@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticate, requireAlunoEmailVerificado } from "../../middleware/auth.js";
+import { authenticate, requireAluno, requireAlunoEmailVerificado, requireProfessor } from "../../middleware/auth.js";
 import { AppError } from "../../middleware/error-handler.js";
 import * as eventosService from "./eventos.service.js";
 
@@ -20,6 +20,28 @@ eventosRouter.get("/", requireAlunoEmailVerificado, async (req, res, next) => {
       return;
     }
     throw new AppError(403, "FORBIDDEN", "Acesso restrito a treinadores ou alunos");
+  } catch (e) {
+    next(e);
+  }
+});
+
+eventosRouter.post("/:id/presenca", requireAluno, requireAlunoEmailVerificado, async (req, res, next) => {
+  try {
+    const status = req.body?.status;
+    if (status !== "CONFIRMADA" && status !== "AUSENTE") {
+      throw new AppError(400, "VALIDATION_ERROR", "Informe CONFIRMADA ou AUSENTE");
+    }
+    const data = await eventosService.responderPresencaEvento(req.user!.alunoId!, String(req.params.id), status);
+    res.json({ data });
+  } catch (e) {
+    next(e);
+  }
+});
+
+eventosRouter.get("/:id/confirmacoes", requireProfessor, async (req, res, next) => {
+  try {
+    const data = await eventosService.listarConfirmacoesEvento(String(req.params.id), req.user!.professorId!);
+    res.json({ data });
   } catch (e) {
     next(e);
   }

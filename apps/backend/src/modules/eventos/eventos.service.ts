@@ -67,6 +67,78 @@ function mapEvento(e: EventoRow, turmaNome?: string) {
   };
 }
 
+type Confirmacao = "CONFIRMADA" | "AUSENTE";
+
+/** Junta a contagem de "vou" / "não vou" e a resposta do aluno (quando informado). */
+async function anexarConfirmacoes<T extends { id: string }>(eventos: T[], alunoId?: string) {
+  if (eventos.length === 0) return eventos.map((e) => ({ ...e, confirmados: 0, recusas: 0, minhaConfirmacao: null }));
+  const rows = await query<{ evento_id: string; aluno_id: string; status: string }>(
+    `SELECT evento_id, aluno_id, status::text AS status FROM "Presenca"
+     WHERE evento_id = ANY($1::text[]) AND status IN ('CONFIRMADA', 'AUSENTE')`,
+    [eventos.map((e) => e.id)],
+  );
+  return eventos.map((e) => {
+    const doEvento = rows.filter((r) => r.evento_id === e.id);
+    return {
+      ...e,
+      confirmados: doEvento.filter((r) => r.status === "CONFIRMADA").length,
+      recusas: doEvento.filter((r) => r.status === "AUSENTE").length,
+      minhaConfirmacao: alunoId
+        ? ((doEvento.find((r) => r.aluno_id === alunoId)?.status as Confirmacao | undefined) ?? null)
+        : null,
+    };
+  });
+}
+
+/** Aluno responde se vai ao jogo. Só para eventos futuros das turmas dele. */
+export async function responderPresencaEvento(alunoId: string, eventoId: string, status: Confirmacao) {
+  const evento = await queryMaybeOne<{ id: string; turma_id: string; inicio: string | Date }>(
+    `SELECT id, turma_id, inicio FROM "Evento" WHERE id = $1 AND ativo = true`,
+    [eventoId],
+  );
+  if (!evento) throw new AppError(404, "NOT_FOUND", "Evento não encontrado");
+  await assertAlunoNaTurma(alunoId, evento.turma_id);
+  if (new Date(evento.inicio).getTime() < Date.now()) {
+    throw new AppError(400, "EVENTO_PASSADO", "Este evento já aconteceu");
+  }
+  await execute(
+    `INSERT INTO "Presenca" (id, evento_id, aluno_id, status, atualizado_em)
+     VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (evento_id, aluno_id) DO UPDATE SET status = EXCLUDED.status, atualizado_em = EXCLUDED.atualizado_em`,
+    [generateId(), eventoId, alunoId, status, now()],
+  );
+  return { minhaConfirmacao: status };
+}
+
+/** Professor vê quem confirmou, quem não vai e quem não respondeu. */
+export async function listarConfirmacoesEvento(eventoId: string, professorId: string) {
+  const evento = await queryMaybeOne<{ id: string; turma_id: string; titulo: string }>(
+    `SELECT id, turma_id, titulo FROM "Evento" WHERE id = $1 AND ativo = true`,
+    [eventoId],
+  );
+  if (!evento) throw new AppError(404, "NOT_FOUND", "Evento não encontrado");
+  await assertTurmaDoProfessor(evento.turma_id, professorId);
+  const alunos = await query<{ aluno_id: string; nome: string; sobrenome: string | null; numero_camisa: number | null; status: string | null }>(
+    `SELECT a.id AS aluno_id, a.nome, a.sobrenome, m.numero_camisa, pr.status::text AS status
+     FROM "MatriculaTurma" m
+     JOIN "Aluno" a ON a.id = m.aluno_id
+     LEFT JOIN "Presenca" pr ON pr.evento_id = $1 AND pr.aluno_id = a.id
+     WHERE m.turma_id = $2 AND m.afastado = false
+     ORDER BY a.nome`,
+    [eventoId, evento.turma_id],
+  );
+  return {
+    eventoId,
+    titulo: evento.titulo,
+    alunos: alunos.map((a) => ({
+      alunoId: a.aluno_id,
+      nome: [a.nome, a.sobrenome].filter(Boolean).join(" "),
+      numeroCamisa: a.numero_camisa,
+      status: a.status === "CONFIRMADA" || a.status === "AUSENTE" ? a.status : null,
+    })),
+  };
+}
+
 function ordenarEventosPorInicioAsc<T extends { inicio: string }>(eventos: T[]): T[] {
   return [...eventos].sort(
     (a, b) => new Date(a.inicio).getTime() - new Date(b.inicio).getTime(),
@@ -162,7 +234,7 @@ export async function criarEvento(
       input.local?.trim() || null,
       inicio.toISOString(),
       null,
-      false,
+      true,
       true,
       ts,
       ts,
@@ -203,7 +275,7 @@ export async function listarEventosDaTurma(turmaId: string, professorId: string)
     [turmaId],
   );
 
-  return eventos.map((e) => mapEvento(e));
+  return anexarConfirmacoes(eventos.map((e) => mapEvento(e)));
 }
 
 export async function listarEventosDoProfessor(professorId: string) {
@@ -219,7 +291,7 @@ export async function listarEventosDoProfessor(professorId: string) {
     [turmaIds],
   );
 
-  return eventos.map((e) => mapEvento(e));
+  return anexarConfirmacoes(eventos.map((e) => mapEvento(e)));
 }
 
 export async function listarEventosDoAluno(alunoId: string) {
@@ -237,7 +309,7 @@ export async function listarEventosDoAluno(alunoId: string) {
     [turmaIds, [TipoEvento.AMISTOSO, TipoEvento.CAMPEONATO]],
   );
 
-  return eventos.map((e) => mapEvento(e));
+  return anexarConfirmacoes(eventos.map((e) => mapEvento(e)), alunoId);
 }
 
 export async function atualizarEvento(
@@ -364,7 +436,7 @@ export async function proximosEventosDoAluno(alunoId: string) {
   );
 
   const mapeados = eventos.map((e) => mapEvento(e));
-  return ordenarEventosPorInicioAsc(filtrarEventosFuturos(mapeados));
+  return anexarConfirmacoes(ordenarEventosPorInicioAsc(filtrarEventosFuturos(mapeados)), alunoId);
 }
 
 export async function proximoEventoDoAluno(alunoId: string) {
@@ -386,5 +458,5 @@ export async function proximosEventosDaTurmaAluno(alunoId: string, turmaId: stri
   );
 
   const mapeados = eventos.map((e) => mapEvento(e));
-  return ordenarEventosPorInicioAsc(filtrarEventosFuturos(mapeados));
+  return anexarConfirmacoes(ordenarEventosPorInicioAsc(filtrarEventosFuturos(mapeados)), alunoId);
 }

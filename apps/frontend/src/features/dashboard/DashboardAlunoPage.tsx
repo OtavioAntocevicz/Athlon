@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Wallet, AlertTriangle, Plus, Copy } from "lucide-react";
+import { MapPin, Wallet, AlertTriangle, Plus } from "lucide-react";
 import { api, getErrorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useAlunoBloqueado } from "@/lib/use-aluno-bloqueado";
@@ -14,6 +14,8 @@ import { QueryError } from "@/components/ui/query-error";
 import type { StatusMensalidade } from "@athlon/shared-types";
 import { PageEnter } from "@/components/ui/page-enter";
 import { labelTipoEvento } from "@/components/domain/EventoTurma";
+import { ConfirmarPresenca } from "@/components/domain/ConfirmarPresenca";
+import { PixPagamento } from "@/components/domain/PixPagamento";
 import { CourtLines } from "@/components/ui/court-lines";
 import { SectionTitle, SheetList, SheetRow } from "@/components/ui/sheet-list";
 import { saudacao } from "@/lib/greeting";
@@ -47,6 +49,7 @@ interface DashboardAluno {
     adversario: string | null;
     local: string | null;
     inicio: string;
+    minhaConfirmacao?: "CONFIRMADA" | "AUSENTE" | null;
   } | null;
   bloqueiosInadimplencia: { turmaId: string; turmaNome: string }[];
 }
@@ -65,7 +68,6 @@ export function DashboardAlunoPage() {
   const queryClient = useQueryClient();
   const { bloqueado, bloqueios } = useAlunoBloqueado();
   const [entrarTurmaOpen, setEntrarTurmaOpen] = useState(false);
-  const [copiado, setCopiado] = useState(false);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["dashboard", "aluno"],
@@ -108,15 +110,6 @@ export function DashboardAlunoPage() {
           turmaNome: b.turmaNome,
         }));
 
-  const copyPix = () => {
-    if (fin.chavePix) {
-      void navigator.clipboard?.writeText(fin.chavePix).then(
-        () => setCopiado(true),
-        () => setCopiado(false),
-      );
-    }
-  };
-
   const primeiroNome = user?.nome?.split(" ")[0] ?? "";
   const iniciais = (user?.nome ?? "")
     .split(" ")
@@ -146,13 +139,13 @@ export function DashboardAlunoPage() {
           <CourtLines variant="card" />
           <span
             aria-hidden
-            className="num pointer-events-none absolute -top-1 right-4 text-[128px] leading-none text-transparent [-webkit-text-stroke:2px_rgba(232,184,74,0.5)]"
+            className="num pointer-events-none absolute -top-1 right-4 text-[112px] leading-none text-transparent [-webkit-text-stroke:2px_rgba(232,184,74,0.5)] sm:text-[128px]"
           >
             {iniciais}
           </span>
-          <div className="relative">
-            <p className="text-sm text-white/80">{saudacao()},</p>
-            <h1 className="text-2xl font-semibold">{primeiroNome}</h1>
+          <div className="relative max-w-[55%]">
+            <p className="w-fit text-sm text-white/80">{saudacao()},</p>
+            <h1 className="w-fit truncate text-2xl font-semibold">{primeiroNome}</h1>
           </div>
           <div className="relative mt-8">
             <p className="text-[19px] font-bold leading-tight">{user?.nome}</p>
@@ -232,10 +225,12 @@ export function DashboardAlunoPage() {
                     </div>
                   )}
                   {fin.chavePix && (
-                    <Button variant="accent" size="lg" onClick={copyPix}>
-                      <Copy className="h-[18px] w-[18px]" strokeWidth={2.4} />
-                      {copiado ? "Chave Pix copiada" : "Copiar chave Pix"}
-                    </Button>
+                    <PixPagamento
+                      chave={fin.chavePix}
+                      valorCentavos={fin.valorCentavos}
+                      recebedor={null}
+                      txid={fin.pagamentoId ?? undefined}
+                    />
                   )}
                   <Button
                     variant="secondary"
@@ -276,31 +271,38 @@ export function DashboardAlunoPage() {
             {!bloqueado && proximoEvento && (() => {
               const d = new Date(proximoEvento.inicio);
               return (
-                <button
-                  type="button"
-                  className="mt-3.5 flex w-full items-center gap-3.5 rounded-xl bg-white px-[18px] py-3.5 text-left"
-                  onClick={() => navigate(`/minhas-turmas/${proximoEvento.turmaId}`)}
-                >
-                  <span className="flex w-[52px] shrink-0 flex-col items-center">
-                    <span className="num text-[38px] leading-[0.9] text-primary">
-                      {String(d.getDate()).padStart(2, "0")}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}
-                    </span>
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-[13px] text-muted-foreground">
-                      Próximo {labelTipoEvento(proximoEvento.tipo).toLowerCase()}, {formatDateTime(proximoEvento.inicio)}
-                    </span>
-                    <span className="truncate text-base font-semibold text-ink">{proximoEvento.titulo}</span>
-                    {proximoEvento.local && (
-                      <span className="flex items-center gap-1 truncate text-[13px] text-muted-foreground">
-                        <MapPin className="h-3.5 w-3.5 shrink-0" /> {proximoEvento.local}
+                <div className="mt-3.5 rounded-xl bg-white px-[18px] py-3.5">
+                  <button
+                    type="button"
+                    className="flex w-full items-center gap-3.5 text-left"
+                    onClick={() => navigate(`/minhas-turmas/${proximoEvento.turmaId}`)}
+                  >
+                    <span className="flex w-[52px] shrink-0 flex-col items-center">
+                      <span className="num text-[38px] leading-[0.9] text-primary">
+                        {String(d.getDate()).padStart(2, "0")}
                       </span>
-                    )}
-                  </span>
-                </button>
+                      <span className="text-xs text-muted-foreground">
+                        {d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}
+                      </span>
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-[13px] text-muted-foreground">
+                        Próximo {labelTipoEvento(proximoEvento.tipo).toLowerCase()}, {formatDateTime(proximoEvento.inicio)}
+                      </span>
+                      <span className="truncate text-base font-semibold text-ink">{proximoEvento.titulo}</span>
+                      {proximoEvento.local && (
+                        <span className="flex items-center gap-1 truncate text-[13px] text-muted-foreground">
+                          <MapPin className="h-3.5 w-3.5 shrink-0" /> {proximoEvento.local}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                  <ConfirmarPresenca
+                    className="mt-3"
+                    eventoId={proximoEvento.id}
+                    atual={proximoEvento.minhaConfirmacao}
+                  />
+                </div>
               );
             })()}
 

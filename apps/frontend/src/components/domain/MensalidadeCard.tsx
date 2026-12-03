@@ -44,7 +44,7 @@ export function MensalidadeCard({
       onClick={onClick}
       disabled={!onClick}
       className={cn(
-        "flex w-full items-center gap-3 rounded-xl bg-white p-3.5 text-left transition-colors",
+        "flex w-full min-w-0 items-center gap-3 rounded-xl bg-white p-3.5 text-left transition-colors",
         onClick && "hover:bg-white/70",
         atrasado && "ring-2 ring-inset ring-destructive/70",
       )}

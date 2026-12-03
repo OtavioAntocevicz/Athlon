@@ -271,7 +271,16 @@ Navegador (athlonsport.app.br)
     - Notificação automática aos alunos matriculados
 12. BottomNav: Eventos | Mensal | Início | Turmas | Alunos
 13. Edita perfil, altera senha, gerencia/exclui turmas
-14. Assinatura do ATHLON (/assinatura) - o professor é cliente da plataforma
+14. Chamada do treino (aba "Chamada" na turma): presente/falta por aluno, por dia,
+    histórico das últimas chamadas e % de presença (últimos 90 dias)
+15. Jogos: vê quem confirmou "vou" / "não vou" em cada amistoso ou campeonato ("Quem vai")
+16. Valor por aluno (ficha do aluno): valor da turma, valor próprio (desconto/bolsa) ou isento
+17. Cobrança: botão "Cobrar no WhatsApp" na mensalidade em aberto, com valor, mês e chave Pix
+18. Financeiro: barras dos últimos 6 meses e exportação CSV (separador ";", abre no Excel)
+19. Gerir turmas: arquivar (sai das listas e da cobrança, mantém histórico) ou reativar;
+    excluir de vez continua disponível com confirmação
+20. Recebe notificação a cada comprovante enviado por aluno
+21. Assinatura do ATHLON (/assinatura) - o professor é cliente da plataforma
     - Vê a mensalidade combinada com o dono, a chave Pix e o histórico
     - Envia o comprovante pelo app (mesmo fluxo do aluno)
     - Lembrete diário a partir de 3 dias antes do vencimento até pagar
@@ -293,6 +302,7 @@ Navegador (athlonsport.app.br)
 5. Mensalidades (/mensalidades)
    - Lista com filtros por status
    - Detalhe: copiar PIX, enviar comprovante
+5b. Pix copia e cola já com o valor (BR Code) e QR Code, além da chave pura
 6. Minhas turmas (/minhas-turmas)
    - Entrar em turma com código de convite
    - Ver colegas, camisa, posição
@@ -689,6 +699,9 @@ Usuario (1) ── (N) Chamado
 ### Mensalidades
 
 - Geradas ao: criar turma, matricular aluno, cron mensal (dia 1).
+- **Aluno novo:** se o vencimento do mês já passou na data de entrada, a 1ª mensalidade é do mês seguinte (não nasce atrasado).
+- **Valor por aluno:** `MatriculaTurma.valor_centavos` (desconto/bolsa) e `isento`; sem valor próprio vale o da turma. Mudanças valem da mensalidade em aberto em diante.
+- Turma arquivada (`Turma.arquivada_em`) não gera mensalidades e não aceita novos alunos pelo código.
 - Unique: `(aluno_id, turma_id, mes_referencia)` - não duplica mês.
 - Dia de vencimento limitado a **28** (evita problemas em fevereiro).
 - Meses futuros não aparecem na listagem.
@@ -738,6 +751,16 @@ Usuario (1) ── (N) Chamado
 - Imediato ou agendado (`agendado_para`).
 - Agendados processados pelo cron horário.
 
+### Chamada e confirmação em jogos
+
+- `ChamadaTreino` (uma por turma e dia) + `ChamadaPresenca` (presente sim/não por aluno). API: `GET/PUT /turmas/:id/chamada?data=YYYY-MM-DD`, `GET /turmas/:id/frequencia`. Não aceita dia futuro.
+- Jogos usam a tabela `Presenca` (`CONFIRMADA` = vou, `AUSENTE` = não vou). Aluno: `POST /eventos/:id/presenca`; professor: `GET /eventos/:id/confirmacoes`. Só para eventos futuros.
+
+### Relatório e exportação
+
+- `GET /mensalidades/relatorio?meses=6`: previsto, recebido, em análise, a vencer e atrasado por mês.
+- `GET /mensalidades/exportar.csv[?mes=YYYY-MM]`: CSV com BOM e `;` (Excel pt-BR), sem meses futuros.
+
 ### Eventos de turma
 
 - Tipos expostos na UI: **AMISTOSO** e **CAMPEONATO** (treino não é cadastrado pelo app).
@@ -765,6 +788,7 @@ Usuario (1) ── (N) Chamado
 | Comprovante aprovado | Aluno | `COMPROVANTE_APROVADO` | Ação do professor |
 | Comprovante recusado | Aluno | `COMPROVANTE_RECUSADO` | Ação do professor |
 | Pagamento confirmado | Aluno | `PAGAMENTO_CONFIRMADO` | Marcar pago manual |
+| Comprovante para validar | Professor | `COMPROVANTE_RECEBIDO` | Aluno envia comprovante |
 | Cobrança da assinatura | Professor | `ASSINATURA_COBRANCA` | Cron diário (1x/dia, de 3 dias antes do vencimento até pagar) |
 | Assinatura paga / recusada | Professor | `ASSINATURA_PAGA` / `ASSINATURA_RECUSADA` | Ação do ADM |
 | Comprovante de assinatura | ADM | `ASSINATURA_COMPROVANTE` | Professor envia comprovante |

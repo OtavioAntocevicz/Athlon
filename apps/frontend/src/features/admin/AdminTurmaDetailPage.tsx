@@ -16,6 +16,7 @@ import type { AdminTurmaDetalhe } from "@athlon/shared-types";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Card } from "@/components/ui/card";
 import { CourtLines } from "@/components/ui/court-lines";
+import { rotuloModalidadeNivel, semQuebrarHifen } from "@/lib/format";
 import { StatusBadge } from "@/components/domain/StatusBadge";
 import { PageEnter } from "@/components/ui/page-enter";
 import { Button } from "@/components/ui/button";
@@ -91,9 +92,9 @@ export function AdminTurmaDetailPage() {
             )}
             <div className="min-w-0 flex-1">
               <p className="text-sm text-white/75">
-                {[data.modalidade, data.nivel].filter(Boolean).join(", ").toLowerCase()}
+                {rotuloModalidadeNivel(data.modalidade, data.nivel)}
               </p>
-              <h1 className="num text-[32px] leading-[0.95] [overflow-wrap:anywhere] sm:text-[40px]">{data.nome}</h1>
+              <h1 className="num break-words text-[28px] leading-[0.95] min-[400px]:text-[32px] sm:text-[40px]">{semQuebrarHifen(data.nome)}</h1>
               <button
                 type="button"
                 onClick={() => navigate(`/admin/professores/${data.professor.id}`)}

@@ -136,11 +136,16 @@ export async function getAluno(
     posicao: string | null;
     numero_camisa: number | null;
     bloqueado_inadimplencia: boolean;
+    valor_centavos: number | null;
+    isento: boolean;
+    valor_motivo: string | null;
+    mensalidade_centavos: number | null;
     turma_id: string;
     turma_nome: string;
     professor_id: string;
   }>(
     `SELECT m.posicao, m.numero_camisa, m.bloqueado_inadimplencia,
+            m.valor_centavos, m.isento, m.valor_motivo, t.mensalidade_centavos,
             t.id AS turma_id, t.nome AS turma_nome, t.professor_id
      FROM "MatriculaTurma" m
      JOIN "Turma" t ON t.id = m.turma_id
@@ -194,6 +199,10 @@ export async function getAluno(
       numeroCamisa: m.numero_camisa,
       posicao: m.posicao,
       bloqueadoInadimplencia: m.bloqueado_inadimplencia ?? false,
+      valorCentavos: m.valor_centavos,
+      isento: m.isento,
+      valorMotivo: m.valor_motivo,
+      mensalidadeTurmaCentavos: m.mensalidade_centavos,
     })),
     mensalidades,
   };
@@ -272,6 +281,9 @@ export async function previewTurmaPorCodigo(alunoId: string, codigoConvite: stri
   );
 
   if (!turma) throw new AppError(404, "CONVITE_INVALIDO", "Código inválido");
+  if (turma.arquivada_em) {
+    throw new AppError(400, "TURMA_ARQUIVADA", "Esta turma não está mais recebendo alunos.");
+  }
 
   const matricula = await queryMaybeOne<{ id: string }>(
     `SELECT id FROM "MatriculaTurma"

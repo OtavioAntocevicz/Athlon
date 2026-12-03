@@ -44,9 +44,14 @@ export function TurmasPage() {
           subtitle="Gerencie horários, alunos e mensalidades por grupo"
         />
 
-        <Button size="lg" className="mb-6" onClick={() => navigate("/turmas/nova")}>
-          <Plus className="h-5 w-5" /> Nova Turma
-        </Button>
+        <div className="mb-6 grid grid-cols-[1fr_auto] gap-2.5">
+          <Button size="lg" onClick={() => navigate("/turmas/nova")}>
+            <Plus className="h-5 w-5" /> Nova turma
+          </Button>
+          <Button size="lg" variant="outline" className="w-auto" onClick={() => navigate("/gerir-turmas")}>
+            Arquivadas
+          </Button>
+        </div>
 
         <div className="space-y-3">
           {isLoading &&

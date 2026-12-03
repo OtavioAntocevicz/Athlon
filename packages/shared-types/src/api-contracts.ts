@@ -102,6 +102,11 @@ export interface EventoResumo {
   inicio: string;
   fim: string | null;
   passado: boolean;
+  /** Quantos alunos confirmaram / disseram que não vão. */
+  confirmados?: number;
+  recusas?: number;
+  /** Resposta do aluno logado (só na visão do aluno). */
+  minhaConfirmacao?: "CONFIRMADA" | "AUSENTE" | null;
 }
 
 export interface MensalidadeResumo {

@@ -16,6 +16,7 @@ import { ListSkeleton } from "@/components/ui/skeleton";
 import { QueryError } from "@/components/ui/query-error";
 import { PageEnter } from "@/components/ui/page-enter";
 import { cn } from "@/lib/cn";
+import { ConfirmarPresenca } from "@/components/domain/ConfirmarPresenca";
 
 const filters = [
   { value: "todos", label: "Todos" },
@@ -85,7 +86,7 @@ export function EventosAlunoPage() {
               <Card
                 key={evento.id}
                 className={cn(
-                  "border-primary/20 bg-card p-4 transition-transform",
+                  "bg-card p-4 transition-transform",
                   !bloqueado && "cursor-pointer active:scale-[0.99]",
                   evento.passado && "opacity-70",
                 )}
@@ -128,6 +129,13 @@ export function EventosAlunoPage() {
                     )}
                   </div>
                 </div>
+                {!evento.passado && (
+                  <ConfirmarPresenca
+                    className="mt-3"
+                    eventoId={evento.id}
+                    atual={evento.minhaConfirmacao}
+                  />
+                )}
               </Card>
             );
           })}
