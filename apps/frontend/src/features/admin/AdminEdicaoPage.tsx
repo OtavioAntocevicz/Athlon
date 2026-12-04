@@ -56,7 +56,7 @@ const acoes = [
   {
     to: "/admin/edicao/professores",
     icon: UserCog,
-    title: "Professores",
+    title: "Treinadores",
     desc: "Ativar, desativar ou excluir treinadores",
   },
   {

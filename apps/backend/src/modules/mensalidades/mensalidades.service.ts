@@ -365,7 +365,7 @@ export async function marcarPagoManual(id: string, professorId: string) {
     await criarNotificacao(
       p.usuario_id,
       "Pagamento confirmado",
-      `Sua mensalidade de ${mes} foi confirmada pelo professor.`,
+      `Sua mensalidade de ${mes} foi confirmada pelo treinador.`,
       "PAGAMENTO_CONFIRMADO",
       `/mensalidades/${id}`,
     );

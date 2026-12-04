@@ -182,6 +182,9 @@ export async function salvarChamada(
       [chamadaId, p.alunoId, p.presente],
     );
   }
+  // A presença mexe na carta dos alunos.
+  const { aposChamadaSalva } = await import("../carta/carta.service.js");
+  await aposChamadaSalva(turmaId).catch((e) => console.error("[carta] histórico após chamada", e));
   return getChamada(turmaId, professorId, dia);
 }
 

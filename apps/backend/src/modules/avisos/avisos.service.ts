@@ -16,7 +16,7 @@ async function enviarAvisoParaTurma(
      WHERE p.id = $1`,
     [professorId],
   );
-  const nome = prof?.nome ?? "Seu professor";
+  const nome = prof?.nome ?? "Seu treinador";
 
   const matriculas = await query<{ aluno_id: string }>(
     `SELECT aluno_id FROM "MatriculaTurma"
@@ -30,7 +30,7 @@ async function enviarAvisoParaTurma(
     await criarNotificacao(
       usuarioId,
       "Novo aviso da sua turma",
-      `Professor ${nome} enviou um novo comunicado.`,
+      `Treinador ${nome} enviou um novo comunicado.`,
       "AVISO_PROFESSOR",
       "/",
     );

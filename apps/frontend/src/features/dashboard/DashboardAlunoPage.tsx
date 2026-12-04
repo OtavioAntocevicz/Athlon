@@ -20,6 +20,8 @@ import { CourtLines } from "@/components/ui/court-lines";
 import { SectionTitle, SheetList, SheetRow } from "@/components/ui/sheet-list";
 import { saudacao } from "@/lib/greeting";
 import { EntrarTurmaModal } from "@/features/turmas/EntrarTurmaModal";
+import { MinhaCartaResumo } from "@/features/carta/MinhaCartaPage";
+import type { MinhasCartas } from "@/features/carta/types";
 
 interface DashboardAluno {
   situacaoFinanceira: {
@@ -72,6 +74,13 @@ export function DashboardAlunoPage() {
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["dashboard", "aluno"],
     queryFn: () => api<DashboardAluno>("/dashboard/aluno"),
+  });
+
+  const temTurmas = !!data?.turmas.length;
+  const cartas = useQuery({
+    queryKey: ["minha-carta"],
+    queryFn: () => api<MinhasCartas>("/carta"),
+    enabled: temTurmas && !bloqueado,
   });
 
   if (isLoading) {
@@ -195,6 +204,8 @@ export function DashboardAlunoPage() {
             </Button>
           </div>
         )}
+
+        {!semTurmas && !bloqueado && cartas.data && <MinhaCartaResumo data={cartas.data} />}
 
         {!semTurmas && (
           <>

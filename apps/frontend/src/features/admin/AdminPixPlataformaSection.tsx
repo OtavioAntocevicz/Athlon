@@ -50,7 +50,7 @@ export function AdminPixPlataformaSection() {
           <h2 id="pix-plataforma" className="text-[15px] font-semibold text-ink">
             Recebimento das assinaturas
           </h2>
-          <p className="text-[13px] text-muted-foreground">Pix que os professores usam para pagar você.</p>
+          <p className="text-[13px] text-muted-foreground">Pix que os treinadores usam para pagar você.</p>
         </div>
       </div>
       <form

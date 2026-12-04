@@ -131,7 +131,7 @@ export function AdminAssinaturaSection({ professorId }: { professorId: string })
     <section className="mt-8" aria-labelledby="assinatura-titulo">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="assinatura-titulo" className="text-[17px] font-semibold text-ink">
-          Assinatura do professor
+          Assinatura do treinador
         </h2>
         {data.configurada && !editando && (
           <Button variant="outline" size="sm" onClick={() => setEditando(true)}>
@@ -318,7 +318,7 @@ export function AdminAssinaturaSection({ professorId }: { professorId: string })
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
               <span>{baixa.mesReferencia ? formatMes(baixa.mesReferencia) : ""}</span>,{" "}
-              {formatCurrency(baixa.valorCentavos)}. O professor recebe um aviso de pagamento confirmado.
+              {formatCurrency(baixa.valorCentavos)}. O treinador recebe um aviso de pagamento confirmado.
             </p>
             <div>
               <label htmlFor="ass-forma" className="mb-1.5 block text-sm font-semibold text-ink">
@@ -343,7 +343,7 @@ export function AdminAssinaturaSection({ professorId }: { professorId: string })
         {recusa && (
           <div className="space-y-4">
             <label htmlFor="ass-motivo" className="block text-sm font-semibold text-ink">
-              Motivo (o professor vai ver)
+              Motivo (o treinador vai ver)
             </label>
             <Input
               id="ass-motivo"

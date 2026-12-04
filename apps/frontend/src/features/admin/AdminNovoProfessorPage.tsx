@@ -45,7 +45,7 @@ export function AdminNovoProfessorPage() {
         },
       });
     } catch (e) {
-      setError(getErrorMessage(e, "Erro ao criar professor"));
+      setError(getErrorMessage(e, "Erro ao criar treinador"));
     }
   };
 
@@ -61,7 +61,7 @@ export function AdminNovoProfessorPage() {
         </button>
 
         <PageHeader
-          title="Novo professor"
+          title="Novo treinador"
           subtitle="O treinador receberá um e-mail com link para criar a senha de acesso"
         />
 
@@ -115,7 +115,7 @@ export function AdminNovoProfessorPage() {
             {error && <p className="text-sm text-destructive">{error}</p>}
 
             <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Criando..." : "Criar professor"}
+              {isSubmitting ? "Criando..." : "Criar treinador"}
             </Button>
           </form>
         </Card>

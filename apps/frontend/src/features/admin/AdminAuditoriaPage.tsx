@@ -14,10 +14,10 @@ import { FilterPills } from "@/components/domain/FilterPills";
 import { ScrollText } from "lucide-react";
 
 const ACAO_LABEL: Record<string, string> = {
-  criar_professor: "Criar professor",
-  atualizar_status_professor: "Ativar/desativar professor",
+  criar_professor: "Criar treinador",
+  atualizar_status_professor: "Ativar/desativar treinador",
   reenviar_convite_professor: "Reenviar convite",
-  excluir_professor: "Excluir professor",
+  excluir_professor: "Excluir treinador",
   excluir_aluno: "Excluir aluno",
   matricular_aluno: "Matricular aluno",
   afastar_aluno: "Remover da turma",
@@ -27,10 +27,10 @@ const ACAO_LABEL: Record<string, string> = {
   mfa_habilitar: "MFA habilitado",
   mfa_desabilitar: "MFA desabilitado",
   assinatura_config_pix: "Pix de recebimento",
-  assinatura_ficha: "Assinatura do professor",
+  assinatura_ficha: "Assinatura do treinador",
   assinatura_paga: "Assinatura paga",
   assinatura_recusada: "Comprovante de assinatura recusado",
-  assinatura_desbloqueio: "Acesso do professor liberado",
+  assinatura_desbloqueio: "Acesso do treinador liberado",
 };
 
 const filtros = [
