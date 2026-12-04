@@ -1,6 +1,6 @@
 # ATHLON (AthonSport)
 
-Plataforma mobile-first de gestão esportiva para treinadores e alunos.
+Plataforma mobile-first de gestão esportiva para treinadores e alunos: mensalidades com Pix e comprovante, chamada e confirmação em jogos, avisos, eventos e a carta do aluno estilo FUT.
 
 Disponível em **três canais** com o mesmo frontend:
 
@@ -27,7 +27,7 @@ Disponível em **três canais** com o mesmo frontend:
 ## Arquitetura
 
 ```
-Vercel (frontend)  →  api.athlonsport.app.br (Railway Express)
+Vercel (frontend + proxy /api/v1)  →  api.athlonsport.app.br (Railway Express)
                               ↓
                     PostgreSQL (Railway)
                               ↓
@@ -111,7 +111,7 @@ pnpm dev
 
 | Serviço | Onde | Observação |
 |---------|------|------------|
-| Frontend | Vercel | `VITE_API_URL=https://api.athlonsport.app.br/api/v1` |
+| Frontend | Vercel | Build com `VITE_API_URL=/api/v1` (no `vercel.json`); a Vercel faz proxy para a API |
 | API + Cron | Railway | `railway.toml` na raiz; health check em `/health` |
 | PostgreSQL | Railway | `DATABASE_URL` injetado automaticamente |
 | R2 | Cloudflare | Credenciais no Railway |
@@ -131,7 +131,7 @@ Documentação completa: **[docs/DOCUMENTACAO.md](./docs/DOCUMENTACAO.md)**
 | `pnpm db:migrate` | Aplica migrations SQL |
 | `pnpm test:db` | Testa conexão PostgreSQL |
 | `pnpm seed:admin` | Cria usuário ADM |
-| `pnpm test` | Testes automatizados (shared-types + frontend) |
+| `pnpm test` | Build de shared-types + testes do frontend (outros pacotes: ver DOCUMENTACAO §22) |
 | `pnpm dev:mobile` | Expo dev server (app Play Store) |
 
 ## Licença

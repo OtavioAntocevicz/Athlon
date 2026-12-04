@@ -65,9 +65,9 @@ pnpm seed:admin
 
 | Job | Schedule | Função |
 |-----|----------|--------|
-| Avisos agendados | `0 * * * *` (horário) | `runAvisosJob` |
-| Diário | `0 6 * * *` | Atrasos, bloqueios, notificações |
-| Mensal | `0 7 1 * *` | Gera mensalidades do mês |
+| Avisos agendados | `0 * * * *` (horário) | `runAvisosJob` (avisos + fecha votações da carta) |
+| Diário | `0 6 * * *` | Atrasos, bloqueios, notificações, cobrança das assinaturas |
+| Mensal | `0 7 1 * *` | Gera mensalidades e cobranças de assinatura do mês |
 
 Endpoints manuais (opcional, com `CRON_SECRET`): `GET /api/cron/avisos`, `/diario`, `/mensal`.
 
@@ -119,6 +119,6 @@ O Railway já injeta `RAILWAY_ENVIRONMENT=production` em runtime.
 ## Vercel — passos
 
 1. Manter deploy do frontend
-2. Definir `VITE_API_URL=https://api.athlonsport.app.br/api/v1`
+2. `VITE_API_URL` não precisa ser definida: o `buildCommand` do `vercel.json` já usa `/api/v1` (proxy para o Railway)
 3. Remover variáveis `SUPABASE_*` e secrets do backend antigo
-4. Build command: `pnpm run build:frontend` (via `vercel.json`)
+4. Build command: `VITE_API_URL=/api/v1 pnpm run build:frontend` (já no `vercel.json`)

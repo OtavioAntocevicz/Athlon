@@ -6,9 +6,15 @@ Itens fora do escopo do MVP atual, organizados por prioridade.
 
 ---
 
+## Concluído recentemente (dez/2026)
+
+- **[#47](https://github.com/OtavioAntocevicz/Athlon/pull/47)–[#51](https://github.com/OtavioAntocevicz/Athlon/pull/51)** — visual V3 "Clube"; correção da tela branca no MFA; assinatura do professor (cobrança, Pix, bloqueio, gestão no admin); sessão do admin estável e MFA lembrado por 7 dias; responsividade do admin.
+- **[#52](https://github.com/OtavioAntocevicz/Athlon/pull/52)** — valor por aluno (desconto/bolsa/isenção), Pix copia e cola com valor, cobrança no WhatsApp, chamada dos treinos, RSVP em jogos, relatório financeiro + CSV, arquivar turma.
+- **[#53](https://github.com/OtavioAntocevicz/Athlon/pull/53)–[#57](https://github.com/OtavioAntocevicz/Athlon/pull/57)** — carta do aluno estilo FUT (avaliação do treinador, votação dos colegas, presença), níveis Pedra → Lenda com design por nível, configuração no admin, tela cheia com giro 3D e verso, animações otimizadas.
+
 ## Concluído recentemente (out/2026)
 
-- **Documentação sincronizada** com a `main` pós-PRs #16–#43: índice no `README.md`, guias Play Store, `WHITELIST.md` e referência em [DOCUMENTACAO.md §21.4](./DOCUMENTACAO.md#214-estado-do-repositório-e-prs-mescladas-out2026).
+- **Documentação sincronizada** com a `main` pós-PRs #16–#43: índice no `README.md`, guias Play Store, `WHITELIST.md` e referência em [DOCUMENTACAO.md §21.4](./DOCUMENTACAO.md#214-estado-do-repositório-e-prs-mescladas-atualizado-em-dez2026).
 - **PRs obsoletas fechadas:** [#16](https://github.com/OtavioAntocevicz/Athlon/pull/16) (ícones PWA) e [#25](https://github.com/OtavioAntocevicz/Athlon/pull/25) (checklist Play Store) — conteúdo já incorporado na `main`.
 - **[#44](https://github.com/OtavioAntocevicz/Athlon/pull/44)** — segunda passagem de docs (`README`, `DOCUMENTACAO`, `DEPLOY`, `WHITELIST`, `Melhoria`, Play Store, `apps/mobile`).
 - **[#45](https://github.com/OtavioAntocevicz/Athlon/pull/45)** — primeira onda UX: estados vazios/skeleton/toast/OTP; avisos do aluno (`GET /alunos/meus-avisos`); bottom nav e turma com abas; melhorias em mensalidades/comprovantes; API com paginação de notificações e validação de query.
@@ -60,16 +66,14 @@ Detalhes em [DOCUMENTACAO.md §21.1](./DOCUMENTACAO.md#211-atualizações-recent
 
 ### Relatório financeiro
 
-- Visão consolidada para o professor: recebimentos por período, inadimplência por turma, projeção de caixa.
-- Pode incluir exportação (PDF/CSV) em fase posterior.
-- **Status:** pendente (outro momento).
+- **Entregue (#52):** recebido × previsto dos últimos meses (`GET /mensalidades/relatorio`) e exportação CSV (`GET /mensalidades/exportar.csv`).
+- **Pendente:** projeção de caixa e exportação em PDF.
 
 ### Presença / chamada (RSVP)
 
-- **Já implementado:** eventos de turma do tipo **amistoso** e **campeonato** - aviso informativo na tela da turma (professor) e no dashboard/turma do aluno, com notificação `EVENTO_TURMA`. Sem confirmação de presença.
-- **Pendente:** usar a tabela `Presenca` para chamada/RSVP - professor registra presença por evento; aluno confirma ou visualiza histórico (opcional).
-- Ver regras em [DOCUMENTACAO.md §10 - Eventos de turma](./DOCUMENTACAO.md#eventos-de-turma).
-- **Status:** pendente (outro momento).
+- **Entregue (#52):** chamada dos treinos (`ChamadaTreino` / `ChamadaPresenca`, % de presença em 90 dias) e confirmação "vou / não vou" em jogos (tabela `Presenca`).
+- A presença também entra na carta do aluno (#53).
+- Ver regras em [DOCUMENTACAO.md §10 - Chamada e confirmação em jogos](./DOCUMENTACAO.md#chamada-e-confirmação-em-jogos).
 
 ### Instalação (Web / PWA / Play Store)
 
@@ -103,10 +107,10 @@ Detalhes em [DOCUMENTACAO.md §21.1](./DOCUMENTACAO.md#211-atualizações-recent
 
 ### BottomNav do aluno
 
-- Entregue: 5 itens como o professor - `Eventos | Mensal | Início | Turmas | Perfil` (Turmas ocultas se bloqueado).
+- Atual: `Início | Turmas | Financeiro | Eventos | Avisos` (e-mail pendente: `Verificar | Chamados | Perfil`).
 ### Testes E2E (futuro)
 
-- Testes unitários do PWA já existem (`pnpm test`, Vitest).
+- Testes unitários já existem: frontend (`pnpm test`, Vitest), shared-types (Vitest) e backend (`node:test`).
 - Pendente: E2E com Playwright (PWA no browser, incluindo fluxo de instalação simulado).
 - Pendente: testes de integração da API `POST /dispositivos` com banco de teste.
 
