@@ -1,11 +1,21 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
 import {
   abrirVotacaoSchema,
+  configModalidadeSchema,
   avaliarCartaSchema,
   opcoesCartaTurmaSchema,
   votarCartaSchema,
 } from "@athlon/shared-types";
-import { authenticate, requireAluno, requireAlunoEmailVerificado, requireProfessor } from "../../middleware/auth.js";
+import {
+  authenticate,
+  requireAdmin,
+  requireAdminMfa,
+  requireAluno,
+  requireAlunoEmailVerificado,
+  requireProfessor,
+} from "../../middleware/auth.js";
+import { AcoesAuditoria, auditoriaFromRequest, registrarAuditoriaAdmin } from "../../lib/auditoria.js";
+import * as cartaConfig from "./carta-config.service.js";
 import { requireAlunoSemBloqueio } from "../../middleware/inadimplencia-guard.js";
 import { validate } from "../../middleware/validate.js";
 import * as carta from "./carta.service.js";
@@ -61,4 +71,30 @@ cartaAlunoRouter.put(
   "/votacoes/:id",
   validate(votarCartaSchema),
   h((req) => carta.votar(p(req, "id"), req.user!.alunoId!, req.body)),
+);
+
+/** Admin: /admin/carta-config */
+export const cartaAdminRouter = Router();
+cartaAdminRouter.use(authenticate, requireAdmin, requireAdminMfa);
+
+cartaAdminRouter.get("/", h(() => cartaConfig.listarConfigs()));
+cartaAdminRouter.put(
+  "/:modalidade",
+  validate(configModalidadeSchema),
+  h(async (req) => {
+    const cfg = await cartaConfig.salvarConfig(p(req, "modalidade"), req.body, req.user!.sub);
+    await registrarAuditoriaAdmin(auditoriaFromRequest(req), AcoesAuditoria.EDITAR_CARTA_CONFIG, "carta_config", p(req, "modalidade"), {
+      atributos: cfg.atributos.map((a) => a.abbr),
+      posicoes: cfg.posicoes.map((x) => x.abbr),
+    });
+    return cfg;
+  }),
+);
+cartaAdminRouter.delete(
+  "/:modalidade",
+  h(async (req) => {
+    const cfg = await cartaConfig.restaurarPadrao(p(req, "modalidade"));
+    await registrarAuditoriaAdmin(auditoriaFromRequest(req), AcoesAuditoria.RESTAURAR_CARTA_CONFIG, "carta_config", p(req, "modalidade"));
+    return cfg;
+  }),
 );

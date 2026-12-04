@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ajustePresenca, calcularCarta, tierDaCarta } from "@athlon/shared-types";
+import { ajustePresenca, calcularCarta, tierDaCarta, valorAtributo } from "@athlon/shared-types";
 import { api, getErrorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
@@ -38,7 +38,7 @@ export function AvaliarCartaModal({
     if (!data) return;
     setPosicao(data.carta.posicao.key);
     const base: Record<string, number> = {};
-    for (const a of data.config.atributos) base[a.key] = data.carta.atributosTreinador?.[a.key] ?? 60;
+    for (const a of data.config.atributos) base[a.key] = valorAtributo(data.carta.atributosTreinador, a.key);
     setAttrs(base);
     setObs(data.observacao ?? "");
   }, [data]);
@@ -137,6 +137,8 @@ export function AvaliarCartaModal({
               ))}
               <p className="text-xs text-muted-foreground">
                 40 é quem está começando, 70 é um bom nível para a turma, 90+ é destaque de verdade.
+                {data.config.atributos.some((a) => a.key === "ded") &&
+                  " Dedicação é esforço, pontualidade e atenção nos treinos."}
               </p>
             </div>
 

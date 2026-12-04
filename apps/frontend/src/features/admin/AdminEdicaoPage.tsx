@@ -10,6 +10,7 @@ import {
   Pencil,
   MessageSquare,
   ScrollText,
+  IdCard,
 } from "lucide-react";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Card } from "@/components/ui/card";
@@ -17,6 +18,12 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { PageEnter } from "@/components/ui/page-enter";
 
 const acoes = [
+  {
+    to: "/admin/cartas",
+    icon: IdCard,
+    title: "Cartas dos alunos",
+    desc: "Atributos e posições da carta de cada modalidade",
+  },
   {
     to: "/admin/auditoria",
     icon: ScrollText,

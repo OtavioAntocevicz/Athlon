@@ -5,7 +5,6 @@
 import {
   CARTA_REGRAS,
   calcularCarta,
-  configCarta,
   geralTecnico,
   inferirPosicao,
   mediaRodada,
@@ -19,6 +18,7 @@ import { execute, generateId, now, query, queryMaybeOne, withTransaction } from 
 import { AppError } from "../../middleware/error-handler.js";
 import { chaveDiaCalendario, chaveDiaFromIso, toIsoSafe } from "../../lib/utils.js";
 import { criarNotificacao, usuarioIdDoAluno } from "../../lib/notificacoes.js";
+import { configDaModalidade } from "./carta-config.service.js";
 
 type TurmaCarta = {
   id: string;
@@ -85,6 +85,7 @@ async function cartasDaTurma(turma: TurmaCarta, alunoIds?: string[]): Promise<Ca
   );
   if (!alunos.length) return [];
   const ids = alunos.map((a) => a.aluno_id);
+  const cfg = await configDaModalidade(turma.modalidade);
 
   const avaliacoes = await query<{ aluno_id: string; posicao: string; atributos: Record<string, number>; criado_em: string | Date }>(
     `SELECT DISTINCT ON (aluno_id) aluno_id, posicao, atributos, criado_em
@@ -127,8 +128,8 @@ async function cartasDaTurma(turma: TurmaCarta, alunoIds?: string[]): Promise<Ca
     const pre = preMap.get(a.aluno_id);
     const presentes = Number(pre?.presentes ?? 0);
     const total = Number(pre?.total ?? 0);
-    const posKey = av?.posicao ?? inferirPosicao(turma.modalidade, a.posicao);
-    const pos = posicaoCarta(turma.modalidade, posKey);
+    const posKey = av?.posicao ?? inferirPosicao(cfg, a.posicao);
+    const pos = posicaoCarta(cfg, posKey);
     const base = {
       alunoId: a.aluno_id,
       nome: [a.nome, a.sobrenome].filter(Boolean).join(" "),
@@ -142,7 +143,7 @@ async function cartasDaTurma(turma: TurmaCarta, alunoIds?: string[]): Promise<Ca
       return { ...base, avaliada: false, avaliadaEm: null, geral: null, tier: null, atributos: null, atributosTreinador: null, partes: null, variacao: 0 };
     }
     const calc = calcularCarta({
-      modalidade: turma.modalidade,
+      modalidade: cfg,
       posicao: pos.key,
       atributosTreinador: av.atributos,
       valorColegas: col ? Number(col.valor) : null,
@@ -237,7 +238,7 @@ async function fecharVotacao(votacaoId: string) {
         `SELECT posicao, atributos FROM "CartaAvaliacao" WHERE turma_id = $1 AND aluno_id = $2 ORDER BY criado_em DESC LIMIT 1`,
         [turma.id, alvo],
       );
-      const geralTreinador = av ? geralTecnico(turma.modalidade, av.posicao, av.atributos) : 60;
+      const geralTreinador = av ? geralTecnico(await configDaModalidade(turma.modalidade), av.posicao, av.atributos) : 60;
       const atual = await queryMaybeOne<{ valor: string }>(
         `SELECT valor::text FROM "CartaColegas" WHERE turma_id = $1 AND aluno_id = $2`,
         [turma.id, alvo],
@@ -370,7 +371,7 @@ export async function listarCartasTurma(turmaId: string, professorId: string) {
   return {
     turma: { id: turma.id, nome: turma.nome, modalidade: turma.modalidade },
     opcoes: opcoes(turma),
-    config: configCarta(turma.modalidade),
+    config: await configDaModalidade(turma.modalidade),
     cartas,
   };
 }
@@ -385,7 +386,7 @@ export async function getCartaAlunoTreinador(turmaId: string, alunoId: string, p
   );
   return {
     turma: { id: turma.id, nome: turma.nome, modalidade: turma.modalidade },
-    config: configCarta(turma.modalidade),
+    config: await configDaModalidade(turma.modalidade),
     carta,
     observacao: ultima?.observacao ?? null,
     historico: await historicoDoAluno(turma.id, alunoId),
@@ -394,7 +395,7 @@ export async function getCartaAlunoTreinador(turmaId: string, alunoId: string, p
 
 export async function avaliarAluno(turmaId: string, alunoId: string, professorId: string, input: AvaliarCartaInput) {
   const turma = await turmaDoProfessor(turmaId, professorId);
-  const cfg = configCarta(turma.modalidade);
+  const cfg = await configDaModalidade(turma.modalidade);
   if (!cfg.posicoes.some((p) => p.key === input.posicao)) {
     throw new AppError(400, "POSICAO_INVALIDA", "Posição inválida para esta modalidade");
   }
@@ -479,7 +480,7 @@ export async function minhasCartas(alunoId: string) {
     out.push({
       turma: { id: t.id, nome: t.nome, modalidade: t.modalidade },
       opcoes: opcoes(t),
-      config: configCarta(t.modalidade),
+      config: await configDaModalidade(t.modalidade),
       carta: cartaParaAluno(c, t),
       ranking: posicaoRanking ? { posicao: posicaoRanking, total: totalRanking } : null,
       historico: t.carta_geral_visivel ? await historicoDoAluno(t.id, alunoId) : [],

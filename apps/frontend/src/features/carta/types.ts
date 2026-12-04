@@ -82,9 +82,9 @@ export type VotacaoResumo = {
 };
 
 export const TIER_COR: Record<string, string> = {
+  pedra: "#9A948C",
   bronze: "#B97A4E",
-  prata: "#A9AFB7",
-  ouro: "#E8B84A",
-  elite: "#4A2E20",
-  lenda: "#2A1E40",
+  prata: "#C3C8CF",
+  ouro: "#F0C552",
+  rubi: "#C2183A",
 };

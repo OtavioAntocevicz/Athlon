@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ajustePresenca,
+  configModalidadeSchema,
   calcularCarta,
   configCarta,
   estrelasParaEscala,
@@ -60,10 +61,44 @@ describe("carta do aluno", () => {
     expect(proximoValorColegas(70, 70, 3)).toBeCloseTo(estrelasParaEscala(3), 5);
   });
 
+  it("vôlei: Dedicação no lugar de Defesa, avaliação antiga continua valendo", () => {
+    expect(configCarta("VOLEI").atributos.map((a) => a.abbr)).toEqual(["SAQ", "REC", "LEV", "ATA", "BLO", "DED"]);
+    const antiga = { saq: 70, rec: 70, lev: 70, ata: 70, blo: 70, def: 90 };
+    const c = calcularCarta({ modalidade: "VOLEI", posicao: "lib", atributosTreinador: antiga, valorColegas: null, presentes: 0, totalChamadas: 0 });
+    expect(c.atributos.ded).toBe(90);
+    expect(c.atributos.def).toBeUndefined();
+  });
+
   it("níveis", () => {
-    expect(tierDaCarta(64).key).toBe("bronze");
-    expect(tierDaCarta(75).key).toBe("ouro");
-    expect(tierDaCarta(93).key).toBe("lenda");
+    expect(tierDaCarta(45).key).toBe("pedra");
+    expect(tierDaCarta(69).key).toBe("pedra");
+    expect(tierDaCarta(70).key).toBe("bronze");
+    expect(tierDaCarta(89).key).toBe("prata");
+    expect(tierDaCarta(90).key).toBe("ouro");
+    expect(tierDaCarta(98).key).toBe("ouro");
+    expect(tierDaCarta(99).key).toBe("rubi");
+  });
+
+  it("aceita configuração editada pelo admin", () => {
+    const cfg = {
+      atributos: [
+        { key: "a", abbr: "AAA", nome: "A" },
+        { key: "b", abbr: "BBB", nome: "B" },
+      ],
+      posicoes: [{ key: "x", abbr: "X", nome: "X", pesos: { a: 1, b: 0 } }],
+    };
+    const c = calcularCarta({ modalidade: cfg, posicao: "x", atributosTreinador: { a: 90, b: 40 }, valorColegas: null, presentes: 0, totalChamadas: 0 });
+    expect(c.geral).toBe(90);
+    expect(Object.keys(c.atributos)).toEqual(["a", "b"]);
+  });
+
+  it("valida configuração: no máximo 6 atributos e pesos somando 100%", () => {
+    const base = configCarta("VOLEI");
+    expect(configModalidadeSchema.safeParse(base).success).toBe(true);
+    const sete = { ...base, atributos: [...base.atributos, { key: "zzz", abbr: "ZZZ", nome: "Extra" }] };
+    expect(configModalidadeSchema.safeParse(sete).success).toBe(false);
+    const pesoErrado = { ...base, posicoes: [{ ...base.posicoes[0], pesos: { saq: 0.5 } }] };
+    expect(configModalidadeSchema.safeParse(pesoErrado).success).toBe(false);
   });
 
   it("reconhece posição escrita à mão", () => {

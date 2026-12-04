@@ -125,4 +125,6 @@ export const AcoesAuditoria = {
   MFA_HABILITAR: "mfa_habilitar",
   MFA_DESABILITAR: "mfa_desabilitar",
   MFA_BACKUP_CODES_REGENERAR: "mfa_backup_codes_regenerar",
+  EDITAR_CARTA_CONFIG: "editar_carta_config",
+  RESTAURAR_CARTA_CONFIG: "restaurar_carta_config",
 } as const;

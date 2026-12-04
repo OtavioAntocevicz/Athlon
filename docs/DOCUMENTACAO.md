@@ -765,22 +765,28 @@ Ideia inspirada no app Manchete (cartas de vôlei da galera), refeita para o Ath
 
 - **Conta** (em `packages/shared-types/src/carta.ts`, a mesma no servidor e no app):
   geral = 60% avaliação do treinador + 40% nota dos colegas + ajuste de presença.
-  - Treinador: atributos de 40 a 99; o geral técnico usa os pesos da posição (ex.: levantador pesa 45% levantamento).
+  - Treinador: atributos de 40 a 99; o geral técnico usa os pesos da posição (ex.: levantador pesa 45% levantamento). Vôlei: SAQ, REC, LEV, ATA, BLO e DED (Dedicação: esforço, pontualidade e atenção nos treinos; substituiu Defesa, e avaliações antigas com `def` continuam valendo).
   - Colegas: depois do treino, quem esteve presente dá 1 a 5 estrelas aos outros (anônimo, ninguém vota em si).
     A rodada só conta com 3+ votos; com 5+ descarta a maior e a menor nota. Cada rodada mexe no máximo 2 pontos no geral.
     Sem votação ainda, vale só o treinador.
   - Presença (últimos 30 dias, mínimo 2 chamadas): 100% dá +2, 75% dá 0, 50% dá -2, abaixo disso até -3.
-  - Níveis: Bronze, Prata (65), Ouro (75), Elite (85), Lenda (93).
-- **Modalidades**: vôlei, futebol, futsal, basquete, handebol e genérico, cada uma com 6 atributos e posições.
+  - Níveis (cor da carta): Pedra (até 69), Bronze (70 a 79), Prata (80 a 89), Ouro (90 a 98), Rubi (99, o máximo).
+- **Modalidades**: vôlei, futebol, futsal, basquete, handebol e genérico. A carta usa a modalidade da turma.
+  O padrão de cada uma fica no código; o admin pode trocar atributos (3 a 6) e posições com pesos (1 a 8, somando 100%)
+  em `/admin/cartas` (Edição > Cartas dos alunos), com prévia por nível e tela cheia. "Restaurar padrão" volta ao código.
+  Atributo novo vale 60 até o treinador avaliar de novo; renomear não perde as notas (a chave fica a mesma).
 - **Tabelas** (migration 009): `CartaAvaliacao`, `CartaVotacao` (uma por chamada, aberta 48 h), `CartaVoto`,
   `CartaColegas` (valor atual dos colegas), `CartaHistorico` (seta e gráfico de evolução);
-  `Turma.carta_ranking` e `Turma.carta_geral_visivel`.
+  `Turma.carta_ranking` e `Turma.carta_geral_visivel`. Migration 010: `CartaConfig` (config JSON por modalidade,
+  cache de 60 s no servidor).
 - **API treinador**: `GET /turmas/:id/cartas`, `PATCH /turmas/:id/cartas/opcoes`, `GET /turmas/:id/cartas/:alunoId`,
   `PUT /turmas/:id/cartas/:alunoId/avaliacao`, `GET|POST /turmas/:id/votacoes`, `POST /turmas/:id/votacoes/:vid/encerrar`.
 - **API aluno**: `GET /carta`, `GET /carta/turmas/:turmaId/ranking`, `GET|PUT /carta/votacoes/:id`.
+- **API admin** (MFA): `GET /admin/carta-config`, `PUT /admin/carta-config/:modalidade`,
+  `DELETE /admin/carta-config/:modalidade` (restaura o padrão). Ambas ficam na auditoria.
 - Votações vencidas fecham nas leituras e no cron horário (a API dorme no plano gratuito).
 - **Telas do aluno**: resumo da carta no Início, `/minha-carta` (carta, como é calculada, evolução, ranking com pódio)
-  e `/votacao/:id`. Notificações: carta chegou/atualizada, votação aberta, destaque do treino.
+  e `/votacao/:id`. Tocar na carta abre a tela cheia com animação. Notificações: carta chegou/atualizada, votação aberta, destaque do treino.
 
 ### Relatório e exportação
 
