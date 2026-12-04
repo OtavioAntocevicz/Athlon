@@ -24,17 +24,41 @@ const AURA: Record<string, string> = {
 const TAM_CARTA = "text-[min(4.6vw,2.5vh,26px)]";
 const face = { backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" } as const;
 
-/** Giro da carta: arrastar gira (e inclina um pouco), soltar encaixa na frente ou no verso, tocar vira. */
+/**
+ * Giro da carta: arrastar gira (e inclina um pouco), soltar encaixa na frente ou no verso, tocar vira.
+ * O ângulo fica numa ref e vai direto para o estilo do elemento, uma vez por quadro: arrastar não
+ * passa pelo React (só o início, o fim e o lado da carta viram estado).
+ */
 function useGiro() {
-  const [giro, setGiro] = useState({ y: 0, x: 0 });
+  const el = useRef<HTMLDivElement>(null);
+  const giro = useRef({ y: 0, x: 0 });
+  const quadro = useRef(0);
   const [arrastando, setArrastando] = useState(false);
+  const [verso, setVerso] = useState(false);
   const ini = useRef<{ px: number; py: number; y: number; t: number; lx: number; moveu: boolean; vx: number } | null>(null);
 
-  const virar = useCallback((dir = 1) => setGiro((g) => ({ x: 0, y: Math.round(g.y / 180) * 180 + 180 * dir })), []);
+  const aplicar = useCallback((animar: boolean) => {
+    const e = el.current;
+    if (!e) return;
+    e.style.transition = animar ? "transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1)" : "none";
+    e.style.transform = `rotateX(${giro.current.x}deg) rotateY(${giro.current.y}deg)`;
+  }, []);
+
+  const encaixar = useCallback(
+    (y: number) => {
+      giro.current = { x: 0, y };
+      aplicar(true);
+      setVerso(Math.abs(Math.round(y / 180)) % 2 === 1);
+    },
+    [aplicar],
+  );
+  const virar = useCallback((dir = 1) => encaixar(Math.round(giro.current.y / 180) * 180 + 180 * dir), [encaixar]);
+
+  useEffect(() => () => cancelAnimationFrame(quadro.current), []);
 
   const onPointerDown = (e: PE<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
-    ini.current = { px: e.clientX, py: e.clientY, y: giro.y, t: performance.now(), lx: e.clientX, moveu: false, vx: 0 };
+    ini.current = { px: e.clientX, py: e.clientY, y: giro.current.y, t: performance.now(), lx: e.clientX, moveu: false, vx: 0 };
     setArrastando(true);
   };
   const onPointerMove = (e: PE<HTMLDivElement>) => {
@@ -47,16 +71,24 @@ function useGiro() {
     s.vx = (e.clientX - s.lx) / Math.max(1, agora - s.t);
     s.lx = e.clientX;
     s.t = agora;
-    setGiro({ y: s.y + dx * 0.6, x: Math.max(-18, Math.min(18, -dy * 0.25)) });
+    giro.current = { y: s.y + dx * 0.6, x: Math.max(-18, Math.min(18, -dy * 0.25)) };
+    if (!quadro.current) {
+      quadro.current = requestAnimationFrame(() => {
+        quadro.current = 0;
+        aplicar(false);
+      });
+    }
   };
   const onPointerUp = () => {
     const s = ini.current;
     ini.current = null;
     setArrastando(false);
     if (!s) return;
+    cancelAnimationFrame(quadro.current);
+    quadro.current = 0;
     if (!s.moveu) return virar(1);
     // um arrasto rápido continua girando um pouco antes de encaixar
-    setGiro((g) => ({ x: 0, y: Math.round((g.y + s.vx * 160) / 180) * 180 }));
+    encaixar(Math.round((giro.current.y + s.vx * 160) / 180) * 180);
   };
   const onKeyDown = (e: KE<HTMLDivElement>) => {
     if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
@@ -68,8 +100,7 @@ function useGiro() {
     }
   };
 
-  const verso = Math.abs(Math.round(giro.y / 180)) % 2 === 1;
-  return { giro, arrastando, verso, virar, handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onKeyDown } };
+  return { el, arrastando, verso, virar, handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onKeyDown } };
 }
 
 /**
@@ -118,7 +149,7 @@ function Conteudo({
   onClose: () => void;
 }) {
   const tier = carta.tier?.key ?? "pendente";
-  const { giro, arrastando, verso: noVerso, virar, handlers } = useGiro();
+  const { el, arrastando, verso: noVerso, virar, handlers } = useGiro();
   const versoInfo: VersoCarta = verso ?? { posicao: carta.posicao.nome };
 
   return (
@@ -131,9 +162,9 @@ function Conteudo({
     >
       {tier === "lenda" && (
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="carta-fogo absolute -bottom-[25%] left-1/2 h-[75%] w-[140%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,90,10,.85),transparent)] blur-3xl" />
-          <div className="carta-fogo-2 absolute -bottom-[10%] left-[5%] h-[50%] w-[55%] rounded-full bg-[radial-gradient(closest-side,rgba(255,200,60,.6),transparent)] blur-3xl" />
-          <div className="carta-fogo-3 absolute -bottom-[12%] right-0 h-[55%] w-[60%] rounded-full bg-[radial-gradient(closest-side,rgba(230,30,10,.7),transparent)] blur-3xl" />
+          <div className="carta-fogo absolute -bottom-[30%] left-[-25%] h-[85%] w-[150%] bg-[radial-gradient(closest-side,rgba(255,90,10,.8),rgba(255,90,10,.35)_55%,transparent)] will-change-[transform,opacity]" />
+          <div className="carta-fogo-2 absolute -bottom-[15%] left-0 h-[60%] w-[65%] bg-[radial-gradient(closest-side,rgba(255,200,60,.55),transparent)] will-change-[transform,opacity]" />
+          <div className="carta-fogo-3 absolute -bottom-[18%] -right-[5%] h-[65%] w-[70%] bg-[radial-gradient(closest-side,rgba(230,30,10,.65),transparent)] will-change-[transform,opacity]" />
         </div>
       )}
 
@@ -141,7 +172,7 @@ function Conteudo({
         type="button"
         onClick={onClose}
         aria-label="Fechar"
-        className="absolute right-4 top-[calc(env(safe-area-inset-top,0px)+16px)] z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/25"
+        className="absolute right-4 top-[calc(env(safe-area-inset-top,0px)+16px)] z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
       >
         <X className="h-5 w-5" />
       </button>
@@ -149,12 +180,13 @@ function Conteudo({
       <div className="relative">
         <div
           aria-hidden
-          className="carta-aura pointer-events-none absolute -inset-10 rounded-full blur-3xl"
-          style={{ background: AURA[tier] ?? AURA.pendente }}
+          className="carta-aura pointer-events-none absolute -inset-x-24 -inset-y-20 will-change-[transform,opacity]"
+          style={{ background: `radial-gradient(closest-side,${AURA[tier] ?? AURA.pendente},transparent)` }}
         />
         <div className="carta-revela relative" style={{ perspective: 1100 }}>
           <div className={cn("carta-flutua", arrastando && "[animation-play-state:paused]")} style={{ transformStyle: "preserve-3d" }}>
             <div
+              ref={el}
               role="button"
               tabIndex={0}
               aria-label={noVerso ? "Verso da carta. Toque para ver a frente." : "Frente da carta. Toque para ver o verso."}
@@ -163,11 +195,7 @@ function Conteudo({
                 "relative touch-none outline-none focus-visible:ring-4 focus-visible:ring-white/60",
                 arrastando ? "cursor-grabbing" : "cursor-grab",
               )}
-              style={{
-                transformStyle: "preserve-3d",
-                transform: `rotateX(${giro.x}deg) rotateY(${giro.y}deg)`,
-                transition: arrastando ? "none" : "transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1)",
-              }}
+              style={{ transformStyle: "preserve-3d", willChange: "transform" }}
             >
               <div style={face} className="relative">
                 <CartaFut carta={carta} atributos={atributos} size="fluido" className={TAM_CARTA} />
@@ -201,7 +229,7 @@ function Conteudo({
         <button
           type="button"
           onClick={() => virar(1)}
-          className="mx-auto mt-3 flex h-11 items-center gap-2 rounded-full bg-white/15 px-4 text-sm font-semibold text-white backdrop-blur hover:bg-white/25"
+          className="mx-auto mt-3 flex h-11 items-center gap-2 rounded-full bg-white/15 px-4 text-sm font-semibold text-white hover:bg-white/25"
         >
           <RotateCw className="h-4 w-4" />
           {noVerso ? "Ver a frente" : "Ver o verso"}
