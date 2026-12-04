@@ -115,6 +115,16 @@ export function MinhaCartaPage() {
                   carta={cheia ? atual.carta : null}
                   atributos={atual.config.atributos}
                   subtitulo={`${atual.carta.posicao.nome}, ${atual.turma.nome}`}
+                  verso={{
+                    posicao: atual.carta.posicao.nome,
+                    turma: atual.turma.nome,
+                    partes: atual.carta.partes,
+                    presenca: atual.carta.presenca,
+                    rodadasColegas: atual.carta.rodadasColegas,
+                    historico: atual.historico.map((h) => h.geral),
+                    ranking: atual.ranking,
+                    avaliadaEm: atual.carta.avaliadaEm ? formatDate(atual.carta.avaliadaEm) : null,
+                  }}
                   onClose={() => setCheia(false)}
                 />
 

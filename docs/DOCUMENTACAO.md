@@ -789,7 +789,7 @@ Ideia inspirada no app Manchete (cartas de vôlei da galera), refeita para o Ath
   `DELETE /admin/carta-config/:modalidade` (restaura o padrão). Ambas ficam na auditoria.
 - Votações vencidas fecham nas leituras e no cron horário (a API dorme no plano gratuito).
 - **Telas do aluno**: resumo da carta no Início, `/minha-carta` (carta, como é calculada, evolução, ranking com pódio)
-  e `/votacao/:id`. Tocar na carta abre a tela cheia com animação. Notificações: carta chegou/atualizada, votação aberta, destaque do treino.
+  e `/votacao/:id`. Tocar na carta abre a tela cheia com animação. Lá a carta balança de leve, gira em 3D ao arrastar e vira ao tocar (ou no botão "Ver o verso", Enter/Espaço e setas). O verso mostra o nome, posição e turma, a conta (treinador, colegas, presença), a evolução, o ranking e a data da avaliação; se o treinador oculta o número, mostra só o nível. Fecha no X ou no Esc. Notificações: carta chegou/atualizada, votação aberta, destaque do treino.
 
 ### Relatório e exportação
 
