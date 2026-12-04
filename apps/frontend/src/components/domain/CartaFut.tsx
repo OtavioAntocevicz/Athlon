@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { memo, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export type CartaView = {
@@ -153,7 +153,6 @@ function Ornamentos({ nivel, tema }: { nivel: number; tema: Tema }) {
     // borda luminosa que percorre o contorno e asas de traços nas laterais
     partes.push(
       <path key="glow" d={d} fill="none" stroke={det} strokeWidth={3} opacity={0.9} filter="url(#lenda-glow)" />,
-      <path key="run" className="carta-borda" d={d} transform={reduz(0.93)} fill="none" stroke="#FFFFFF" strokeWidth={1.6} pathLength={100} strokeDasharray="12 88" strokeLinecap="round" filter="url(#lenda-glow)" />,
       <path key="wl" d="M4,96 L14,105 L4,114 M10,92 L20,105 L10,118" fill="none" stroke={det} strokeWidth={1.3} />,
       <path key="wr" d="M156,96 L146,105 L156,114 M150,92 L140,105 L150,118" fill="none" stroke={det} strokeWidth={1.3} />,
       <Losango key="lc1" x={66} y={6} r={3} cor={det} />,
@@ -173,6 +172,22 @@ function Ornamentos({ nivel, tema }: { nivel: number; tema: Tema }) {
         </filter>
       </defs>
       {partes}
+    </svg>
+  );
+}
+
+/**
+ * Ponto de luz que percorre a borda da Lenda. Fica num SVG separado e sem filtro:
+ * a animação só redesenha esta camada, não os ornamentos nem o brilho (que tem filtro).
+ */
+function BordaCorrendo({ nivel }: { nivel: number }) {
+  const d = FORMAS[nivel];
+  return (
+    <svg aria-hidden viewBox="0 0 160 222" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full will-change-transform">
+      <g transform={reduz(0.93)} fill="none" strokeLinecap="round">
+        <path className="carta-borda" d={d} stroke="rgba(255,220,150,.45)" strokeWidth={4} pathLength={100} strokeDasharray="12 88" />
+        <path className="carta-borda" d={d} stroke="#FFFFFF" strokeWidth={1.4} pathLength={100} strokeDasharray="12 88" />
+      </g>
     </svg>
   );
 }
@@ -197,7 +212,7 @@ function nomeCurto(nome: string) {
  * O formato e os ornamentos crescem com o nível. Sem avaliação vira uma carta "aguardando";
  * com o geral oculto pelo treinador mostra só o nível.
  */
-export function CartaFut({
+export const CartaFut = memo(function CartaFut({
   carta,
   atributos,
   size = "md",
@@ -246,11 +261,11 @@ export function CartaFut({
         {fx ? (
           <>
             <div
-              className="carta-fogo absolute -bottom-[18%] left-[-10%] h-[70%] w-[120%] rounded-full blur-[1.4em]"
+              className="carta-fogo absolute -bottom-[22%] left-[-15%] h-[78%] w-[130%] will-change-[transform,opacity]"
               style={{ background: `radial-gradient(closest-side,${fx.fogo},transparent)` }}
             />
             <div
-              className="carta-fogo-2 absolute -bottom-[8%] left-[15%] h-[45%] w-[70%] rounded-full blur-[1.2em]"
+              className="carta-fogo-2 absolute -bottom-[12%] left-[10%] h-[52%] w-[80%] will-change-[transform,opacity]"
               style={{ background: `radial-gradient(closest-side,${fx.fogo2},transparent)` }}
             />
             <div className="absolute inset-x-0 top-0 h-[45%]" style={{ background: `linear-gradient(to bottom,${fx.topo},transparent)` }} />
@@ -261,6 +276,7 @@ export function CartaFut({
         <div className="absolute left-1/2 top-[9%] h-[44%] w-px" style={{ background: tema.line }} />
       </div>
       <Ornamentos nivel={nivel} tema={tema} />
+      {nivel >= 4 && <BordaCorrendo nivel={nivel} />}
 
       <div className="flex flex-1 items-start justify-between">
         <div className="flex flex-col items-center leading-none">
@@ -326,7 +342,7 @@ export function CartaFut({
       </div>
     </div>
   );
-}
+});
 
 /** Informações do verso da carta. Campos ausentes somem do verso. */
 export type VersoCarta = {
@@ -376,7 +392,7 @@ function Evolucao({ valores, cor }: { valores: number[]; cor: string }) {
  * Verso da carta: o mesmo formato e acabamento do nível, com o nome, de onde vem o número,
  * a presença e a evolução. Medido em `em`, como a frente.
  */
-export function CartaVerso({
+export const CartaVerso = memo(function CartaVerso({
   carta,
   verso,
   className,
@@ -470,4 +486,4 @@ export function CartaVerso({
       </div>
     </div>
   );
-}
+});
