@@ -1,7 +1,7 @@
 # ATHLON - Documentação Completa do Projeto
 
 > Versão do projeto: **1.7.1**  
-> Última atualização deste documento: outubro/2026  
+> Última atualização deste documento: dezembro/2026  
 > Software proprietário - ver `LICENSE`
 
 > **Infraestrutura atual (pós-migração):** Frontend na Vercel, API + PostgreSQL + crons no Railway, storage no Cloudflare R2, e-mail via Resend. Guia de deploy: [DEPLOY.md](./DEPLOY.md).
@@ -26,7 +26,7 @@ Pendências operacionais do dono (Play Store, testers, Expo): [WHITELIST.md](./W
 10. [Regras de negócio](#10-regras-de-negócio)
 11. [Notificações e cron jobs](#11-notificações-e-cron-jobs)
 12. [Autenticação e segurança](#12-autenticação-e-segurança)
-13. [PWA e Web Push](#13-pwa-e-web-push)
+13. [PWA, app Play Store e Web Push](#13-pwa-app-play-store-e-web-push)
 14. [Variáveis de ambiente](#14-variáveis-de-ambiente)
 15. [Desenvolvimento local](#15-desenvolvimento-local)
 16. [Deploy em produção (Vercel + Railway)](#16-deploy-em-produção-vercel--railway)
@@ -51,7 +51,7 @@ O núcleo do MVP é o **fluxo financeiro de mensalidades**:
 4. Treinador valida comprovantes na fila (aprovar ou recusar).
 5. O sistema controla atrasos, bloqueios por inadimplência e notificações.
 
-Além disso, o professor pode enviar **avisos** para a turma (imediato ou agendado) e acompanhar métricas no **dashboard**.
+Além disso, o professor pode enviar **avisos** para a turma (imediato ou agendado), cadastrar **eventos** (amistoso/campeonato, com confirmação "vou / não vou" dos alunos), fazer a **chamada** dos treinos, avaliar cada aluno na **carta estilo FUT** e acompanhar métricas e o relatório financeiro no **dashboard**. O próprio professor é cliente da plataforma e paga uma **assinatura** ao ATHLON.
 
 ---
 
@@ -60,11 +60,11 @@ Além disso, o professor pode enviar **avisos** para a turma (imediato ou agenda
 | Público | Perfil no sistema | Necessidade atendida |
 |---------|-------------------|---------------------|
 | Operador da plataforma | `ADM` | Criar professores, consultar alunos/turmas, matricular/afastar, desbloquear, ativar/desativar contas |
-| Treinador / professor | `PROFESSOR` | Criar turmas, gerenciar alunos, validar pagamentos, comunicar turma |
-| Atleta / aluno | `ALUNO` | Pagar mensalidade, enviar comprovante, acompanhar situação financeira |
+| Treinador / professor | `PROFESSOR` | Criar turmas, gerenciar alunos, validar pagamentos, comunicar turma, chamada, eventos e cartas dos alunos |
+| Atleta / aluno | `ALUNO` | Pagar mensalidade, enviar comprovante, acompanhar situação financeira, confirmar presença em jogos, ver a própria carta e votar nos colegas |
 | Dono do produto | - | Gestão esportiva simplificada sem planilhas |
 
-**Não é** (ainda): sistema de presença/chamada (RSVP) em produção - a tabela `Presenca` existe no banco, mas sem API/UI. **Eventos de turma** (amistoso e campeonato) já estão implementados (ver §10).
+**Já implementado:** eventos de turma com confirmação de presença (RSVP, tabela `Presenca`), chamada dos treinos (`ChamadaTreino` / `ChamadaPresenca`) e carta do aluno (ver §10).
 
 ---
 
@@ -79,7 +79,7 @@ Além disso, o professor pode enviar **avisos** para a turma (imediato ou agenda
 | **E-mail** | Resend |
 | **Push** | Web Push (VAPID) |
 | **Instalação** | Web, PWA (Android/iOS) e app Play Store (`apps/mobile` — WebView) |
-| **Testes** | Vitest (shared-types + frontend) |
+| **Testes** | Vitest (shared-types, frontend e backend) |
 | **Monorepo** | pnpm workspaces |
 | **Tipos compartilhados** | `@athlon/shared-types` (Zod schemas + enums) |
 | **Produção** | Vercel (frontend) + Railway (API + PostgreSQL + crons) |
@@ -94,7 +94,11 @@ Athlon/
 ├── pnpm-workspace.yaml          # apps/* e packages/*
 ├── vercel.json                  # Deploy do frontend (SPA)
 ├── railway.toml                 # Deploy do backend (Railway)
+├── tsconfig.base.json           # Config TypeScript compartilhada
+├── .npmrc
 ├── .env.example                 # Template geral de variáveis
+├── api/v1/[...path].js          # Função Vercel: proxy de /api/v1 para a API no Railway
+├── scripts/                     # configure-railway-production-security.sh
 ├── LICENSE
 ├── README.md
 │
@@ -113,7 +117,7 @@ Athlon/
 │       │   ├── app.ts           # Montagem Express
 │       │   ├── server.ts        # Listen + node-cron
 │       │   ├── config/          # env.ts, database.ts
-│       │   ├── middleware/      # auth, validate, error-handler, cron-auth
+│       │   ├── middleware/      # auth, validate, validate-origin, rate-limit, inadimplencia-guard, error-handler, cron-auth
 │       │   ├── modules/         # Rotas por domínio (auth, admin, turmas, etc.)
 │       │   ├── lib/             # db, jwt, email, storage (R2), notificacoes, push
 │       │   └── jobs/cron.ts     # Lógica dos jobs agendados
@@ -131,6 +135,7 @@ Athlon/
 └── docs/
     ├── DOCUMENTACAO.md          # Este arquivo
     ├── DEPLOY.md                # Guia de deploy (Vercel + Railway)
+    ├── DESIGN.md                # Guia visual e padrões de UI
     ├── WHITELIST.md             # Pendências do dono (Play Store, testers, Expo)
     ├── Melhoria.md              # Pendências e melhorias
     ├── config-resend-web-push.md
@@ -146,7 +151,8 @@ Navegador (athlonsport.app.br)
     │
     ├── /, /login, /turmas...  →  Vercel (apps/frontend/dist — SPA)
     │
-    └── /api/v1/*, /health     →  api.athlonsport.app.br (Railway Express)
+    └── /api/v1/*              →  proxy na Vercel (api/v1/[...path].js)
+                                  →  api.athlonsport.app.br (Railway Express; /health direto)
                                       ├── PostgreSQL (Railway)
                                       └── Cloudflare R2 (comprovantes, turmas-fotos)
 ```
@@ -186,20 +192,26 @@ Navegador (athlonsport.app.br)
 }
 ```
 
-- **Access token:** 15 minutos
-- **Refresh token:** 7 dias
+- **Access token:** 15 minutos (cookie httpOnly `athlon_access`)
+- **Refresh token:** 7 dias (cookie httpOnly `athlon_refresh`)
+- `Authorization: Bearer <token>` continua aceito como alternativa
 
 ### Middlewares no backend
 
 | Middleware | Arquivo | Função |
 |------------|---------|--------|
-| `authenticate` | `middleware/auth.ts` | Exige `Authorization: Bearer <token>` |
-| `requireProfessor` | `middleware/auth.ts` | Apenas perfil professor |
-| `requireAdmin` | `middleware/auth.ts` | Apenas perfil ADM |
+| `authenticate` | `middleware/auth.ts` | Exige sessão: cookie `athlon_access` ou `Authorization: Bearer <token>` |
+| `requireProfessorBase` | `middleware/auth.ts` | Perfil professor, sem checar assinatura (usado em `/assinatura`) |
+| `requireProfessor` | `middleware/auth.ts` | Professor com assinatura em dia (senão 403 `ASSINATURA_BLOQUEADA`) |
 | `requireAluno` | `middleware/auth.ts` | Apenas perfil aluno |
+| `requireProfessorOuAluno` | `middleware/auth.ts` | Professor ou aluno (ex.: `/mensalidades`) |
+| `requireAdmin` | `middleware/auth.ts` | Apenas perfil ADM |
+| `requireAdminMfa` | `middleware/auth.ts` | ADM com MFA confirmado |
 | `requireAlunoSemBloqueio` | `middleware/inadimplencia-guard.ts` | Bloqueia aluno inadimplente (403) |
+| `validateOrigin` | `middleware/validate-origin.ts` | Rejeita escrita de origens fora de `CORS_ORIGIN` (CSRF) |
+| `globalApiLimiter` / `refreshTokenLimiter` / `inviteCodeLimiter` | `middleware/rate-limit.ts` | Limite de requisições |
 | `requireCronAuth` | `middleware/cron-auth.ts` | Protege `/api/cron/*` com `CRON_SECRET` |
-| `validate(schema)` | `middleware/validate.ts` | Valida body com Zod |
+| `validate(schema)` / `validateQuery(schema)` | `middleware/validate.ts` | Valida body / query com Zod |
 
 ### Guards no frontend (`apps/frontend/src/app/guards.tsx`)
 
@@ -209,7 +221,8 @@ Navegador (athlonsport.app.br)
 | `ProtectedRoute` | Exige usuário autenticado |
 | `AlunoEmailGate` | Aluno sem e-mail verificado só acessa `/verificar-email`, `/perfil` e `/chamados` |
 | `AlunoVerificacaoRoute` | Tela de verificação — apenas aluno com e-mail pendente |
-| `ProfessorRoute` | Apenas professor |
+| `ProfessorRoute` | Apenas professor (com assinatura bloqueada, redireciona para `/assinatura`) |
+| `ProfessorAssinaturaRoute` | Professor, mesmo com assinatura bloqueada (tela `/assinatura`) |
 | `AdminRoute` | Apenas ADM; sem login redireciona para `/login/professor`. Sem MFA ativo, o painel fica limitado ao perfil para configurar o autenticador |
 | `AlunoRoute` | Apenas aluno |
 | `AlunoTurmasRoute` | Aluno sem bloqueio por inadimplência |
@@ -235,6 +248,9 @@ Navegador (athlonsport.app.br)
 | Lista de alunos | Sim | Não | Não |
 | Avisos (criar) | Sim | Não | Não |
 | Eventos de turma (criar) | Sim | Não | Não |
+| Confirmar presença em jogo | Não | Sim | **Não** |
+| Avisos (ler, `/meus-avisos`) | Não | Sim | Sim |
+| Carta (avaliar / ver a própria) | Avalia | Vê e vota | **Não** |
 | Perfil | Sim | Sim | Sim |
 
 ---
@@ -269,7 +285,7 @@ Navegador (athlonsport.app.br)
 11. Lista eventos agregados (/eventos) e cadastra no detalhe da turma
     - Amistoso ou campeonato (data, adversário, local, descrição)
     - Notificação automática aos alunos matriculados
-12. BottomNav: Eventos | Mensal | Início | Turmas | Alunos
+12. BottomNav: Início | Turmas | Alunos | Financeiro (badge da fila de comprovantes) | Eventos
 13. Edita perfil, altera senha, gerencia/exclui turmas
 14. Chamada do treino (aba "Chamada" na turma): presente/falta por aluno, por dia,
     histórico das últimas chamadas e % de presença (últimos 90 dias)
@@ -283,7 +299,7 @@ Navegador (athlonsport.app.br)
 21. Carta do aluno (aba "Cartas" na turma): avalia os atributos de cada aluno, escolhe a posição,
     liga/desliga o ranking e o número da carta para os alunos, acompanha as votações dos colegas.
     Na aba "Chamada", depois de salvar, abre a votação do treino (precisa de 4+ presentes)
-21. Assinatura do ATHLON (/assinatura) - o professor é cliente da plataforma
+22. Assinatura do ATHLON (/assinatura) - o professor é cliente da plataforma
     - Vê a mensalidade combinada com o dono, a chave Pix e o histórico
     - Envia o comprovante pelo app (mesmo fluxo do aluno)
     - Lembrete diário a partir de 3 dias antes do vencimento até pagar
@@ -319,6 +335,14 @@ Navegador (athlonsport.app.br)
    c) POST confirmar comprovante → status EM_ANALISE
 9. Recebe notificações in-app e push (se habilitado)
 10. Chamados de suporte: abre em Perfil; recebe e-mail quando o ADM responde
+11. Avisos da turma (/meus-avisos)
+12. Jogos (/eventos e detalhe da turma): confirma "vou" / "não vou" até o início do evento
+13. Minha carta (/minha-carta): carta estilo FUT por turma (nível Pedra → Lenda), toque abre
+    em tela cheia; dá para girar arrastando e ver o verso (de onde vem o número, presença,
+    evolução e ranking). Fecha no X ou no Esc
+14. Votação do treino (/votacao/:id): dá de 1 a 5 estrelas para os colegas presentes (anônimo)
+15. BottomNav: Início | Turmas | Financeiro | Eventos | Avisos
+    (e-mail pendente: Verificar | Chamados | Perfil)
 ```
 
 ### 6.3 Jornada do Administrador (ADM)
@@ -360,7 +384,9 @@ Navegador (athlonsport.app.br)
       início da cobrança, observações internas, histórico
     - Aprovar/recusar comprovante, registrar pagamento recebido por fora (Pix,
       transferência, dinheiro), liberar acesso por 7 dias
-11. BottomNav: Profs | Alunos | Início | Edição | Perfil
+10c. Cartas (/admin/cartas): edita atributos, pesos e posições da carta por modalidade,
+     com prévia de cada nível
+11. BottomNav: Início | Treinadores | Alunos | Edição | Perfil
 ```
 
 > `/login/admin` redireciona para `/login/professor` (compatibilidade com links antigos).
@@ -410,6 +436,7 @@ Arquivo: `apps/frontend/src/app/router.tsx`
 |------|-------|------|-----------|
 | `/verificar-email` | Protected + AlunoVerificacao | VerificarEmailPage | Confirma e-mail com código de 6 dígitos (aluno) |
 | `/` | Protected | DashboardProfessor ou DashboardAluno | Home por perfil |
+| `/assinatura` | ProfessorAssinatura | AssinaturaPage | Assinatura do professor (Pix, comprovante, histórico) |
 | `/mensalidades` | Protected | MensalidadesPage | Lista de mensalidades |
 | `/mensalidades/:id` | Protected | MensalidadeDetailPage | Detalhe, PIX, comprovante |
 | `/comprovantes` | Professor | ComprovantesFilaPage | Fila de validação |
@@ -423,9 +450,12 @@ Arquivo: `apps/frontend/src/app/router.tsx`
 | `/eventos` | Protected | EventosAlunoPage ou EventosProfessorPage | Eventos agregados por perfil |
 | `/minhas-turmas` | AlunoTurmas | TurmasAlunoPage | Turmas do aluno |
 | `/minhas-turmas/:id` | AlunoTurmas | TurmaAlunoDetailPage | Detalhe da turma e próximos eventos |
+| `/meus-avisos` | Aluno | AvisosAlunoPage | Avisos das turmas do aluno |
+| `/minha-carta` | AlunoTurmas | MinhaCartaPage | Carta do aluno (tela cheia, giro, verso) |
+| `/votacao/:id` | AlunoTurmas | VotacaoPage | Votação dos colegas após o treino |
 | `/chamados` | Protected | AlunoChamadosPage | Lista de chamados (aluno/professor) |
 | `/chamados/:id` | Protected | AlunoChamadoDetailPage | Detalhe do chamado |
-| `/gerir-turmas` | Professor | GerirTurmasPage | Excluir turmas |
+| `/gerir-turmas` | Professor | GerirTurmasPage | Arquivar, reativar ou excluir turmas |
 | `/perfil` | Protected | PerfilPage | Dados, senha, logout |
 | `/perfil/gerir-turmas` | Professor | GerirTurmasPage | Gestão via perfil |
 
@@ -440,6 +470,7 @@ Arquivo: `apps/frontend/src/app/router.tsx`
 | `/admin/alunos` | AdminAlunosPage | Lista global de alunos |
 | `/admin/alunos/:id` | AdminAlunoDetailPage | Perfil do aluno (leitura + atalhos) |
 | `/admin/turmas/:id` | AdminTurmaDetailPage | Detalhe da turma (leitura) |
+| `/admin/cartas` | AdminCartasPage | Configuração das cartas por modalidade |
 | `/admin/edicao` | AdminEdicaoPage | Hub de ações administrativas |
 | `/admin/edicao/matricular` | AdminEdicaoMatricularPage | Matricular aluno |
 | `/admin/edicao/remover` | AdminEdicaoRemoverPage | Remover aluno da turma |
@@ -453,10 +484,10 @@ Arquivo: `apps/frontend/src/app/router.tsx`
 
 ### Navegação inferior (`BottomNav.tsx` / `AdminBottomNav.tsx`)
 
-**Professor:** Eventos | Mensal | Início (centro) | Turmas | Alunos  
-**Aluno (e-mail verificado):** Eventos | Mensal | Início (centro) | Turmas | Perfil (Turmas oculta se bloqueado)  
-**Aluno (e-mail pendente):** Verificar | Perfil  
-**ADM:** Profs | Alunos | Início (centro) | Edição | Perfil
+**Professor:** Início | Turmas | Alunos | Financeiro (badge da fila) | Eventos  
+**Aluno (e-mail verificado):** Início | Turmas | Financeiro | Eventos | Avisos  
+**Aluno (e-mail pendente):** Verificar | Chamados | Perfil  
+**ADM:** Início | Treinadores | Alunos | Edição | Perfil
 
 ---
 
@@ -486,17 +517,19 @@ Montagem: `apps/backend/src/app.ts`
 | GET | `/me` | JWT | Perfil atual |
 | PATCH | `/me` | JWT | Atualizar perfil |
 | POST | `/me/senha` | JWT | Alterar senha (logado; exige senha atual) |
-| POST | `/refresh` | Público | Renovar tokens |
+| POST | `/refresh` | Cookie `athlon_refresh` | Renovar tokens (rate limit próprio) |
+| POST | `/logout` | JWT | Encerra a sessão e limpa os cookies |
 
 Rate limit: 20 tentativas / 15 min em login, cadastro e recuperação de senha.
 
-### Admin - `/api/v1/admin` (ADM)
+### Admin - `/api/v1/admin` (ADM com MFA)
 
 | Método | Rota | Descrição |
 |--------|------|-----------|
 | GET | `/dashboard` | Métricas globais (+ lista de professores no payload) |
 | GET | `/professores` | Lista de professores com contagens (`?busca`, `?ativo`) |
 | POST | `/professores` | Criar professor |
+| POST | `/professores/:id/reenviar-convite` | Reenvia o e-mail de convite do professor |
 | GET | `/professores/:id` | Detalhe + turmas + alunos |
 | PATCH | `/professores/:id/status` | `{ ativo: boolean }` desativar/reativar |
 | DELETE | `/professores/:id` | Exclusão definitiva (login + turmas; alunos do sistema são preservados) |
@@ -524,15 +557,34 @@ Rate limit: 20 tentativas / 15 min em login, cadastro e recuperação de senha.
 | PATCH | `/:id` | Atualização parcial |
 | PATCH | `/:id/basico` | Edição completa dos campos básicos |
 | POST | `/:id/foto/upload-url` | URL assinada para upload da foto |
+| POST | `/:id/foto/upload` | Upload da foto pela API (alternativa à URL assinada) |
 | PATCH | `/:id/foto` | `{ fotoUrl }` grava foto (apaga antiga só após sucesso) |
 | GET | `/:id/alunos` | Alunos + status financeiro |
 | POST | `/:id/alunos` | Adicionar aluno |
 | DELETE | `/:id` | Excluir turma |
+| POST | `/:id/arquivar` | Arquivar turma (sai das listas e da cobrança) |
+| POST | `/:id/desarquivar` | Reativar turma arquivada |
+| PATCH | `/:id/alunos/:alunoId/valor` | Valor próprio do aluno (desconto/bolsa) ou isenção |
+| GET | `/:id/chamada` | Chamada de um dia (`?data`, padrão hoje) |
+| PUT | `/:id/chamada` | Salvar chamada (presente/falta por aluno) |
+| GET | `/:id/frequencia` | % de presença por aluno (últimos 90 dias) |
 | GET | `/:id/mensalidades` | Mensalidades da turma |
 | GET | `/:id/eventos` | Listar eventos da turma (futuros e passados) |
 | POST | `/:id/eventos` | Criar evento (amistoso/campeonato) |
 | PATCH | `/:id/eventos/:eventoId` | Editar evento |
 | DELETE | `/:id/eventos/:eventoId` | Excluir evento (soft delete) |
+
+Carta do aluno (mesmo prefixo `/api/v1/turmas`, professor):
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/:id/cartas` | Cartas dos alunos da turma |
+| PATCH | `/:id/cartas/opcoes` | Liga/desliga ranking e número da carta para os alunos |
+| GET | `/:id/cartas/:alunoId` | Carta de um aluno (avaliação atual + histórico) |
+| PUT | `/:id/cartas/:alunoId/avaliacao` | Avaliar atributos e posição |
+| GET | `/:id/votacoes` | Votações dos colegas da turma |
+| POST | `/:id/votacoes` | Abrir votação a partir de uma chamada (4+ presentes) |
+| POST | `/:id/votacoes/:votacaoId/encerrar` | Encerrar votação antes do prazo |
 
 ### Alunos - `/api/v1/alunos`
 
@@ -558,6 +610,8 @@ Rate limit: 20 tentativas / 15 min em login, cadastro e recuperação de senha.
 | Método | Rota | Auth extra | Descrição |
 |--------|------|------------|-----------|
 | GET | `/` | JWT | Lista (`?status`, `?turmaId`) |
+| GET | `/relatorio` | Professor | Recebido × previsto por mês (`?meses`, padrão 6) |
+| GET | `/exportar.csv` | Professor | Exportação CSV (separador `;`) |
 | GET | `/:id` | Ownership | Detalhe |
 | POST | `/:id/marcar-pago` | Professor | Baixa manual |
 | POST | `/gerar` | Professor | Gerar mensalidades |
@@ -571,6 +625,7 @@ Rate limit: 20 tentativas / 15 min em login, cadastro e recuperação de senha.
 | POST | `/api/v1/comprovantes/:id/aprovar` | Professor | Aprovar |
 | POST | `/api/v1/comprovantes/:id/recusar` | Professor | Recusar |
 | POST | `/api/v1/mensalidades/:id/comprovante/upload-url` | Aluno | URL de upload |
+| POST | `/api/v1/mensalidades/:id/comprovante/upload` | Aluno | Upload pela API (alternativa à URL assinada) |
 | POST | `/api/v1/mensalidades/:id/comprovante` | Aluno | Confirmar envio |
 
 ### Dashboard - `/api/v1/dashboard`
@@ -580,11 +635,13 @@ Rate limit: 20 tentativas / 15 min em login, cadastro e recuperação de senha.
 | GET | `/professor` | Professor |
 | GET | `/aluno` | Aluno |
 
-### Eventos - `/api/v1/eventos` (Professor)
+### Eventos - `/api/v1/eventos`
 
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/` | Lista agregada de eventos de todas as turmas do professor |
+| Método | Rota | Auth | Descrição |
+|--------|------|------|-----------|
+| GET | `/` | Professor ou aluno verificado | Lista agregada dos eventos das turmas do usuário |
+| POST | `/:id/presenca` | Aluno verificado | Confirma "vou" / "não vou" (até o início do evento) |
+| GET | `/:id/confirmacoes` | Professor | Quem vai / não vai / sem resposta |
 
 CRUD por turma continua em `/api/v1/turmas/:id/eventos`.
 
@@ -612,11 +669,54 @@ CRUD por turma continua em `/api/v1/turmas/:id/eventos`.
 | GET | `/` | Listar avisos |
 | POST | `/` | Criar (imediato ou agendado) |
 
+### Carta do aluno - `/api/v1/carta` (aluno verificado, sem bloqueio)
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/` | Minhas cartas (uma por turma) |
+| GET | `/turmas/:turmaId/ranking` | Ranking da turma (se o professor liberou) |
+| GET | `/votacoes/:id` | Votação aberta: colegas a avaliar |
+| PUT | `/votacoes/:id` | Enviar notas (1 a 5 estrelas, anônimo) |
+
+### Chamados (suporte)
+
+| Método | Rota | Auth | Descrição |
+|--------|------|------|-----------|
+| GET | `/api/v1/chamados` | Aluno ou professor | Meus chamados |
+| POST | `/api/v1/chamados` | Aluno ou professor | Abrir chamado |
+| GET | `/api/v1/chamados/:id` | Aluno ou professor | Detalhe |
+| GET | `/api/v1/admin/chamados` | ADM (MFA) | Lista |
+| GET | `/api/v1/admin/chamados/:id` | ADM (MFA) | Detalhe |
+| PATCH | `/api/v1/admin/chamados/:id` | ADM (MFA) | Responder / mudar status |
+
+### Assinatura do professor
+
+| Método | Rota | Auth | Descrição |
+|--------|------|------|-----------|
+| GET | `/api/v1/assinatura` | Professor (mesmo bloqueado) | Minha assinatura, chave Pix e histórico |
+| POST | `/api/v1/assinatura/pagamentos/:id/upload-url` | Professor | URL de upload do comprovante |
+| POST | `/api/v1/assinatura/pagamentos/:id/comprovante` | Professor | Confirmar envio |
+| GET | `/api/v1/admin/assinaturas` | ADM (MFA) | Professores e situação da assinatura |
+| GET | `/api/v1/admin/assinaturas/resumo` | ADM (MFA) | Recebido × previsto no mês |
+| GET / PUT | `/api/v1/admin/assinaturas/config` | ADM (MFA) | Chave Pix de recebimento |
+| GET / PUT | `/api/v1/admin/assinaturas/professores/:id` | ADM (MFA) | Detalhe e acordo (valor, vencimento, início, observações) |
+| POST | `/api/v1/admin/assinaturas/professores/:id/desbloquear` | ADM (MFA) | Libera acesso por 7 dias |
+| POST | `/api/v1/admin/assinaturas/pagamentos/:id/marcar-pago` | ADM (MFA) | Pagamento recebido por fora |
+| POST | `/api/v1/admin/assinaturas/pagamentos/:id/recusar` | ADM (MFA) | Recusar comprovante |
+
+### Configuração das cartas - `/api/v1/admin/carta-config` (ADM com MFA)
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/` | Configuração de todas as modalidades |
+| PUT | `/:modalidade` | Salvar atributos, pesos e posições |
+| DELETE | `/:modalidade` | Restaurar o padrão |
+
 ### Cron - `/api/cron` (protegido por CRON_SECRET)
 
 | Método | Rota | Job |
 |--------|------|-----|
-| GET | `/avisos` | Processar avisos agendados |
+| GET | `/avisos` | Processar avisos agendados e fechar votações vencidas |
 | GET | `/diario` | Atrasos, bloqueios, notificações |
 | GET | `/mensal` | Gerar mensalidades do mês |
 
@@ -648,6 +748,10 @@ Para banco novo, o schema completo está em `apps/backend/migrations/001_schema.
 | `004_sessao_refresh_token.sql` | Tabela `Sessao` (refresh opaco + rotação) |
 | `005_mfa_auditoria.sql` | MFA ADM (`MfaBackupCode`, `AuditoriaAdmin`) |
 | `006_mfa_backup_codigo.sql` | Coluna `codigo` em `MfaBackupCode` (consulta backup) |
+| `007_assinatura_professor.sql` | `AssinaturaPagamento`, `AssinaturaComprovante`, `ConfiguracaoPlataforma`; colunas `Professor.assinatura_*` |
+| `008_melhorias_professor.sql` | `ChamadaTreino`, `ChamadaPresenca`; `MatriculaTurma.valor_centavos/isento/valor_motivo`; `Turma.arquivada_em`; índice único `Presenca (evento_id, aluno_id)` |
+| `009_carta_aluno.sql` | `CartaAvaliacao`, `CartaVotacao`, `CartaVoto`, `CartaColegas`, `CartaHistorico`; `Turma.carta_ranking/carta_geral_visivel` |
+| `010_carta_config.sql` | `CartaConfig` (configuração das cartas por modalidade, editável no admin) |
 
 ### Diagrama de relacionamentos
 
@@ -657,7 +761,11 @@ Usuario (1) ── (0..1) Aluno
 Aluno (N) ── MatriculaTurma ── (N) Turma
 Aluno + Turma ── (N) Pagamento
 Pagamento (1) ── (N) Comprovante
-Turma (1) ── (N) Evento ── (N) Presenca   [Presenca sem UI]
+Turma (1) ── (N) Evento ── (N) Presenca   [RSVP: vou / não vou]
+Turma (1) ── (N) ChamadaTreino ── (N) ChamadaPresenca
+Aluno + Turma ── CartaAvaliacao / CartaColegas / CartaHistorico
+ChamadaTreino (1) ── (0..1) CartaVotacao ── (N) CartaVoto
+Professor (1) ── (N) AssinaturaPagamento ── (N) AssinaturaComprovante
 Usuario (1) ── (N) Notificacao
 Usuario (1) ── (N) RecuperacaoSenha
 Usuario (1) ── (N) Dispositivo
@@ -671,10 +779,10 @@ Usuario (1) ── (N) Chamado
 | Tabela | Descrição |
 |--------|-----------|
 | `Usuario` | Conta de acesso (e-mail, senha_hash, perfil, `email_verificado_em`) |
-| `Professor` | Extensão do usuário treinador (chave_pix) |
+| `Professor` | Extensão do usuário treinador (chave_pix, `assinatura_*`) |
 | `Aluno` | Dados do atleta (usuario_id opcional) |
-| `Turma` | Turma/equipe com mensalidade, PIX, convite |
-| `MatriculaTurma` | Vínculo aluno-turma (afastado, bloqueio, camisa) |
+| `Turma` | Turma/equipe com mensalidade, PIX, convite, foto, `arquivada_em`, opções da carta |
+| `MatriculaTurma` | Vínculo aluno-turma (afastado, bloqueio, camisa, valor próprio/isenção) |
 | `Pagamento` | Mensalidade de um mês (status, vencimento, valor) |
 | `Comprovante` | Arquivo enviado pelo aluno |
 | `Notificacao` | Notificação in-app |
@@ -682,12 +790,19 @@ Usuario (1) ── (N) Chamado
 | `Dispositivo` | Dispositivo registrado (web/mobile) para push e metadados |
 | `TokenPushFcm` | Subscription Web Push (legado; migrado para `Dispositivo`) |
 | `AvisoProfessor` | Avisos do professor para turma |
-| `Evento` | Amistosos e campeonatos por turma (avisos informativos) |
+| `Evento` | Amistosos e campeonatos por turma |
 | `Chamado` | Suporte aluno/professor → ADM |
 | `Sessao` | Refresh token opaco (rotação, revogação) |
 | `MfaBackupCode` | Códigos de backup do MFA ADM (`codigo` consultável no banco) |
 | `AuditoriaAdmin` | Log de ações administrativas sensíveis |
-| `Presenca` | Preparado para futuro (chamada/RSVP) |
+| `VerificacaoEmail` | Códigos de verificação de e-mail do aluno |
+| `Presenca` | Confirmação em jogos (`CONFIRMADA` = vou, `AUSENTE` = não vou) |
+| `ChamadaTreino` / `ChamadaPresenca` | Chamada do treino por dia e presença por aluno |
+| `AssinaturaPagamento` / `AssinaturaComprovante` | Cobrança mensal do professor e comprovantes |
+| `ConfiguracaoPlataforma` | Chave/valor: Pix do dono, última execução dos jobs |
+| `CartaAvaliacao` / `CartaColegas` / `CartaHistorico` | Avaliação do treinador, nota dos colegas e evolução da carta |
+| `CartaVotacao` / `CartaVoto` | Votação dos colegas após o treino |
+| `CartaConfig` | Atributos e posições da carta por modalidade (admin) |
 
 ### Segurança do banco
 
@@ -736,6 +851,7 @@ Usuario (1) ── (N) Chamado
 - Código convite: 8 caracteres alfanuméricos únicos.
 - PIX obrigatório na criação.
 - Professor pode adicionar aluno sem conta (só nome/telefone).
+- Arquivar (`POST /turmas/:id/arquivar`) tira a turma das listas e da cobrança e mantém o histórico; `POST /turmas/:id/desarquivar` reativa.
 - Excluir turma remove dados relacionados (pagamentos, comprovantes, matrículas).
 
 ### Assinatura do professor (cobrança da plataforma)
@@ -801,12 +917,12 @@ Ideia inspirada no app Manchete (cartas de vôlei da galera), refeita para o Ath
 - Tipos expostos na UI: **AMISTOSO** e **CAMPEONATO** (treino não é cadastrado pelo app).
 - Professor cadastra na tela da turma (`/turmas/:id`): tipo, adversário, data/hora, local e descrição opcional.
 - Título gerado automaticamente quando omitido (ex.: "Amistoso vs Time X").
-- `permite_confirmacao_aluno` sempre `false` - **sem RSVP**; é apenas aviso informativo.
+- Novos eventos nascem com `permite_confirmacao_aluno = true`: o aluno confirma "vou" / "não vou" até o início (ver "Chamada e confirmação em jogos").
 - Exclusão é soft delete (`ativo = false`).
 - Ao criar, notificação `EVENTO_TURMA` para todos alunos ativos da turma (in-app + push).
 - **Aluno:** card "Próximo evento" no dashboard (o mais próximo entre todas as turmas); lista "Próximos eventos" na tela da turma; página `/eventos` com filtros **Próximos**, **Passados** e **Todos** (`passado` na API agregada `GET /eventos`).
 - **Professor:** lista agregada em `/eventos` e passados permanecem no detalhe da turma para editar/excluir.
-- Implementação: `apps/backend/src/modules/eventos/eventos.service.ts`, migration `20250705000000_eventos_turma.sql`.
+- Implementação: `apps/backend/src/modules/eventos/eventos.service.ts`; tabela `Evento` em `001_schema.sql`.
 
 ---
 
@@ -827,6 +943,9 @@ Ideia inspirada no app Manchete (cartas de vôlei da galera), refeita para o Ath
 | Cobrança da assinatura | Professor | `ASSINATURA_COBRANCA` | Cron diário (1x/dia, de 3 dias antes do vencimento até pagar) |
 | Assinatura paga / recusada | Professor | `ASSINATURA_PAGA` / `ASSINATURA_RECUSADA` | Ação do ADM |
 | Comprovante de assinatura | ADM | `ASSINATURA_COMPROVANTE` | Professor envia comprovante |
+| Carta chegou / atualizada | Aluno | `CARTA_AVALIACAO` | Treinador avalia o aluno |
+| Votação aberta | Aluno (presentes) | `CARTA_VOTACAO` | Treinador abre a votação do treino |
+| Destaque do treino | Aluno | `CARTA_DESTAQUE` | Votação fecha (maior nota dos colegas) |
 
 Toda notificação in-app também dispara **Web Push** (barra do sistema / PWA), se o usuário tiver um dispositivo `WEB` registrado.
 
@@ -865,6 +984,8 @@ O endpoint legado `POST /notificacoes/push-token` delega ao `DeviceService` (com
 | Produção | Diário | 06:00 | `node-cron` no Railway |
 | Produção | Mensal | 07:00 dia 1 | `node-cron` no Railway |
 
+O job horário processa avisos agendados e fecha votações da carta vencidas. O diário também roda a cobrança das assinaturas (`runAssinaturasDiario`); o mensal gera as mensalidades e as cobranças de assinatura do mês.
+
 Endpoints manuais (opcional, com `CRON_SECRET`): `GET /api/cron/avisos`, `/diario`, `/mensal`.
 
 > Todos os crons rodam no processo Express do Railway (`CRON_ENABLED=true` por padrão).
@@ -875,10 +996,11 @@ Endpoints manuais (opcional, com `CRON_SECRET`): `GET /api/cron/avisos`, `/diari
 ## 12. Autenticação e segurança
 
 - Senhas com **bcrypt** (12 rounds).
-- Tokens JWT com secrets separados (access e refresh).
+- Tokens JWT com secrets separados (access e refresh). O access token vai no cookie httpOnly `athlon_access` (15 min); `Authorization: Bearer` continua aceito.
 - **Sessão httpOnly:** refresh opaco em cookie (`COOKIE_DOMAIN`, ex. `.athlonsport.app.br`), rotação em `POST /auth/refresh` e revogação na tabela `Sessao` (migration `004_sessao_refresh_token.sql`). Um token recém-rotacionado ainda é aceito por **60 s** (resposta perdida por F5, duas abas ou API acordando); reuso depois disso derruba todas as sessões do usuário.
 - Refresh automático no frontend (`apps/frontend/src/lib/api.ts`).
-- Rate limit em login/cadastro.
+- Rate limit global na API, em login/cadastro/recuperação, no refresh e no código de convite (`middleware/rate-limit.ts`).
+- `validateOrigin`: requisições de escrita precisam vir de uma origem permitida (`CORS_ORIGIN`), proteção contra CSRF com cookies.
 - `CRON_SECRET` protege endpoints de cron manuais.
 - **Nunca** commitar `.env` (está no `.gitignore`).
 - Secrets (`JWT_*`, `DATABASE_URL`, `R2_*`, `VAPID_PRIVATE_KEY`) **somente** no Railway.
@@ -958,7 +1080,7 @@ Guia Play Store: [play-store-mobile.md](./play-store-mobile.md)
 
 ### PWA e instalação
 
-- Manifest: nome ATHLON, `start_url: /`, tema `#5C3D2E`, display `standalone`, ícones 192×192 e 512×512.
+- Manifest: nome ATHLON, `start_url: /`, tema `#F3F2EF`, display `standalone`, ícones 192×192 e 512×512.
 - Service Worker com auto-update (`vite-plugin-pwa`); ícone maskable no manifest.
 - **Android / Chromium:** banner com botão "Instalar app" aciona o prompt nativo (`beforeinstallprompt`).
 - **iOS / Safari:** tutorial (Safari → Compartilhar → Adicionar à Tela de Início). Dispensa por 7 dias no `localStorage`.
@@ -1008,6 +1130,7 @@ Chaves já estão no Railway de produção. Só regenere com `pnpm --filter @ath
 | `PORT` | Não | Porta local (default 3001) |
 | `CORS_ORIGIN` | Não | Origem(s) CORS (local: `http://localhost:5173`; prod: `https://athlonsport.app.br`) |
 | `APP_URL` | Não | URL do frontend para links mágicos (default: `CORS_ORIGIN`) |
+| `COOKIE_DOMAIN` | Não | Domínio dos cookies de sessão (padrão em produção: `.athlonsport.app.br`) |
 | `R2_ACCOUNT_ID` | Upload* | Cloudflare account ID |
 | `R2_ACCESS_KEY_ID` | Upload* | R2 access key |
 | `R2_SECRET_ACCESS_KEY` | Upload* | R2 secret key |
@@ -1031,13 +1154,11 @@ Chaves já estão no Railway de produção. Só regenere com `pnpm --filter @ath
 
 | Variável | Descrição |
 |----------|-----------|
-| `VITE_API_URL` | URL da API. Local: `http://localhost:3001/api/v1`. Produção (Vercel): `https://api.athlonsport.app.br/api/v1` |
+| `VITE_API_URL` | URL da API. Local: `http://localhost:3001/api/v1`. Sem valor, usa `/api/v1` (mesmo domínio) |
 
 ### Vercel (frontend)
 
-| Variável | Valor |
-|----------|-------|
-| `VITE_API_URL` | `https://api.athlonsport.app.br/api/v1` |
+O `buildCommand` do `vercel.json` já define `VITE_API_URL=/api/v1`: o navegador chama o próprio `athlonsport.app.br` e os rewrites do `vercel.json` (e a função `api/v1/[...path].js`) encaminham para `https://api.athlonsport.app.br`. Não é preciso configurar `VITE_API_URL` no painel da Vercel.
 
 **Não** configure variáveis de backend na Vercel — apenas no Railway.
 
@@ -1133,8 +1254,7 @@ Guia passo a passo: **[DEPLOY.md](./DEPLOY.md)**
 
 2. **Vercel**
    - Importar repositório (frontend)
-   - `VITE_API_URL=https://api.athlonsport.app.br/api/v1`
-   - Build: `pnpm run build:frontend` (via `vercel.json`)
+   - Build: `VITE_API_URL=/api/v1 pnpm run build:frontend` (já definido no `vercel.json`, com proxy para a API)
    - Domínio `athlonsport.app.br`
 
 3. **Cloudflare R2**
@@ -1176,7 +1296,8 @@ O `.gitignore` já protege esses arquivos. Use `.env.example` como referência.
 | `pnpm build:backend` | Build só do backend (Railway) |
 | `pnpm build:vercel` | Alias para `build:frontend` |
 | `pnpm db:migrate` | Aplica migrations SQL |
-| `pnpm test` | Testes automatizados (shared-types + frontend) |
+| `pnpm test` | Build de shared-types + testes do frontend |
+| `pnpm --filter @athlon/shared-types test` | Testes dos schemas e da conta da carta |
 | `pnpm test:db` | Testa conexão PostgreSQL |
 | `pnpm seed:admin` | Cria usuário ADM inicial no banco |
 | `pnpm --filter @athlon/frontend test:watch` | Testes do PWA em modo watch |
@@ -1203,7 +1324,13 @@ O `.gitignore` já protege esses arquivos. Use `.env.example` como referência.
 | `apps/backend/scripts/seed-admin.ts` | Seed do usuário ADM inicial |
 | `apps/backend/scripts/migrate.ts` | Aplica migrations SQL |
 | `apps/frontend/src/features/admin/` | Telas do painel administrativo |
-| `apps/backend/src/modules/eventos/eventos.service.ts` | Eventos de turma (amistoso/campeonato) |
+| `apps/backend/src/modules/eventos/eventos.service.ts` | Eventos de turma (amistoso/campeonato) e RSVP |
+| `apps/backend/src/modules/carta/` | Carta do aluno (avaliação, votação, config admin) |
+| `apps/backend/src/modules/assinaturas/` | Assinatura do professor |
+| `packages/shared-types/src/carta.ts` | Conta da carta, níveis e configuração padrão por modalidade |
+| `apps/frontend/src/components/domain/CartaFut.tsx` | Carta (frente e verso, formato por nível) |
+| `apps/frontend/src/components/domain/CartaTelaCheia.tsx` | Carta em tela cheia (giro 3D, verso) |
+| `api/v1/[...path].js` | Proxy da Vercel para a API no Railway |
 | `apps/backend/src/lib/inadimplencia.ts` | Regra de bloqueio |
 | `apps/backend/src/lib/mensalidade-focus.ts` | Status efetivo e foco |
 | `apps/backend/src/jobs/cron.ts` | Jobs agendados |
@@ -1225,8 +1352,9 @@ O `.gitignore` já protege esses arquivos. Use `.env.example` como referência.
 5. **Crons no Railway** — `node-cron` no processo Express (avisos horários, diário, mensal).
 6. **Upload direto ao R2** — backend gera URL assinada; não proxya arquivos.
 7. **Bloqueio por turma** — inadimplência granular, não bloqueia o app inteiro.
-8. **Eventos de turma** — amistoso/campeonato informativos, sem presença/RSVP; tabela `Presenca` reservada para expansão futura.
+8. **Eventos de turma** — amistoso/campeonato com confirmação "vou / não vou" (tabela `Presenca`); chamada dos treinos em tabelas próprias (`ChamadaTreino` / `ChamadaPresenca`).
 9. **Três canais, um frontend** — Web + PWA + app Play Store (`apps/mobile` WebView); sem UI duplicada em nativo.
+10. **Mesma conta da carta no app e na API** — `packages/shared-types/src/carta.ts`; o admin só muda a configuração (atributos/posições), não a fórmula.
 
 ---
 
@@ -1247,7 +1375,6 @@ O `.gitignore` já protege esses arquivos. Use `.env.example` como referência.
 [ ] pnpm test
 [ ] pnpm dev
 [ ] (Produção) Configurar variáveis no Railway (ver DEPLOY.md)
-[ ] (Produção) Configurar VITE_API_URL na Vercel
 [ ] (Produção) Configurar Resend (recuperação de senha, verificação de e-mail, chamados)
 [ ] (Produção) Validar https://api.athlonsport.app.br/health e fluxo de upload
 ```
@@ -1275,17 +1402,22 @@ pnpm install
 
 ## 21. Funcionalidades futuras
 
-Documentadas em `docs/Melhoria.md`:
+Backlog completo em `docs/Melhoria.md`. Principais pendências:
 
-- Presença/chamada com RSVP (tabela `Presenca` - eventos de turma já existem, mas sem confirmação de presença)
-- Histórico de eventos passados visível para o aluno
-- Notificação ao professor quando aluno envia comprovante
+- Notificação ao aluno quando o professor edita um evento (hoje só na criação)
 - Bloqueio mais rígido de inadimplência (redirecionar direto para mensalidades)
-- Exclusão definitiva de conta de professor (hoje só inativação)
+- Deduplicar a notificação de nova mensalidade (1x por mês/turma/aluno)
+- Testes E2E (Playwright) e de integração da API
+- Analytics, feature flags reais e Sentry no frontend
+- Push nativo (FCM) no app da Play Store
+
+Já entregues (saíram desta lista): chamada e RSVP em jogos, eventos passados para o aluno, notificação ao professor quando chega comprovante, exclusão definitiva de professor, relatório financeiro com CSV.
 
 ---
 
 ## 21.1. Atualizações recentes (jul/2026)
+
+> Registro histórico. A navegação e as telas atuais estão em §6 e §7.
 
 ### UX / marca (professor)
 
@@ -1379,9 +1511,9 @@ Migração completa de Supabase para **Railway + Cloudflare R2**. Detalhes em [D
 - **Web Push:** `VAPID_*` no Railway; registro da subscription no login; notificação na barra do sistema via `push-handler.js`.
 - **Exclusão definitiva de professor:** `DELETE /admin/professores/:id` no detalhe e em **Edição → Professores** (transação; turmas somem, alunos permanecem).
 
-### 21.4 Estado do repositório e PRs mescladas (out/2026)
+### 21.4 Estado do repositório e PRs mescladas (atualizado em dez/2026)
 
-A branch `main` reflete o produto em **https://athlonsport.app.br** após as entregas mescladas até a PR **#46**. Use esta seção como mapa rápido; detalhes operacionais da Play Store ficam em [WHITELIST.md](./WHITELIST.md). Padrões de UI: [DESIGN.md](./DESIGN.md).
+A branch `main` reflete o produto em **https://athlonsport.app.br** após as entregas mescladas até a PR **#57** (dez/2026). Use esta seção como mapa rápido; detalhes operacionais da Play Store ficam em [WHITELIST.md](./WHITELIST.md). Padrões de UI: [DESIGN.md](./DESIGN.md).
 
 | Faixa / PRs | Tema principal |
 |-------------|----------------|
@@ -1399,6 +1531,17 @@ A branch `main` reflete o produto em **https://athlonsport.app.br** após as ent
 | #44 | Docs sincronizadas (`README`, `DOCUMENTACAO`, deploy, Play Store, mobile) |
 | #45 | UX PWA: `EmptyState`, skeleton, toast, OTP login; avisos aluno (`/meus-avisos`); admin header; turma com abas; API paginação/validação |
 | #46 | `DESIGN.md`; fila comprovantes (preview + ações); upload stepper R2; admin grid desktop; MFA wizard; batch N+1 em listagens admin |
+| #47 | Visual V3 "Clube" em todos os perfis |
+| #48 | Corrige tela branca na verificação MFA |
+| #49 | Assinatura do professor: cobrança mensal, Pix, bloqueio e gestão no admin |
+| #50 | Sessão do admin não cai no F5; MFA lembrado por 7 dias |
+| #51 | Admin: espaçamento e responsividade |
+| #52 | Jornada do professor: valor por aluno, Pix com valor, WhatsApp, chamada, jogos (RSVP), relatório e CSV, arquivar turma |
+| #53 | Carta do aluno estilo FUT (treinador 60%, colegas 40%, presença) |
+| #54 | Carta: Dedicação no vôlei, níveis, tela cheia e config no admin (`/admin/cartas`) |
+| #55 | Carta: nível Lenda e design que evolui por nível |
+| #56 | Carta em tela cheia: giro 3D e verso com as informações |
+| #57 | Carta: animações mais leves na tela cheia |
 
 **PRs fechadas sem merge (obsoletas):** [#16](https://github.com/OtavioAntocevicz/Athlon/pull/16) (ícones — coberto por #24), [#25](https://github.com/OtavioAntocevicz/Athlon/pull/25) (checklist — coberto por #42/#43).
 
@@ -1414,7 +1557,7 @@ A branch `main` reflete o produto em **https://athlonsport.app.br** após as ent
 
 ## 22. Testes automatizados
 
-O projeto usa **Vitest** para validar schemas compartilhados e lógica do frontend PWA.
+O projeto usa **Vitest** (shared-types e frontend) e o runner nativo `node:test` (backend).
 
 ### Executar
 
@@ -1425,8 +1568,14 @@ pnpm test
 Roda, em sequência:
 
 1. Build de `@athlon/shared-types`
-2. Testes dos schemas Zod
-3. Testes do frontend (push, instalação PWA)
+2. Testes do frontend
+
+Os outros pacotes rodam à parte:
+
+```bash
+pnpm --filter @athlon/shared-types test                        # schemas Zod e conta da carta
+cd apps/backend && npx tsx --test src/lib/*.test.ts            # backend (node:test)
+```
 
 ### O que é coberto
 
@@ -1436,6 +1585,12 @@ Roda, em sequência:
 | `frontend` | `pwa-install-storage.test.ts` | Dispensa do tutorial iOS (localStorage) |
 | `frontend` | `is-athlon-app.test.ts` | Detecção do shell Play Store |
 | `frontend` | `use-pwa-install.test.ts` | Detecção iOS, standalone e app nativo |
+| `frontend` | `pix.test.ts`, `masks.pix.test.ts`, `masks.currency.test.ts` | BR Code Pix, máscaras de chave e valor |
+| `frontend` | `lazy-with-retry.test.ts`, `hide-boot-splash.test.ts` | Recarga de chunks e splash inicial |
+| `shared-types` | `carta.test.ts` | Conta da carta, níveis, votos e presença |
+| `shared-types` | `auth.codigo-convite.test.ts`, `auth.mfa.test.ts` | Schemas de convite e MFA |
+| `backend` | `sessao.test.ts`, `security.test.ts` | Rotação do refresh token; escape de HTML e URL do comprovante |
+| `backend` | `utils.cobranca.test.ts`, `utils.mes.test.ts` | Primeiro mês de cobrança, datas e meses de referência |
 
 ### O que não é coberto (manual ou futuro)
 
