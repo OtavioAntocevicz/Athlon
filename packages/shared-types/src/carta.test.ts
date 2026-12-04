@@ -76,7 +76,7 @@ describe("carta do aluno", () => {
     expect(tierDaCarta(89).key).toBe("prata");
     expect(tierDaCarta(90).key).toBe("ouro");
     expect(tierDaCarta(98).key).toBe("ouro");
-    expect(tierDaCarta(99).key).toBe("rubi");
+    expect(tierDaCarta(99).key).toBe("lenda");
   });
 
   it("aceita configuração editada pelo admin", () => {

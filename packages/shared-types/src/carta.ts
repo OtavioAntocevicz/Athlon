@@ -154,13 +154,13 @@ export function inferirPosicao(modalidade: ModalidadeOuConfig, texto: string | n
   return cfg.posicoes[cfg.posicoes.length - 1].key;
 }
 
-/** Níveis pelo geral (o máximo é 99): Pedra até 69, Bronze 70, Prata 80, Ouro 90, Rubi 99. */
+/** Níveis pelo geral (o máximo é 99): Pedra até 69, Bronze 70, Prata 80, Ouro 90, Lenda 99. */
 export const TIERS_CARTA = [
   { key: "pedra", nome: "Pedra", min: 0 },
   { key: "bronze", nome: "Bronze", min: 70 },
   { key: "prata", nome: "Prata", min: 80 },
   { key: "ouro", nome: "Ouro", min: 90 },
-  { key: "rubi", nome: "Rubi", min: 99 },
+  { key: "lenda", nome: "Lenda", min: 99 },
 ] as const;
 export type TierCarta = (typeof TIERS_CARTA)[number]["key"];
 

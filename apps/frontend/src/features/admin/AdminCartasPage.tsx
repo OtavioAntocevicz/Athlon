@@ -33,7 +33,7 @@ type ItemConfig = {
   padrao: ConfigModalidade;
 };
 
-const AMOSTRA: Record<string, number> = { pedra: 62, bronze: 74, prata: 84, ouro: 93, rubi: 99 };
+const AMOSTRA: Record<string, number> = { pedra: 62, bronze: 74, prata: 84, ouro: 93, lenda: 99 };
 const VARIA = [3, -2, 1, -4, 2, 0];
 
 const novaChave = (usadas: string[]) => {
@@ -174,7 +174,7 @@ export function AdminCartasPage() {
               </button>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              Pedra até 69, Bronze 70 a 79, Prata 80 a 89, Ouro 90 a 98, Rubi 99.
+              Pedra até 69, Bronze 70 a 79, Prata 80 a 89, Ouro 90 a 98, Lenda 99.
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {item.turmas} {item.turmas === 1 ? "turma usa" : "turmas usam"} esta carta.{" "}

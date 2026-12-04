@@ -770,7 +770,10 @@ Ideia inspirada no app Manchete (cartas de vôlei da galera), refeita para o Ath
     A rodada só conta com 3+ votos; com 5+ descarta a maior e a menor nota. Cada rodada mexe no máximo 2 pontos no geral.
     Sem votação ainda, vale só o treinador.
   - Presença (últimos 30 dias, mínimo 2 chamadas): 100% dá +2, 75% dá 0, 50% dá -2, abaixo disso até -3.
-  - Níveis (cor da carta): Pedra (até 69), Bronze (70 a 79), Prata (80 a 89), Ouro (90 a 98), Rubi (99, o máximo).
+  - Níveis (cor da carta): Pedra (até 69), Bronze (70 a 79), Prata (80 a 89), Ouro (90 a 98), Lenda (99, o máximo).
+    O formato e os detalhes crescem com o nível: Pedra é um escudo simples; Bronze ganha ombros curvos, textura e rebites;
+    Prata, bico no topo, borda dupla e losangos; Ouro, coroa, cintura, raios e brilhos. A Lenda tem pontas, borda luminosa
+    animada e luz de fogo oscilando, em preto, vermelho, laranja e amarelo.
 - **Modalidades**: vôlei, futebol, futsal, basquete, handebol e genérico. A carta usa a modalidade da turma.
   O padrão de cada uma fica no código; o admin pode trocar atributos (3 a 6) e posições com pesos (1 a 8, somando 100%)
   em `/admin/cartas` (Edição > Cartas dos alunos), com prévia por nível e tela cheia. "Restaurar padrão" volta ao código.

@@ -120,8 +120,12 @@ export function CartasTab({ turmaId }: { turmaId: string }) {
                     <span
                       className="num flex h-11 w-11 items-center justify-center rounded-[14px] text-[24px] leading-none"
                       style={{
-                        background: TIER_COR[c.tier?.key ?? ""] ?? "#ECE8E3",
-                        color: c.tier?.key === "rubi" ? "#FFF3D6" : "#24160F",
+                        background:
+                          c.tier?.key === "lenda"
+                            ? "linear-gradient(to top,#FFB21A,#FF5A0A 30%,#C80A0A 65%,#2A0204)"
+                            : (TIER_COR[c.tier?.key ?? ""] ?? "#ECE8E3"),
+                        color: c.tier?.key === "lenda" ? "#FFFFFF" : "#24160F",
+                        boxShadow: c.tier?.key === "lenda" ? "0 0 10px rgba(255,90,10,.55)" : undefined,
                       }}
                     >
                       {c.geral}

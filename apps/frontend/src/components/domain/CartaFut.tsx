@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export type CartaView = {
@@ -12,7 +12,14 @@ export type CartaView = {
 
 type AtributoCfg = { key: string; abbr: string; nome: string };
 
-type Tema = { bg: string; ink: string; sub: string; line: string; ring: string; avatar: string };
+/**
+ * Cores da carta. `detalhe` pinta os ornamentos (rebites, losangos, raios).
+ * `efeito`: carta especial com brilho nos números e luz de fogo oscilando por baixo (sem chamas).
+ */
+export type Tema = {
+  bg: string; ink: string; sub: string; line: string; ring: string; avatar: string; detalhe?: string;
+  efeito?: { brilho: string; fogo: string; fogo2: string; topo: string };
+};
 
 const TEMAS: Record<string, Tema> = {
   pedra: {
@@ -20,20 +27,25 @@ const TEMAS: Record<string, Tema> = {
     ink: "#1F1C19", sub: "rgba(31,28,25,.7)", line: "rgba(31,28,25,.2)", ring: "rgba(31,28,25,.32)", avatar: "rgba(31,28,25,.1)",
   },
   bronze: {
-    bg: "linear-gradient(160deg,#E3AE84 0%,#B97A4E 45%,#7E4A2A 100%)",
-    ink: "#2A160B", sub: "rgba(42,22,11,.72)", line: "rgba(42,22,11,.22)", ring: "rgba(42,22,11,.35)", avatar: "rgba(42,22,11,.14)",
+    bg: "linear-gradient(160deg,#E8B58A 0%,#B97A4E 45%,#7A4527 100%)",
+    ink: "#2A160B", sub: "rgba(42,22,11,.72)", line: "rgba(42,22,11,.22)", ring: "rgba(42,22,11,.42)", avatar: "rgba(42,22,11,.14)",
+    detalhe: "#FFD9B5",
   },
   prata: {
-    bg: "linear-gradient(160deg,#FFFFFF 0%,#D5D9DE 45%,#9AA1AA 100%)",
-    ink: "#1F2328", sub: "rgba(31,35,40,.7)", line: "rgba(31,35,40,.2)", ring: "rgba(31,35,40,.32)", avatar: "rgba(31,35,40,.1)",
+    bg: "linear-gradient(160deg,#FFFFFF 0%,#D5D9DE 45%,#8E959F 100%)",
+    ink: "#1F2328", sub: "rgba(31,35,40,.7)", line: "rgba(31,35,40,.2)", ring: "rgba(31,35,40,.4)", avatar: "rgba(31,35,40,.1)",
+    detalhe: "#FFFFFF",
   },
   ouro: {
-    bg: "linear-gradient(160deg,#FFF0B8 0%,#F0C552 40%,#B98424 100%)",
-    ink: "#2E1C13", sub: "rgba(46,28,19,.72)", line: "rgba(46,28,19,.22)", ring: "rgba(46,28,19,.4)", avatar: "rgba(46,28,19,.12)",
+    bg: "linear-gradient(160deg,#FFF3C4 0%,#F2C752 38%,#C38E22 72%,#8C5E10 100%)",
+    ink: "#2E1C13", sub: "rgba(46,28,19,.74)", line: "rgba(46,28,19,.24)", ring: "rgba(70,40,10,.55)", avatar: "rgba(46,28,19,.12)",
+    detalhe: "#FFF8D6",
   },
-  rubi: {
-    bg: "radial-gradient(120% 85% at 30% 0%,#FF6B7F 0%,#C2183A 42%,#6A0A1F 100%)",
-    ink: "#FFF3D6", sub: "rgba(255,243,214,.85)", line: "rgba(255,214,140,.38)", ring: "#F6D98C", avatar: "rgba(255,243,214,.16)",
+  lenda: {
+    bg: "linear-gradient(to top,#FFB21A 0%,#FF5A0A 22%,#C80A0A 48%,#3A0204 75%,#050101 100%)",
+    ink: "#FFFFFF", sub: "#FFD9A8", line: "rgba(255,200,140,.45)", ring: "#FFB347", avatar: "rgba(0,0,0,.35)",
+    detalhe: "#FFD27A",
+    efeito: { brilho: "rgba(255,90,0,.95)", fogo: "rgba(255,220,90,.85)", fogo2: "rgba(255,255,200,.6)", topo: "rgba(0,0,0,.2)" },
   },
   pendente: {
     bg: "linear-gradient(160deg,#F3F2EF 0%,#E4DFD8 100%)",
@@ -45,7 +57,125 @@ const TAMANHO = { sm: 7, md: 10, lg: 15, fluido: undefined } as const;
 
 export const TEMA_CARTA = TEMAS;
 
-const ESCUDO = "polygon(13% 0,87% 0,100% 6%,100% 86%,50% 100%,0 86%,0 6%)";
+/** Quanto mais alto o nível, mais trabalhada a carta (0 = Pedra ... 4 = Lenda). */
+const NIVEL: Record<string, number> = { pedra: 0, bronze: 1, prata: 2, ouro: 3, lenda: 4 };
+
+// Contornos num quadro de 160 x 222 (proporção da carta). Cada nível ganha recortes a mais.
+const FORMAS = [
+  // Pedra: escudo simples, cantos arredondados
+  "M10,0 H150 Q160,0 160,10 V188 L80,222 L0,188 V10 Q0,0 10,0 Z",
+  // Bronze: ombros curvos e base arqueada
+  "M18,0 H142 Q146,10 160,12 V186 Q122,206 80,222 Q38,206 0,186 V12 Q14,10 18,0 Z",
+  // Prata: bico no topo
+  "M0,16 Q14,14 20,4 H62 L80,0 L98,4 H140 Q146,14 160,16 V184 Q124,204 80,222 Q36,204 0,184 Z",
+  // Ouro: coroa no topo e cintura nas laterais
+  "M0,18 Q16,16 20,6 H54 L67,0 L80,7 L93,0 L106,6 H140 Q144,16 160,18 V94 Q153,107 160,120 V182 Q124,204 80,222 Q36,204 0,182 V120 Q7,107 0,94 Z",
+  // Lenda: pontas no topo, nas laterais e na base
+  "M0,24 L8,16 L14,2 L28,10 H52 L66,0 L80,12 L94,0 L108,10 H132 L146,2 L152,16 L160,24 V90 L152,105 L160,120 V178 L140,192 L80,222 L20,192 L0,178 V120 L8,105 L0,90 Z",
+];
+
+const mascaras = FORMAS.map((d) => {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 222' preserveAspectRatio='none'><path d='${d}'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+});
+
+/** Recorte da carta no formato do nível, para camadas por cima (ex.: brilho da tela cheia). */
+export function mascaraCarta(tierKey: string | null | undefined): CSSProperties {
+  const m = mascaras[NIVEL[tierKey ?? ""] ?? 0];
+  return { maskImage: m, WebkitMaskImage: m, maskSize: "100% 100%", WebkitMaskSize: "100% 100%", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" };
+}
+
+/** Contorno reduzido em torno do centro, para as bordas internas. */
+const reduz = (s: number) => `translate(80 111) scale(${s}) translate(-80 -111)`;
+
+function Losango({ x, y, r, cor }: { x: number; y: number; r: number; cor: string }) {
+  return <path d={`M${x},${y - r} L${x + r * 0.7},${y} L${x},${y + r} L${x - r * 0.7},${y} Z`} fill={cor} />;
+}
+
+function Estrela({ x, y, r, cor }: { x: number; y: number; r: number; cor: string }) {
+  const k = r * 0.22;
+  return (
+    <path
+      d={`M${x},${y - r} L${x + k},${y - k} L${x + r},${y} L${x + k},${y + k} L${x},${y + r} L${x - k},${y + k} L${x - r},${y} L${x - k},${y - k} Z`}
+      fill={cor}
+    />
+  );
+}
+
+/** Bordas e ornamentos desenhados por cima do fundo, atrás do conteúdo. */
+function Ornamentos({ nivel, tema }: { nivel: number; tema: Tema }) {
+  const d = FORMAS[nivel];
+  const det = tema.detalhe ?? tema.ring;
+  const partes: ReactNode[] = [];
+
+  if (nivel >= 3) {
+    // raios saindo de trás do avatar
+    const cx = 112, cy = 52;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      partes.push(
+        <line key={`r${i}`} x1={cx} y1={cy} x2={cx + Math.cos(a) * 140} y2={cy + Math.sin(a) * 140} stroke={det} strokeWidth={i % 2 ? 2 : 5} opacity={nivel >= 4 ? 0.1 : 0.16} />,
+      );
+    }
+  }
+  if (nivel >= 1) {
+    // textura de linhas diagonais finas
+    for (let i = -10; i < 20; i++) {
+      partes.push(<line key={`t${i}`} x1={i * 14} y1={0} x2={i * 14 + 120} y2={222} stroke={det} strokeWidth={0.5} opacity={0.12} />);
+    }
+  }
+
+  // contorno externo e borda interna (todos os níveis)
+  partes.push(<path key="ext" d={d} fill="none" stroke={tema.ring} strokeWidth={nivel >= 3 ? 4 : 2.6} />);
+  partes.push(<path key="int" d={d} transform={reduz(0.93)} fill="none" stroke={tema.ring} strokeWidth={nivel >= 2 ? 1.1 : 0.8} />);
+
+  if (nivel >= 1) {
+    // rebites nos cantos
+    for (const [x, y] of [[16, 26], [144, 26], [16, 176], [144, 176]]) {
+      partes.push(<circle key={`b${x}${y}`} cx={x} cy={y} r={1.9} fill={det} stroke={tema.ring} strokeWidth={0.6} />);
+    }
+  }
+  if (nivel >= 2) {
+    // segunda borda e losangos no topo e na base
+    partes.push(<path key="int2" d={d} transform={reduz(0.885)} fill="none" stroke={det} strokeWidth={0.6} opacity={0.8} />);
+    partes.push(<Losango key="lt" x={80} y={11} r={4.5} cor={det} />);
+    partes.push(<Losango key="lb" x={80} y={205} r={4} cor={det} />);
+  }
+  if (nivel >= 3) {
+    // arabescos nas cinturas laterais e brilhos
+    partes.push(<path key="cl" d="M12,92 Q20,107 12,122 M16,98 Q22,107 16,116" fill="none" stroke={det} strokeWidth={1.2} />);
+    partes.push(<path key="cr" d="M148,92 Q140,107 148,122 M144,98 Q138,107 144,116" fill="none" stroke={det} strokeWidth={1.2} />);
+    partes.push(<Estrela key="e1" x={30} y={70} r={4} cor={det} />);
+    partes.push(<Estrela key="e2" x={140} y={150} r={3} cor={det} />);
+    partes.push(<Estrela key="e3" x={60} y={22} r={2.5} cor={det} />);
+  }
+  if (nivel >= 4) {
+    // borda luminosa que percorre o contorno e asas de traços nas laterais
+    partes.push(
+      <path key="glow" d={d} fill="none" stroke={det} strokeWidth={3} opacity={0.9} filter="url(#lenda-glow)" />,
+      <path key="run" className="carta-borda" d={d} transform={reduz(0.93)} fill="none" stroke="#FFFFFF" strokeWidth={1.6} pathLength={100} strokeDasharray="12 88" strokeLinecap="round" filter="url(#lenda-glow)" />,
+      <path key="wl" d="M4,96 L14,105 L4,114 M10,92 L20,105 L10,118" fill="none" stroke={det} strokeWidth={1.3} />,
+      <path key="wr" d="M156,96 L146,105 L156,114 M150,92 L140,105 L150,118" fill="none" stroke={det} strokeWidth={1.3} />,
+      <Losango key="lc1" x={66} y={6} r={3} cor={det} />,
+      <Losango key="lc2" x={94} y={6} r={3} cor={det} />,
+    );
+  }
+
+  return (
+    <svg aria-hidden viewBox="0 0 160 222" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 h-full w-full">
+      <defs>
+        <filter id="lenda-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1.6" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      {partes}
+    </svg>
+  );
+}
 
 function iniciais(nome: string) {
   return nome
@@ -64,30 +194,35 @@ function nomeCurto(nome: string) {
 
 /**
  * Carta estilo FUT. Tudo é medido em `em`, então `size` escala a carta inteira.
- * Sem avaliação vira uma carta "aguardando"; com o geral oculto pelo treinador mostra só o nível.
+ * O formato e os ornamentos crescem com o nível. Sem avaliação vira uma carta "aguardando";
+ * com o geral oculto pelo treinador mostra só o nível.
  */
 export function CartaFut({
   carta,
   atributos,
   size = "md",
   className,
+  tema: temaFixo,
 }: {
   carta: CartaView;
   atributos: AtributoCfg[];
   size?: keyof typeof TAMANHO;
   className?: string;
+  /** Força um tema (prévias). */
+  tema?: Tema;
 }) {
   const pendente = !carta.tier;
-  const tema = TEMAS[carta.tier?.key ?? "pendente"] ?? TEMAS.pendente;
+  const tema = temaFixo ?? TEMAS[carta.tier?.key ?? "pendente"] ?? TEMAS.pendente;
+  const nivel = pendente ? 0 : (NIVEL[carta.tier!.key] ?? 0);
   const oculto = !pendente && carta.geral == null;
   const v = carta.variacao ?? 0;
+  const fx = pendente ? undefined : tema.efeito;
 
   const style: CSSProperties = {
     fontSize: TAMANHO[size],
     background: tema.bg,
     color: tema.ink,
-    clipPath: ESCUDO,
-    WebkitClipPath: ESCUDO,
+    ...mascaraCarta(pendente ? null : carta.tier!.key),
   };
 
   const label = pendente
@@ -98,24 +233,43 @@ export function CartaFut({
     <div
       role="img"
       aria-label={label}
-      className={cn("relative isolate flex aspect-[0.72] w-[16em] shrink-0 flex-col px-[1.5em] pb-[2.4em] pt-[1.3em]", className)}
+      className={cn(
+        "relative isolate flex aspect-[0.72] w-[16em] shrink-0 flex-col px-[1.5em] pb-[2.5em]",
+        // os níveis com recorte no topo precisam de mais respiro em cima
+        nivel >= 2 ? "pt-[2em]" : "pt-[1.5em]",
+        className,
+      )}
       style={style}
     >
-      {/* brilho e linhas de quadra */}
+      {/* brilho e linha de quadra; na Lenda, luz de fogo oscilando por baixo */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-white/25 to-transparent" />
-        <div className="absolute left-1/2 top-[8%] h-[46%] w-px" style={{ background: tema.line }} />
-        <div className="absolute -right-[3em] top-[2em] h-[9em] w-[9em] rounded-full border-[0.12em]" style={{ borderColor: tema.line }} />
+        {fx ? (
+          <>
+            <div
+              className="carta-fogo absolute -bottom-[18%] left-[-10%] h-[70%] w-[120%] rounded-full blur-[1.4em]"
+              style={{ background: `radial-gradient(closest-side,${fx.fogo},transparent)` }}
+            />
+            <div
+              className="carta-fogo-2 absolute -bottom-[8%] left-[15%] h-[45%] w-[70%] rounded-full blur-[1.2em]"
+              style={{ background: `radial-gradient(closest-side,${fx.fogo2},transparent)` }}
+            />
+            <div className="absolute inset-x-0 top-0 h-[45%]" style={{ background: `linear-gradient(to bottom,${fx.topo},transparent)` }} />
+          </>
+        ) : (
+          <div className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-white/25 to-transparent" />
+        )}
+        <div className="absolute left-1/2 top-[9%] h-[44%] w-px" style={{ background: tema.line }} />
       </div>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-[0.35em] -z-10"
-        style={{ clipPath: ESCUDO, WebkitClipPath: ESCUDO, boxShadow: `inset 0 0 0 0.09em ${tema.ring}` }}
-      />
+      <Ornamentos nivel={nivel} tema={tema} />
 
       <div className="flex flex-1 items-start justify-between">
         <div className="flex flex-col items-center leading-none">
-          <span className="num text-[3.6em] leading-[0.85]">{pendente || oculto ? "?" : carta.geral}</span>
+          <span
+            className="num text-[3.6em] leading-[0.85]"
+            style={fx ? { textShadow: `0 0 0.18em ${fx.brilho}, 0 0 0.5em ${fx.brilho}` } : undefined}
+          >
+            {pendente || oculto ? "?" : carta.geral}
+          </span>
           <span className="mt-[0.25em] text-[0.95em] font-bold tracking-wide" style={{ color: tema.sub }}>
             {carta.posicao.abbr}
           </span>
@@ -130,17 +284,24 @@ export function CartaFut({
           )}
         </div>
         <div
-          className="mt-[0.3em] grid h-[6.2em] w-[6.2em] place-items-center rounded-full border-[0.14em]"
-          style={{ background: tema.avatar, borderColor: tema.ring }}
+          className="mt-[0.2em] grid h-[6.2em] w-[6.2em] place-items-center rounded-full border-[0.14em]"
+          style={{
+            background: tema.avatar,
+            borderColor: tema.ring,
+            boxShadow: fx
+              ? `0 0 0.6em ${fx.brilho}, inset 0 0 0.5em ${fx.brilho}`
+              : nivel >= 2
+                ? `0 0 0 0.18em ${tema.detalhe ?? tema.ring}55`
+                : undefined,
+          }}
         >
-          <span className="num text-[2.4em] leading-none">{iniciais(carta.nome)}</span>
+          <span className="num text-[2.4em] leading-none" style={fx ? { textShadow: `0 0 0.25em ${fx.brilho}` } : undefined}>
+            {iniciais(carta.nome)}
+          </span>
         </div>
       </div>
 
-      <div
-        className="truncate border-b pb-[0.35em] pt-[0.5em] text-center text-[1.15em] font-bold"
-        style={{ borderColor: tema.line }}
-      >
+      <div className="truncate border-b pb-[0.35em] pt-[0.5em] text-center text-[1.15em] font-bold" style={{ borderColor: tema.line }}>
         {nomeCurto(carta.nome)}
       </div>
 
@@ -157,7 +318,10 @@ export function CartaFut({
         ))}
       </div>
 
-      <div className="mt-auto pt-[0.5em] text-center text-[0.8em] font-bold uppercase tracking-[0.14em]" style={{ color: tema.sub }}>
+      <div
+        className="mt-auto pt-[0.5em] text-center text-[0.8em] font-bold uppercase tracking-[0.14em]"
+        style={fx ? { color: tema.ink, textShadow: `0 0 0.4em ${fx.brilho}` } : { color: tema.sub }}
+      >
         {pendente ? "Aguardando avaliação" : carta.tier!.nome}
       </div>
     </div>
