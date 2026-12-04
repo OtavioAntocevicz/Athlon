@@ -8,7 +8,7 @@ import { globalApiLimiter } from "./middleware/rate-limit.js";
 import { validateOrigin } from "./middleware/validate-origin.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { turmasRouter } from "./modules/turmas/turmas.routes.js";
-import { cartaAlunoRouter, cartaProfessorRouter } from "./modules/carta/carta.routes.js";
+import { cartaAdminRouter, cartaAlunoRouter, cartaProfessorRouter } from "./modules/carta/carta.routes.js";
 import { alunosRouter } from "./modules/alunos/alunos.routes.js";
 import { mensalidadesRouter } from "./modules/mensalidades/mensalidades.routes.js";
 import {
@@ -89,6 +89,7 @@ api.use("/chamados", chamadosRouter);
 api.use("/admin/chamados", adminChamadosRouter);
 api.use("/admin/assinaturas", assinaturaAdminRouter);
 api.use("/assinatura", assinaturaProfessorRouter);
+api.use("/admin/carta-config", cartaAdminRouter);
 api.use("/admin", adminRouter);
 
 app.use("/api/v1", api);

@@ -11,6 +11,7 @@ import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { SectionTitle } from "@/components/ui/sheet-list";
 import { QueryError } from "@/components/ui/query-error";
 import { CartaFut } from "@/components/domain/CartaFut";
+import { CartaTelaCheia } from "@/components/domain/CartaTelaCheia";
 import { Evolucao } from "./Evolucao";
 import { RankingLista } from "./RankingLista";
 import type { MinhasCartas, RankingTurma } from "./types";
@@ -57,6 +58,7 @@ function Parte({ titulo, peso, valor, nota }: { titulo: string; peso: string; va
 
 export function MinhaCartaPage() {
   const [idx, setIdx] = useState("0");
+  const [cheia, setCheia] = useState(false);
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["minha-carta"],
     queryFn: () => api<MinhasCartas>("/carta"),
@@ -100,7 +102,21 @@ export function MinhaCartaPage() {
           {atual && (
             <>
               <div className="mt-5 flex flex-col items-center gap-4 lg:flex-row lg:items-start lg:gap-8">
-                <CartaFut carta={atual.carta} atributos={atual.config.atributos} size="lg" />
+                <button
+                  type="button"
+                  onClick={() => setCheia(true)}
+                  aria-label="Ver carta em tela cheia"
+                  className="group flex flex-col items-center gap-2 rounded-3xl transition-transform active:scale-[0.98]"
+                >
+                  <CartaFut carta={atual.carta} atributos={atual.config.atributos} size="lg" />
+                  <span className="text-xs font-semibold text-muted-foreground group-hover:text-ink">Toque para ver em tela cheia</span>
+                </button>
+                <CartaTelaCheia
+                  carta={cheia ? atual.carta : null}
+                  atributos={atual.config.atributos}
+                  subtitulo={`${atual.carta.posicao.nome}, ${atual.turma.nome}`}
+                  onClose={() => setCheia(false)}
+                />
 
                 <div className="w-full min-w-0 flex-1">
                   {!atual.carta.avaliada ? (

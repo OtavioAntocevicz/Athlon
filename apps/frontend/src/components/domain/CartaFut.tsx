@@ -15,25 +15,25 @@ type AtributoCfg = { key: string; abbr: string; nome: string };
 type Tema = { bg: string; ink: string; sub: string; line: string; ring: string; avatar: string };
 
 const TEMAS: Record<string, Tema> = {
+  pedra: {
+    bg: "linear-gradient(160deg,#C9C4BD 0%,#9A948C 50%,#6F6A64 100%)",
+    ink: "#1F1C19", sub: "rgba(31,28,25,.7)", line: "rgba(31,28,25,.2)", ring: "rgba(31,28,25,.32)", avatar: "rgba(31,28,25,.1)",
+  },
   bronze: {
-    bg: "linear-gradient(160deg,#D9A57A 0%,#B97A4E 45%,#8A5532 100%)",
+    bg: "linear-gradient(160deg,#E3AE84 0%,#B97A4E 45%,#7E4A2A 100%)",
     ink: "#2A160B", sub: "rgba(42,22,11,.72)", line: "rgba(42,22,11,.22)", ring: "rgba(42,22,11,.35)", avatar: "rgba(42,22,11,.14)",
   },
   prata: {
-    bg: "linear-gradient(160deg,#F4F5F7 0%,#CDD2D8 50%,#9EA5AE 100%)",
+    bg: "linear-gradient(160deg,#FFFFFF 0%,#D5D9DE 45%,#9AA1AA 100%)",
     ink: "#1F2328", sub: "rgba(31,35,40,.7)", line: "rgba(31,35,40,.2)", ring: "rgba(31,35,40,.32)", avatar: "rgba(31,35,40,.1)",
   },
   ouro: {
-    bg: "linear-gradient(160deg,#FBE3A0 0%,#E8B84A 48%,#B98424 100%)",
-    ink: "#2E1C13", sub: "rgba(46,28,19,.72)", line: "rgba(46,28,19,.22)", ring: "rgba(46,28,19,.35)", avatar: "rgba(46,28,19,.12)",
+    bg: "linear-gradient(160deg,#FFF0B8 0%,#F0C552 40%,#B98424 100%)",
+    ink: "#2E1C13", sub: "rgba(46,28,19,.72)", line: "rgba(46,28,19,.22)", ring: "rgba(46,28,19,.4)", avatar: "rgba(46,28,19,.12)",
   },
-  elite: {
-    bg: "linear-gradient(160deg,#6A4430 0%,#4A2E20 45%,#2E1C13 100%)",
-    ink: "#F6D98C", sub: "rgba(246,217,140,.78)", line: "rgba(232,184,74,.3)", ring: "rgba(232,184,74,.6)", avatar: "rgba(232,184,74,.16)",
-  },
-  lenda: {
-    bg: "radial-gradient(120% 80% at 30% 0%,#4B3A6B 0%,#1E1430 55%,#0E0A16 100%)",
-    ink: "#F6D98C", sub: "rgba(246,217,140,.8)", line: "rgba(232,184,74,.35)", ring: "#E8B84A", avatar: "rgba(232,184,74,.18)",
+  rubi: {
+    bg: "radial-gradient(120% 85% at 30% 0%,#FF6B7F 0%,#C2183A 42%,#6A0A1F 100%)",
+    ink: "#FFF3D6", sub: "rgba(255,243,214,.85)", line: "rgba(255,214,140,.38)", ring: "#F6D98C", avatar: "rgba(255,243,214,.16)",
   },
   pendente: {
     bg: "linear-gradient(160deg,#F3F2EF 0%,#E4DFD8 100%)",
@@ -42,6 +42,8 @@ const TEMAS: Record<string, Tema> = {
 };
 
 const TAMANHO = { sm: 7, md: 10, lg: 15, fluido: undefined } as const;
+
+export const TEMA_CARTA = TEMAS;
 
 const ESCUDO = "polygon(13% 0,87% 0,100% 6%,100% 86%,50% 100%,0 86%,0 6%)";
 

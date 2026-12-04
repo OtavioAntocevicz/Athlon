@@ -120,20 +120,25 @@ export const CARTA_CONFIG: Record<ModalidadeCarta, ConfigModalidade> = {
   },
 };
 
+/** Configuração padrão (do código) de uma modalidade. O admin pode sobrescrever no banco. */
 export function configCarta(modalidade: string): ConfigModalidade {
   return CARTA_CONFIG[(modalidade as ModalidadeCarta) in CARTA_CONFIG ? (modalidade as ModalidadeCarta) : "OUTRO"];
 }
 
-export function posicaoCarta(modalidade: string, key: string | null | undefined): PosicaoDef {
-  const cfg = configCarta(modalidade);
+/** Aceita o nome da modalidade (usa o padrão) ou a configuração já carregada. */
+export type ModalidadeOuConfig = string | ConfigModalidade;
+const cfgDe = (m: ModalidadeOuConfig) => (typeof m === "string" ? configCarta(m) : m);
+
+export function posicaoCarta(modalidade: ModalidadeOuConfig, key: string | null | undefined): PosicaoDef {
+  const cfg = cfgDe(modalidade);
   return cfg.posicoes.find((p) => p.key === key) ?? cfg.posicoes[cfg.posicoes.length - 1];
 }
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** Tenta reconhecer a posição escrita livremente pelo treinador ("Ponteira", "líbero"...). */
-export function inferirPosicao(modalidade: string, texto: string | null | undefined): string {
-  const cfg = configCarta(modalidade);
+export function inferirPosicao(modalidade: ModalidadeOuConfig, texto: string | null | undefined): string {
+  const cfg = cfgDe(modalidade);
   if (!texto) return cfg.posicoes[cfg.posicoes.length - 1].key;
   const t = semAcento(texto);
   const pistas: Record<string, string[]> = {
@@ -144,16 +149,18 @@ export function inferirPosicao(modalidade: string, texto: string | null | undefi
   };
   for (const p of cfg.posicoes) {
     if ((pistas[p.key] ?? []).some((w) => t.includes(w))) return p.key;
+    if (semAcento(p.nome).length >= 4 && t.includes(semAcento(p.nome).slice(0, 5))) return p.key;
   }
   return cfg.posicoes[cfg.posicoes.length - 1].key;
 }
 
+/** Níveis pelo geral (o máximo é 99): Pedra até 69, Bronze 70, Prata 80, Ouro 90, Rubi 99. */
 export const TIERS_CARTA = [
-  { key: "bronze", nome: "Bronze", min: 0 },
-  { key: "prata", nome: "Prata", min: 65 },
-  { key: "ouro", nome: "Ouro", min: 75 },
-  { key: "elite", nome: "Elite", min: 85 },
-  { key: "lenda", nome: "Lenda", min: 93 },
+  { key: "pedra", nome: "Pedra", min: 0 },
+  { key: "bronze", nome: "Bronze", min: 70 },
+  { key: "prata", nome: "Prata", min: 80 },
+  { key: "ouro", nome: "Ouro", min: 90 },
+  { key: "rubi", nome: "Rubi", min: 99 },
 ] as const;
 export type TierCarta = (typeof TIERS_CARTA)[number]["key"];
 
@@ -192,10 +199,10 @@ export function valorAtributo(atributos: Record<string, number> | null | undefin
   return typeof v === "number" ? v : 60;
 }
 
-export function geralTecnico(modalidade: string, posicao: string | null | undefined, atributos: Record<string, number>) {
+export function geralTecnico(modalidade: ModalidadeOuConfig, posicao: string | null | undefined, atributos: Record<string, number>) {
   const pos = posicaoCarta(modalidade, posicao);
   let t = 0;
-  for (const a of configCarta(modalidade).atributos) t += (pos.pesos[a.key] ?? 0) * clampAttr(valorAtributo(atributos, a.key));
+  for (const a of cfgDe(modalidade).atributos) t += (pos.pesos[a.key] ?? 0) * clampAttr(valorAtributo(atributos, a.key));
   return t;
 }
 
@@ -239,7 +246,7 @@ export type CalculoCarta = {
  * colegas e presença fazem, assim o geral bate com os atributos.
  */
 export function calcularCarta(input: {
-  modalidade: string;
+  modalidade: ModalidadeOuConfig;
   posicao: string | null | undefined;
   atributosTreinador: Record<string, number>;
   valorColegas: number | null;
@@ -255,7 +262,7 @@ export function calcularCarta(input: {
   const geral = Math.round(clampAttr(comColegas + presenca));
   const desloc = comColegas + presenca - tec;
   const atributos: Record<string, number> = {};
-  for (const a of configCarta(input.modalidade).atributos) {
+  for (const a of cfgDe(input.modalidade).atributos) {
     atributos[a.key] = Math.round(clampAttr(valorAtributo(input.atributosTreinador, a.key) + desloc));
   }
   return {
@@ -289,6 +296,48 @@ export const votarCartaSchema = z.object({
     .max(60),
 });
 export type VotarCartaInput = z.infer<typeof votarCartaSchema>;
+
+/** Configuração editada pelo admin: de 3 a 6 atributos, posições com pesos que somam 100%. */
+export const CARTA_MAX_ATRIBUTOS = 6;
+export const configModalidadeSchema = z
+  .object({
+    atributos: z
+      .array(
+        z.object({
+          key: z.string().regex(/^[a-z]{2,8}$/, "Código inválido"),
+          abbr: z.string().trim().min(2).max(4),
+          nome: z.string().trim().min(2).max(20),
+        }),
+      )
+      .min(3, "Use pelo menos 3 atributos")
+      .max(CARTA_MAX_ATRIBUTOS, `No máximo ${CARTA_MAX_ATRIBUTOS} atributos`),
+    posicoes: z
+      .array(
+        z.object({
+          key: z.string().regex(/^[a-z]{2,8}$/, "Código inválido"),
+          abbr: z.string().trim().min(2).max(4),
+          nome: z.string().trim().min(2).max(20),
+          pesos: z.record(z.string(), z.number().min(0).max(1)),
+        }),
+      )
+      .min(1, "Use pelo menos 1 posição")
+      .max(8, "No máximo 8 posições"),
+  })
+  .superRefine((cfg, ctx) => {
+    const keys = cfg.atributos.map((a) => a.key);
+    if (new Set(keys).size !== keys.length) ctx.addIssue({ code: "custom", message: "Atributos repetidos" });
+    const abbrs = cfg.atributos.map((a) => a.abbr.toUpperCase());
+    if (new Set(abbrs).size !== abbrs.length) ctx.addIssue({ code: "custom", message: "Siglas de atributo repetidas" });
+    const pk = cfg.posicoes.map((p) => p.key);
+    if (new Set(pk).size !== pk.length) ctx.addIssue({ code: "custom", message: "Posições repetidas" });
+    for (const p of cfg.posicoes) {
+      const soma = keys.reduce((t, k) => t + (p.pesos[k] ?? 0), 0);
+      if (Math.abs(soma - 1) > 0.011) {
+        ctx.addIssue({ code: "custom", message: `Os pesos de ${p.nome} precisam somar 100%` });
+      }
+    }
+  });
+export type ConfigModalidadeInput = z.infer<typeof configModalidadeSchema>;
 
 export const opcoesCartaTurmaSchema = z.object({
   cartaRanking: z.boolean().optional(),

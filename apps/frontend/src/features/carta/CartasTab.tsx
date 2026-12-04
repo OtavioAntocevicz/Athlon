@@ -121,7 +121,7 @@ export function CartasTab({ turmaId }: { turmaId: string }) {
                       className="num flex h-11 w-11 items-center justify-center rounded-[14px] text-[24px] leading-none"
                       style={{
                         background: TIER_COR[c.tier?.key ?? ""] ?? "#ECE8E3",
-                        color: c.tier?.key === "elite" || c.tier?.key === "lenda" ? "#F6D98C" : "#24160F",
+                        color: c.tier?.key === "rubi" ? "#FFF3D6" : "#24160F",
                       }}
                     >
                       {c.geral}

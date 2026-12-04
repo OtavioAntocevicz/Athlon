@@ -15,6 +15,8 @@ import { ScrollText } from "lucide-react";
 
 const ACAO_LABEL: Record<string, string> = {
   criar_professor: "Criar treinador",
+  editar_carta_config: "Editar carta",
+  restaurar_carta_config: "Restaurar carta padrão",
   atualizar_status_professor: "Ativar/desativar treinador",
   reenviar_convite_professor: "Reenviar convite",
   excluir_professor: "Excluir treinador",
