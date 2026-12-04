@@ -34,6 +34,7 @@ import { MaskedInput } from "@/components/ui/masked-input";
 import { QueryError } from "@/components/ui/query-error";
 import { JerseyTile } from "@/components/domain/JerseyTile";
 import { ChamadaTab } from "./ChamadaTab";
+import { CartasTab } from "@/features/carta/CartasTab";
 import { ConfirmacoesEventoModal } from "./ConfirmacoesEventoModal";
 import {
   eventoTipoStyles,
@@ -111,7 +112,7 @@ function formatAlunosParaCopia(alunos: AlunoTurma[]): string {
   return linhas.join("\n");
 }
 
-type TurmaTab = "alunos" | "chamada" | "dados" | "eventos";
+type TurmaTab = "alunos" | "chamada" | "cartas" | "dados" | "eventos";
 
 export function TurmaDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -475,6 +476,7 @@ export function TurmaDetailPage() {
           tabs={[
             { id: "alunos", label: `Alunos (${alunos?.length ?? 0})` },
             { id: "chamada", label: "Chamada" },
+            { id: "cartas", label: "Cartas" },
             { id: "dados", label: "Dados" },
             { id: "eventos", label: "Eventos" },
           ]}
@@ -867,6 +869,7 @@ export function TurmaDetailPage() {
       )}
 
       {!editing && tab === "chamada" && <ChamadaTab turmaId={turma.id} />}
+      {!editing && tab === "cartas" && <CartasTab turmaId={turma.id} />}
 
       <ConfirmacoesEventoModal
         eventoId={confirmacoesEventoId}

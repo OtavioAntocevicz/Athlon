@@ -280,6 +280,9 @@ Navegador (athlonsport.app.br)
 19. Gerir turmas: arquivar (sai das listas e da cobrança, mantém histórico) ou reativar;
     excluir de vez continua disponível com confirmação
 20. Recebe notificação a cada comprovante enviado por aluno
+21. Carta do aluno (aba "Cartas" na turma): avalia os atributos de cada aluno, escolhe a posição,
+    liga/desliga o ranking e o número da carta para os alunos, acompanha as votações dos colegas.
+    Na aba "Chamada", depois de salvar, abre a votação do treino (precisa de 4+ presentes)
 21. Assinatura do ATHLON (/assinatura) - o professor é cliente da plataforma
     - Vê a mensalidade combinada com o dono, a chave Pix e o histórico
     - Envia o comprovante pelo app (mesmo fluxo do aluno)
@@ -755,6 +758,29 @@ Usuario (1) ── (N) Chamado
 
 - `ChamadaTreino` (uma por turma e dia) + `ChamadaPresenca` (presente sim/não por aluno). API: `GET/PUT /turmas/:id/chamada?data=YYYY-MM-DD`, `GET /turmas/:id/frequencia`. Não aceita dia futuro.
 - Jogos usam a tabela `Presenca` (`CONFIRMADA` = vou, `AUSENTE` = não vou). Aluno: `POST /eventos/:id/presenca`; professor: `GET /eventos/:id/confirmacoes`. Só para eventos futuros.
+
+### Carta do aluno (estilo FUT)
+
+Ideia inspirada no app Manchete (cartas de vôlei da galera), refeita para o Athlon.
+
+- **Conta** (em `packages/shared-types/src/carta.ts`, a mesma no servidor e no app):
+  geral = 60% avaliação do treinador + 40% nota dos colegas + ajuste de presença.
+  - Treinador: atributos de 40 a 99; o geral técnico usa os pesos da posição (ex.: levantador pesa 45% levantamento).
+  - Colegas: depois do treino, quem esteve presente dá 1 a 5 estrelas aos outros (anônimo, ninguém vota em si).
+    A rodada só conta com 3+ votos; com 5+ descarta a maior e a menor nota. Cada rodada mexe no máximo 2 pontos no geral.
+    Sem votação ainda, vale só o treinador.
+  - Presença (últimos 30 dias, mínimo 2 chamadas): 100% dá +2, 75% dá 0, 50% dá -2, abaixo disso até -3.
+  - Níveis: Bronze, Prata (65), Ouro (75), Elite (85), Lenda (93).
+- **Modalidades**: vôlei, futebol, futsal, basquete, handebol e genérico, cada uma com 6 atributos e posições.
+- **Tabelas** (migration 009): `CartaAvaliacao`, `CartaVotacao` (uma por chamada, aberta 48 h), `CartaVoto`,
+  `CartaColegas` (valor atual dos colegas), `CartaHistorico` (seta e gráfico de evolução);
+  `Turma.carta_ranking` e `Turma.carta_geral_visivel`.
+- **API treinador**: `GET /turmas/:id/cartas`, `PATCH /turmas/:id/cartas/opcoes`, `GET /turmas/:id/cartas/:alunoId`,
+  `PUT /turmas/:id/cartas/:alunoId/avaliacao`, `GET|POST /turmas/:id/votacoes`, `POST /turmas/:id/votacoes/:vid/encerrar`.
+- **API aluno**: `GET /carta`, `GET /carta/turmas/:turmaId/ranking`, `GET|PUT /carta/votacoes/:id`.
+- Votações vencidas fecham nas leituras e no cron horário (a API dorme no plano gratuito).
+- **Telas do aluno**: resumo da carta no Início, `/minha-carta` (carta, como é calculada, evolução, ranking com pódio)
+  e `/votacao/:id`. Notificações: carta chegou/atualizada, votação aberta, destaque do treino.
 
 ### Relatório e exportação
 

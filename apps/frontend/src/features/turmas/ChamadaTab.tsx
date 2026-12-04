@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SectionTitle } from "@/components/ui/sheet-list";
 import { useToast } from "@/components/ui/toast";
+import type { VotacaoResumo } from "@/features/carta/types";
 
 type Chamada = {
   data: string;
@@ -64,6 +65,20 @@ export function ChamadaTab({ turmaId }: { turmaId: string }) {
       toast("Chamada salva", "success");
     },
     onError: (e) => toast(getErrorMessage(e, "Não foi possível salvar a chamada."), "error"),
+  });
+
+  const votacoes = useQuery({
+    queryKey: ["votacoes", turmaId],
+    queryFn: () => api<VotacaoResumo[]>(`/turmas/${turmaId}/votacoes`),
+  });
+  const votacaoDoDia = votacoes.data?.find((v) => v.data === data);
+  const abrirVotacao = useMutation({
+    mutationFn: () => api(`/turmas/${turmaId}/votacoes`, { method: "POST", body: JSON.stringify({ data }) }),
+    onSuccess: () => {
+      toast("Votação aberta. Os alunos presentes foram avisados.", "success");
+      void queryClient.invalidateQueries({ queryKey: ["votacoes", turmaId] });
+    },
+    onError: (e) => toast(getErrorMessage(e, "Não foi possível abrir a votação."), "error"),
   });
 
   const freqPorAluno = useMemo(
@@ -177,6 +192,34 @@ export function ChamadaTab({ turmaId }: { turmaId: string }) {
         >
           {salvar.isPending ? "Salvando..." : "Salvar chamada"}
         </Button>
+      )}
+
+      {chamada?.salva && total > 0 && (
+        <div className="mt-4 rounded-xl bg-white px-4 py-3.5">
+          <p className="text-[15px] font-semibold text-ink">Votação dos colegas</p>
+          {votacaoDoDia ? (
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              {votacaoDoDia.fechada
+                ? `Encerrada. ${votacaoDoDia.votantes} de ${votacaoDoDia.participantes} votaram${votacaoDoDia.destaque ? `, destaque: ${votacaoDoDia.destaque}` : ""}.`
+                : `Aberta por 48 horas. ${votacaoDoDia.votantes} de ${votacaoDoDia.participantes} já votaram.`}
+            </p>
+          ) : (
+            <>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                Quem esteve presente dá de 1 a 5 estrelas para os colegas, de forma anônima. Vale 40% da carta.
+                {(chamada.alunos.filter((a) => a.presente).length < 4) && " Precisa de pelo menos 4 presentes."}
+              </p>
+              <Button
+                variant="outline"
+                className="mt-3 w-full"
+                disabled={abrirVotacao.isPending || chamada.alunos.filter((a) => a.presente).length < 4}
+                onClick={() => abrirVotacao.mutate()}
+              >
+                {abrirVotacao.isPending ? "Abrindo..." : "Abrir votação deste treino"}
+              </Button>
+            </>
+          )}
+        </div>
       )}
 
       {!!chamada?.historico.length && (

@@ -79,6 +79,8 @@ async function notificarAtrasos() {
 
 export async function runAvisosJob() {
   await processarAvisosAgendados();
+  const { fecharVotacoesVencidas } = await import("../modules/carta/carta.service.js");
+  await fecharVotacoesVencidas().catch((e) => console.error("[cron] votações da carta", e));
 }
 
 export async function runDiarioJob() {

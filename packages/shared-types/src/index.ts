@@ -12,3 +12,4 @@ export * from "./schemas/assinatura.js";
 export * from "./api-contracts.js";
 export * from "./api-error-codes.js";
 export * from "./schemas/pagination.js";
+export * from "./carta.js";

@@ -1,0 +1,163 @@
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/cn";
+
+export type CartaView = {
+  nome: string;
+  geral: number | null;
+  tier: { key: string; nome: string } | null;
+  posicao: { abbr: string; nome: string };
+  atributos: Record<string, number> | null;
+  variacao?: number;
+};
+
+type AtributoCfg = { key: string; abbr: string; nome: string };
+
+type Tema = { bg: string; ink: string; sub: string; line: string; ring: string; avatar: string };
+
+const TEMAS: Record<string, Tema> = {
+  bronze: {
+    bg: "linear-gradient(160deg,#D9A57A 0%,#B97A4E 45%,#8A5532 100%)",
+    ink: "#2A160B", sub: "rgba(42,22,11,.72)", line: "rgba(42,22,11,.22)", ring: "rgba(42,22,11,.35)", avatar: "rgba(42,22,11,.14)",
+  },
+  prata: {
+    bg: "linear-gradient(160deg,#F4F5F7 0%,#CDD2D8 50%,#9EA5AE 100%)",
+    ink: "#1F2328", sub: "rgba(31,35,40,.7)", line: "rgba(31,35,40,.2)", ring: "rgba(31,35,40,.32)", avatar: "rgba(31,35,40,.1)",
+  },
+  ouro: {
+    bg: "linear-gradient(160deg,#FBE3A0 0%,#E8B84A 48%,#B98424 100%)",
+    ink: "#2E1C13", sub: "rgba(46,28,19,.72)", line: "rgba(46,28,19,.22)", ring: "rgba(46,28,19,.35)", avatar: "rgba(46,28,19,.12)",
+  },
+  elite: {
+    bg: "linear-gradient(160deg,#6A4430 0%,#4A2E20 45%,#2E1C13 100%)",
+    ink: "#F6D98C", sub: "rgba(246,217,140,.78)", line: "rgba(232,184,74,.3)", ring: "rgba(232,184,74,.6)", avatar: "rgba(232,184,74,.16)",
+  },
+  lenda: {
+    bg: "radial-gradient(120% 80% at 30% 0%,#4B3A6B 0%,#1E1430 55%,#0E0A16 100%)",
+    ink: "#F6D98C", sub: "rgba(246,217,140,.8)", line: "rgba(232,184,74,.35)", ring: "#E8B84A", avatar: "rgba(232,184,74,.18)",
+  },
+  pendente: {
+    bg: "linear-gradient(160deg,#F3F2EF 0%,#E4DFD8 100%)",
+    ink: "#6E625A", sub: "rgba(110,98,90,.8)", line: "rgba(110,98,90,.25)", ring: "rgba(110,98,90,.35)", avatar: "rgba(110,98,90,.1)",
+  },
+};
+
+const TAMANHO = { sm: 7, md: 10, lg: 15, fluido: undefined } as const;
+
+const ESCUDO = "polygon(13% 0,87% 0,100% 6%,100% 86%,50% 100%,0 86%,0 6%)";
+
+function iniciais(nome: string) {
+  return nome
+    .split(" ")
+    .filter(Boolean)
+    .filter((_, i, a) => i === 0 || i === a.length - 1)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
+}
+
+function nomeCurto(nome: string) {
+  const p = nome.split(" ").filter(Boolean);
+  return p.length > 1 ? `${p[0]} ${p[p.length - 1]}` : (p[0] ?? "");
+}
+
+/**
+ * Carta estilo FUT. Tudo é medido em `em`, então `size` escala a carta inteira.
+ * Sem avaliação vira uma carta "aguardando"; com o geral oculto pelo treinador mostra só o nível.
+ */
+export function CartaFut({
+  carta,
+  atributos,
+  size = "md",
+  className,
+}: {
+  carta: CartaView;
+  atributos: AtributoCfg[];
+  size?: keyof typeof TAMANHO;
+  className?: string;
+}) {
+  const pendente = !carta.tier;
+  const tema = TEMAS[carta.tier?.key ?? "pendente"] ?? TEMAS.pendente;
+  const oculto = !pendente && carta.geral == null;
+  const v = carta.variacao ?? 0;
+
+  const style: CSSProperties = {
+    fontSize: TAMANHO[size],
+    background: tema.bg,
+    color: tema.ink,
+    clipPath: ESCUDO,
+    WebkitClipPath: ESCUDO,
+  };
+
+  const label = pendente
+    ? `Carta de ${carta.nome}: aguardando avaliação do treinador`
+    : `Carta de ${carta.nome}: ${oculto ? "" : `geral ${carta.geral}, `}${carta.posicao.nome}, nível ${carta.tier!.nome}`;
+
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      className={cn("relative isolate flex aspect-[0.72] w-[16em] shrink-0 flex-col px-[1.5em] pb-[2.4em] pt-[1.3em]", className)}
+      style={style}
+    >
+      {/* brilho e linhas de quadra */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-white/25 to-transparent" />
+        <div className="absolute left-1/2 top-[8%] h-[46%] w-px" style={{ background: tema.line }} />
+        <div className="absolute -right-[3em] top-[2em] h-[9em] w-[9em] rounded-full border-[0.12em]" style={{ borderColor: tema.line }} />
+      </div>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-[0.35em] -z-10"
+        style={{ clipPath: ESCUDO, WebkitClipPath: ESCUDO, boxShadow: `inset 0 0 0 0.09em ${tema.ring}` }}
+      />
+
+      <div className="flex flex-1 items-start justify-between">
+        <div className="flex flex-col items-center leading-none">
+          <span className="num text-[3.6em] leading-[0.85]">{pendente || oculto ? "?" : carta.geral}</span>
+          <span className="mt-[0.25em] text-[0.95em] font-bold tracking-wide" style={{ color: tema.sub }}>
+            {carta.posicao.abbr}
+          </span>
+          {!pendente && v !== 0 && (
+            <span
+              className="mt-[0.3em] rounded-full px-[0.45em] py-[0.1em] text-[0.8em] font-bold"
+              style={{ background: v > 0 ? "rgba(46,125,79,.9)" : "rgba(192,57,43,.9)", color: "#fff" }}
+            >
+              {v > 0 ? "▲" : "▼"}
+              {oculto ? "" : Math.abs(v)}
+            </span>
+          )}
+        </div>
+        <div
+          className="mt-[0.3em] grid h-[6.2em] w-[6.2em] place-items-center rounded-full border-[0.14em]"
+          style={{ background: tema.avatar, borderColor: tema.ring }}
+        >
+          <span className="num text-[2.4em] leading-none">{iniciais(carta.nome)}</span>
+        </div>
+      </div>
+
+      <div
+        className="truncate border-b pb-[0.35em] pt-[0.5em] text-center text-[1.15em] font-bold"
+        style={{ borderColor: tema.line }}
+      >
+        {nomeCurto(carta.nome)}
+      </div>
+
+      <div className="mx-auto mt-[0.6em] grid w-full grid-cols-2 gap-x-[1.2em] gap-y-[0.25em]">
+        {atributos.map((a) => (
+          <div key={a.key} className="flex items-baseline justify-center gap-[0.35em]">
+            <b className="num w-[1.5em] text-right text-[1.35em] leading-none">
+              {carta.atributos && !oculto ? carta.atributos[a.key] : "–"}
+            </b>
+            <span className="w-[2.4em] text-[0.85em] font-semibold" style={{ color: tema.sub }}>
+              {a.abbr}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-auto pt-[0.5em] text-center text-[0.8em] font-bold uppercase tracking-[0.14em]" style={{ color: tema.sub }}>
+        {pendente ? "Aguardando avaliação" : carta.tier!.nome}
+      </div>
+    </div>
+  );
+}
