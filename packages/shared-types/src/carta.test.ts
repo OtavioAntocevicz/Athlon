@@ -60,6 +60,14 @@ describe("carta do aluno", () => {
     expect(proximoValorColegas(70, 70, 3)).toBeCloseTo(estrelasParaEscala(3), 5);
   });
 
+  it("vôlei: Dedicação no lugar de Defesa, avaliação antiga continua valendo", () => {
+    expect(configCarta("VOLEI").atributos.map((a) => a.abbr)).toEqual(["SAQ", "REC", "LEV", "ATA", "BLO", "DED"]);
+    const antiga = { saq: 70, rec: 70, lev: 70, ata: 70, blo: 70, def: 90 };
+    const c = calcularCarta({ modalidade: "VOLEI", posicao: "lib", atributosTreinador: antiga, valorColegas: null, presentes: 0, totalChamadas: 0 });
+    expect(c.atributos.ded).toBe(90);
+    expect(c.atributos.def).toBeUndefined();
+  });
+
   it("níveis", () => {
     expect(tierDaCarta(64).key).toBe("bronze");
     expect(tierDaCarta(75).key).toBe("ouro");

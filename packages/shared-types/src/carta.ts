@@ -14,7 +14,7 @@ export type ConfigModalidade = { atributos: AtributoDef[]; posicoes: PosicaoDef[
 
 const igual = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, 1 / keys.length]));
 
-const VOLEI_ATTR = ["saq", "rec", "lev", "ata", "blo", "def"];
+const VOLEI_ATTR = ["saq", "rec", "lev", "ata", "blo", "ded"];
 const FUT_ATTR = ["vel", "fin", "pas", "dri", "def", "fis"];
 const BAS_ATTR = ["arr", "pas", "dri", "reb", "def", "fis"];
 const HAN_ATTR = ["arr", "pas", "vel", "def", "gol", "fis"];
@@ -28,14 +28,14 @@ export const CARTA_CONFIG: Record<ModalidadeCarta, ConfigModalidade> = {
       { key: "lev", abbr: "LEV", nome: "Levantamento" },
       { key: "ata", abbr: "ATA", nome: "Ataque" },
       { key: "blo", abbr: "BLO", nome: "Bloqueio" },
-      { key: "def", abbr: "DEF", nome: "Defesa" },
+      { key: "ded", abbr: "DED", nome: "Dedicação" },
     ],
     posicoes: [
-      { key: "lev", abbr: "LEV", nome: "Levantador", pesos: { lev: 0.45, def: 0.15, saq: 0.15, rec: 0.1, ata: 0.1, blo: 0.05 } },
-      { key: "pon", abbr: "PON", nome: "Ponteiro", pesos: { ata: 0.3, rec: 0.25, def: 0.15, saq: 0.15, blo: 0.1, lev: 0.05 } },
-      { key: "cen", abbr: "CEN", nome: "Central", pesos: { blo: 0.35, ata: 0.3, saq: 0.15, def: 0.1, rec: 0.05, lev: 0.05 } },
-      { key: "opo", abbr: "OPO", nome: "Oposto", pesos: { ata: 0.4, blo: 0.2, saq: 0.2, def: 0.1, rec: 0.05, lev: 0.05 } },
-      { key: "lib", abbr: "LÍB", nome: "Líbero", pesos: { rec: 0.4, def: 0.4, lev: 0.1, saq: 0.1, ata: 0, blo: 0 } },
+      { key: "lev", abbr: "LEV", nome: "Levantador", pesos: { lev: 0.45, ded: 0.15, saq: 0.15, rec: 0.1, ata: 0.1, blo: 0.05 } },
+      { key: "pon", abbr: "PON", nome: "Ponteiro", pesos: { ata: 0.3, rec: 0.25, ded: 0.15, saq: 0.15, blo: 0.1, lev: 0.05 } },
+      { key: "cen", abbr: "CEN", nome: "Central", pesos: { blo: 0.35, ata: 0.3, saq: 0.15, ded: 0.1, rec: 0.05, lev: 0.05 } },
+      { key: "opo", abbr: "OPO", nome: "Oposto", pesos: { ata: 0.4, blo: 0.2, saq: 0.2, ded: 0.1, rec: 0.05, lev: 0.05 } },
+      { key: "lib", abbr: "LÍB", nome: "Líbero", pesos: { rec: 0.55, ded: 0.25, lev: 0.1, saq: 0.1, ata: 0, blo: 0 } },
       { key: "cor", abbr: "COR", nome: "Coringa", pesos: igual(VOLEI_ATTR) },
     ],
   },
@@ -183,10 +183,19 @@ export const CARTA_REGRAS = {
 
 export const clampAttr = (v: number) => Math.max(40, Math.min(99, v));
 
+/** Atributos que mudaram de nome: avaliação antiga continua valendo (vôlei: Defesa virou Dedicação). */
+const NOMES_ANTIGOS: Record<string, string> = { ded: "def" };
+
+/** Valor de um atributo numa avaliação, aceitando o nome antigo. Sem nota, 60. */
+export function valorAtributo(atributos: Record<string, number> | null | undefined, key: string): number {
+  const v = atributos?.[key] ?? (NOMES_ANTIGOS[key] ? atributos?.[NOMES_ANTIGOS[key]] : undefined);
+  return typeof v === "number" ? v : 60;
+}
+
 export function geralTecnico(modalidade: string, posicao: string | null | undefined, atributos: Record<string, number>) {
   const pos = posicaoCarta(modalidade, posicao);
   let t = 0;
-  for (const a of configCarta(modalidade).atributos) t += (pos.pesos[a.key] ?? 0) * clampAttr(atributos[a.key] ?? 60);
+  for (const a of configCarta(modalidade).atributos) t += (pos.pesos[a.key] ?? 0) * clampAttr(valorAtributo(atributos, a.key));
   return t;
 }
 
@@ -247,7 +256,7 @@ export function calcularCarta(input: {
   const desloc = comColegas + presenca - tec;
   const atributos: Record<string, number> = {};
   for (const a of configCarta(input.modalidade).atributos) {
-    atributos[a.key] = Math.round(clampAttr((input.atributosTreinador[a.key] ?? 60) + desloc));
+    atributos[a.key] = Math.round(clampAttr(valorAtributo(input.atributosTreinador, a.key) + desloc));
   }
   return {
     geral,

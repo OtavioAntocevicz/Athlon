@@ -765,7 +765,7 @@ Ideia inspirada no app Manchete (cartas de vôlei da galera), refeita para o Ath
 
 - **Conta** (em `packages/shared-types/src/carta.ts`, a mesma no servidor e no app):
   geral = 60% avaliação do treinador + 40% nota dos colegas + ajuste de presença.
-  - Treinador: atributos de 40 a 99; o geral técnico usa os pesos da posição (ex.: levantador pesa 45% levantamento).
+  - Treinador: atributos de 40 a 99; o geral técnico usa os pesos da posição (ex.: levantador pesa 45% levantamento). Vôlei: SAQ, REC, LEV, ATA, BLO e DED (Dedicação: esforço, pontualidade e atenção nos treinos; substituiu Defesa, e avaliações antigas com `def` continuam valendo).
   - Colegas: depois do treino, quem esteve presente dá 1 a 5 estrelas aos outros (anônimo, ninguém vota em si).
     A rodada só conta com 3+ votos; com 5+ descarta a maior e a menor nota. Cada rodada mexe no máximo 2 pontos no geral.
     Sem votação ainda, vale só o treinador.
