@@ -95,13 +95,17 @@
 .carta-fogo-2 { animation: carta-fogo 2.3s ease-in-out -0.8s infinite reverse; }
 .carta-fogo-3 { animation: carta-fogo 4.1s ease-in-out -1.7s infinite; }
 
+/* Lenda: ponto de luz percorrendo a borda */
+@keyframes carta-borda { to { stroke-dashoffset: -100; } }
+.carta-borda { animation: carta-borda 3.2s linear infinite; }
+
 .carta-revela { animation: carta-revela 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .carta-brilho { animation: carta-brilho 1.1s ease-out 0.75s both; }
 .carta-aura { animation: carta-aura 2.8s ease-in-out 0.9s infinite; }
 .carta-sobe { animation: carta-sobe 0.5s ease-out 0.7s both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .carta-revela, .carta-brilho, .carta-aura, .carta-sobe, .carta-fogo, .carta-fogo-2, .carta-fogo-3 {
+  .carta-revela, .carta-brilho, .carta-aura, .carta-sobe, .carta-fogo, .carta-fogo-2, .carta-fogo-3, .carta-borda {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
