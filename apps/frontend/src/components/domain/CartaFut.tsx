@@ -32,8 +32,8 @@ const TEMAS: Record<string, Tema> = {
     ink: "#2E1C13", sub: "rgba(46,28,19,.72)", line: "rgba(46,28,19,.22)", ring: "rgba(46,28,19,.4)", avatar: "rgba(46,28,19,.12)",
   },
   rubi: {
-    bg: "radial-gradient(120% 85% at 30% 0%,#FF6B7F 0%,#C2183A 42%,#6A0A1F 100%)",
-    ink: "#FFF3D6", sub: "rgba(255,243,214,.85)", line: "rgba(255,214,140,.38)", ring: "#F6D98C", avatar: "rgba(255,243,214,.16)",
+    bg: "radial-gradient(130% 75% at 50% 112%,#6B0613 0%,#2A030A 42%,#0B0204 72%,#050102 100%)",
+    ink: "#FF3347", sub: "rgba(255,92,104,.85)", line: "rgba(255,40,60,.42)", ring: "#FF2D42", avatar: "rgba(255,40,60,.1)",
   },
   pendente: {
     bg: "linear-gradient(160deg,#F3F2EF 0%,#E4DFD8 100%)",
@@ -81,6 +81,7 @@ export function CartaFut({
   const tema = TEMAS[carta.tier?.key ?? "pendente"] ?? TEMAS.pendente;
   const oculto = !pendente && carta.geral == null;
   const v = carta.variacao ?? 0;
+  const rubi = carta.tier?.key === "rubi";
 
   const style: CSSProperties = {
     fontSize: TAMANHO[size],
@@ -101,9 +102,17 @@ export function CartaFut({
       className={cn("relative isolate flex aspect-[0.72] w-[16em] shrink-0 flex-col px-[1.5em] pb-[2.4em] pt-[1.3em]", className)}
       style={style}
     >
-      {/* brilho e linhas de quadra */}
+      {/* brilho e linhas de quadra; no Rubi, luz de fogo oscilando por baixo */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-white/25 to-transparent" />
+        {rubi ? (
+          <>
+            <div className="carta-fogo absolute -bottom-[18%] left-[-10%] h-[70%] w-[120%] rounded-full bg-[radial-gradient(closest-side,rgba(255,45,30,.75),rgba(200,10,30,.35)_55%,transparent)] blur-[1.4em]" />
+            <div className="carta-fogo-2 absolute -bottom-[8%] left-[15%] h-[45%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgba(255,120,40,.55),transparent)] blur-[1.2em]" />
+            <div className="absolute inset-x-0 top-0 h-[40%] bg-gradient-to-b from-[rgba(255,40,60,.12)] to-transparent" />
+          </>
+        ) : (
+          <div className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-white/25 to-transparent" />
+        )}
         <div className="absolute left-1/2 top-[8%] h-[46%] w-px" style={{ background: tema.line }} />
         <div className="absolute -right-[3em] top-[2em] h-[9em] w-[9em] rounded-full border-[0.12em]" style={{ borderColor: tema.line }} />
       </div>
@@ -115,7 +124,10 @@ export function CartaFut({
 
       <div className="flex flex-1 items-start justify-between">
         <div className="flex flex-col items-center leading-none">
-          <span className="num text-[3.6em] leading-[0.85]">{pendente || oculto ? "?" : carta.geral}</span>
+          <span
+            className="num text-[3.6em] leading-[0.85]"
+            style={rubi ? { textShadow: "0 0 0.18em rgba(255,30,50,.85), 0 0 0.5em rgba(255,30,50,.45)" } : undefined}
+          >{pendente || oculto ? "?" : carta.geral}</span>
           <span className="mt-[0.25em] text-[0.95em] font-bold tracking-wide" style={{ color: tema.sub }}>
             {carta.posicao.abbr}
           </span>
@@ -131,9 +143,16 @@ export function CartaFut({
         </div>
         <div
           className="mt-[0.3em] grid h-[6.2em] w-[6.2em] place-items-center rounded-full border-[0.14em]"
-          style={{ background: tema.avatar, borderColor: tema.ring }}
+          style={{
+            background: tema.avatar,
+            borderColor: tema.ring,
+            boxShadow: rubi ? "0 0 0.6em rgba(255,30,50,.55), inset 0 0 0.5em rgba(255,30,50,.3)" : undefined,
+          }}
         >
-          <span className="num text-[2.4em] leading-none">{iniciais(carta.nome)}</span>
+          <span
+            className="num text-[2.4em] leading-none"
+            style={rubi ? { textShadow: "0 0 0.25em rgba(255,30,50,.7)" } : undefined}
+          >{iniciais(carta.nome)}</span>
         </div>
       </div>
 

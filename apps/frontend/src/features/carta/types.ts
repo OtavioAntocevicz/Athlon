@@ -86,5 +86,5 @@ export const TIER_COR: Record<string, string> = {
   bronze: "#B97A4E",
   prata: "#C3C8CF",
   ouro: "#F0C552",
-  rubi: "#C2183A",
+  rubi: "#E11D35",
 };

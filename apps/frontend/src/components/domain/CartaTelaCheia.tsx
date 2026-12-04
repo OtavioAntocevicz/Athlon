@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { cn } from "@/lib/cn";
 import { CartaFut, type CartaView } from "./CartaFut";
 
 const FUNDO: Record<string, string> = {
@@ -8,7 +9,7 @@ const FUNDO: Record<string, string> = {
   bronze: "radial-gradient(70% 55% at 50% 42%,#7E4A2A 0%,#1E120B 75%)",
   prata: "radial-gradient(70% 55% at 50% 42%,#7B838D 0%,#16191D 75%)",
   ouro: "radial-gradient(70% 55% at 50% 42%,#9C6E16 0%,#1E140A 75%)",
-  rubi: "radial-gradient(70% 55% at 50% 42%,#8E0F2A 0%,#1A0509 75%)",
+  rubi: "radial-gradient(80% 60% at 50% 60%,#2A0207 0%,#0A0103 60%,#030001 100%)",
   pendente: "radial-gradient(70% 55% at 50% 42%,#4A2E20 0%,#1A100B 75%)",
 };
 const AURA: Record<string, string> = {
@@ -16,7 +17,7 @@ const AURA: Record<string, string> = {
   bronze: "rgba(227,174,132,.5)",
   prata: "rgba(235,240,246,.55)",
   ouro: "rgba(255,214,102,.7)",
-  rubi: "rgba(255,92,120,.8)",
+  rubi: "rgba(255,25,45,.75)",
   pendente: "rgba(232,184,74,.3)",
 };
 
@@ -55,6 +56,15 @@ export function CartaTelaCheia({
       style={{ background: FUNDO[tier] ?? FUNDO.pendente }}
       onClick={onClose}
     >
+      {tier === "rubi" && (
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="carta-fogo absolute -bottom-[25%] left-1/2 h-[75%] w-[140%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,40,20,.55),rgba(170,8,25,.3)_55%,transparent)] blur-3xl" />
+          <div className="carta-fogo-2 absolute -bottom-[10%] left-[10%] h-[50%] w-[55%] rounded-full bg-[radial-gradient(closest-side,rgba(255,110,30,.4),transparent)] blur-3xl" />
+          <div className="carta-fogo-3 absolute -bottom-[12%] right-[5%] h-[55%] w-[60%] rounded-full bg-[radial-gradient(closest-side,rgba(230,20,40,.45),transparent)] blur-3xl" />
+          <div className="carta-fogo-2 absolute left-1/2 top-[30%] h-[45%] w-[90%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,30,50,.18),transparent)] blur-3xl" />
+        </div>
+      )}
+
       <button
         type="button"
         onClick={onClose}
@@ -78,13 +88,23 @@ export function CartaTelaCheia({
             className="text-[min(4.6vw,2.6vh,26px)]"
           />
           <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" style={{ clipPath: "polygon(13% 0,87% 0,100% 6%,100% 86%,50% 100%,0 86%,0 6%)" }}>
-            <div className="carta-brilho absolute -top-[10%] h-[120%] w-1/3 bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+            <div className={cn(
+                "carta-brilho absolute -top-[10%] h-[120%] w-1/3 bg-gradient-to-r from-transparent to-transparent",
+                tier === "rubi" ? "via-[rgba(255,70,80,.45)]" : "via-white/60",
+              )} />
           </div>
         </div>
       </div>
 
       <div className="carta-sobe mt-6 text-center text-white">
-        {carta.tier && <p className="num text-3xl leading-none tracking-wide">{carta.tier.nome.toUpperCase()}</p>}
+        {carta.tier && (
+          <p
+            className={cn("num text-3xl leading-none tracking-wide", tier === "rubi" && "text-[#FF3347]")}
+            style={tier === "rubi" ? { textShadow: "0 0 12px rgba(255,30,50,.8)" } : undefined}
+          >
+            {carta.tier.nome.toUpperCase()}
+          </p>
+        )}
         {subtitulo && <p className="mt-1.5 text-sm text-white/75">{subtitulo}</p>}
         <p className="mt-3 text-xs text-white/55">Toque fora da carta para fechar</p>
       </div>
