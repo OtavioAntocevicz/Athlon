@@ -50,7 +50,7 @@ export function AdminEdicaoProfessoresPage() {
       setErroExcluir("");
       queryClient.invalidateQueries({ queryKey: ["admin"] });
     },
-    onError: (e) => setErroExcluir(getErrorMessage(e, "Erro ao excluir professor")),
+    onError: (e) => setErroExcluir(getErrorMessage(e, "Erro ao excluir treinador")),
   });
 
   return (
@@ -65,7 +65,7 @@ export function AdminEdicaoProfessoresPage() {
         </button>
 
         <PageHeader
-          title="Professores"
+          title="Treinadores"
           subtitle="Ativar, desativar ou excluir a conta do treinador"
         />
 
@@ -73,7 +73,7 @@ export function AdminEdicaoProfessoresPage() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="pl-10"
-            placeholder="Buscar professor..."
+            placeholder="Buscar treinador..."
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
@@ -150,13 +150,13 @@ export function AdminEdicaoProfessoresPage() {
           setExcluirAlvo(null);
           setErroExcluir("");
         }}
-        title="Excluir professor"
+        title="Excluir treinador"
         description={
           excluirAlvo ? (
             <>
               <p>
                 Excluir <strong>{excluirAlvo.nome}</strong> remove permanentemente a conta
-                de login e todas as turmas deste professor.
+                de login e todas as turmas deste treinador.
               </p>
               <p className="mt-1">
                 Os alunos <strong>não</strong> são excluídos do sistema — apenas saem
@@ -165,7 +165,7 @@ export function AdminEdicaoProfessoresPage() {
             </>
           ) : null
         }
-        confirmLabel="Excluir professor permanentemente"
+        confirmLabel="Excluir treinador permanentemente"
         isPending={excluirMutation.isPending}
         error={erroExcluir}
         onConfirm={() => {

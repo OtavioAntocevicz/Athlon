@@ -29,7 +29,7 @@ function rotuloContagem(total: number, statusFiltro: string): string {
   if (statusFiltro === "inativo") {
     return `${total} ${total === 1 ? "inativo" : "inativos"}`;
   }
-  return `${total} ${total === 1 ? "professor" : "professores"}`;
+  return `${total} ${total === 1 ? "treinador" : "treinadores"}`;
 }
 
 export function AdminProfessoresPage() {
@@ -56,7 +56,7 @@ export function AdminProfessoresPage() {
 
   const subtitle = useMemo(() => {
     if (isLoading) return "Carregando...";
-    if (listaVazia) return "Nenhum professor cadastrado";
+    if (listaVazia) return "Nenhum treinador cadastrado";
     if (semResultados) return "Nenhum resultado";
     return rotuloContagem(lista.length, statusFiltro);
   }, [isLoading, listaVazia, semResultados, lista.length, statusFiltro]);
@@ -65,7 +65,7 @@ export function AdminProfessoresPage() {
     <AdminShell>
       <PageEnter variant="fade">
         <div className="mb-5 flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between [&>div:first-child]:mb-0">
-          <PageHeader title="Professores" subtitle={subtitle} />
+          <PageHeader title="Treinadores" subtitle={subtitle} />
           <Button className="w-full shrink-0 sm:w-auto" onClick={() => navigate("/admin/professores/novo")}>
             <Plus className="h-4 w-4" /> Novo professor
           </Button>
@@ -87,7 +87,7 @@ export function AdminProfessoresPage() {
 
         {isError && (
           <QueryError
-            message={getErrorMessage(error, "Não foi possível carregar professores.")}
+            message={getErrorMessage(error, "Não foi possível carregar treinadores.")}
             onRetry={() => void refetch()}
           />
         )}
@@ -100,7 +100,7 @@ export function AdminProfessoresPage() {
               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-[8px] border-2 border-accent bg-primary text-white">
                 <Users className="h-7 w-7" />
               </div>
-              <p className="text-base font-semibold text-primary">Nenhum professor ainda</p>
+              <p className="text-base font-semibold text-primary">Nenhum treinador ainda</p>
               <p className="mt-1 max-w-xs text-sm text-muted-foreground">
                 Crie o primeiro treinador para ele começar a montar turmas no app.
               </p>

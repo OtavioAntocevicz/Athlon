@@ -144,7 +144,7 @@ export function TurmaAlunoDetailPage() {
           <p className="text-sm font-semibold text-destructive">Acesso restrito por inadimplência</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Regularize sua mensalidade da turma <strong>{turma.nome}</strong> e solicite seu
-            desbloqueio ao professor.
+            desbloqueio ao treinador.
           </p>
         </Card>
       )}

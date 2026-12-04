@@ -306,11 +306,11 @@ export async function reenviarConviteProfessor(professorId: string) {
   );
 
   if (!prof) {
-    throw new AppError(404, "NOT_FOUND", "Professor não encontrado");
+    throw new AppError(404, "NOT_FOUND", "Treinador não encontrado");
   }
 
   if (!prof.usuario_ativo) {
-    throw new AppError(400, "PROFESSOR_INATIVO", "Reative o professor antes de reenviar o convite.");
+    throw new AppError(400, "PROFESSOR_INATIVO", "Reative o treinador antes de reenviar o convite.");
   }
 
   const convite = await enviarConviteProfessor({
@@ -371,7 +371,7 @@ export async function obterProfessor(professorId: string) {
   );
 
   if (!prof) {
-    throw new AppError(404, "NOT_FOUND", "Professor não encontrado");
+    throw new AppError(404, "NOT_FOUND", "Treinador não encontrado");
   }
 
   const turmasResumo = await listarTurmasResumoProfessor(professorId);
@@ -410,7 +410,7 @@ export async function atualizarStatusProfessor(
   );
 
   if (!prof) {
-    throw new AppError(404, "NOT_FOUND", "Professor não encontrado");
+    throw new AppError(404, "NOT_FOUND", "Treinador não encontrado");
   }
 
   await execute(
@@ -439,7 +439,7 @@ export async function excluirProfessorAdmin(professorId: string) {
   );
 
   if (!prof) {
-    throw new AppError(404, "NOT_FOUND", "Professor não encontrado");
+    throw new AppError(404, "NOT_FOUND", "Treinador não encontrado");
   }
 
   return withTransaction(async () => {

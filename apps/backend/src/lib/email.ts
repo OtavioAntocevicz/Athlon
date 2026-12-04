@@ -76,7 +76,7 @@ export async function sendProfessorWelcomeEmail(
 
   if (!env.resendApiKey) {
     console.info(
-      `[email:dev] Convite de professor para ${input.to}\n  Link: ${input.link}`,
+      `[email:dev] Convite de treinador para ${input.to}\n  Link: ${input.link}`,
     );
     return;
   }

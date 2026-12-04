@@ -390,7 +390,7 @@ export async function getMinhaAssinatura(professorId: string) {
   const professor = await queryOne<ProfessorAssinaturaRow>(
     `${PROFESSOR_SELECT} WHERE p.id = $1`,
     [professorId],
-    { message: "Professor não encontrado" },
+    { message: "Treinador não encontrado" },
   );
   return {
     ...serializarFicha(professor),
@@ -471,7 +471,7 @@ export async function getFichaAdmin(professorId: string) {
   const professor = await queryOne<ProfessorAssinaturaRow>(
     `${PROFESSOR_SELECT} WHERE p.id = $1`,
     [professorId],
-    { message: "Professor não encontrado" },
+    { message: "Treinador não encontrado" },
   );
   return {
     ...serializarFicha(professor),
