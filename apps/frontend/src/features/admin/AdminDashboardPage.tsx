@@ -71,7 +71,7 @@ export function AdminDashboardPage() {
                 >
                   <span className="num text-[42px] leading-none">{dash.professoresAtivos}</span>
                   <span className="text-[13px]">
-                    {dash.professoresAtivos === 1 ? "professor ativo" : "professores ativos"}
+                    {dash.professoresAtivos === 1 ? "treinador ativo" : "treinadores ativos"}
                   </span>
                 </button>
                 <button
@@ -98,7 +98,7 @@ export function AdminDashboardPage() {
             <div className="mt-3 grid grid-cols-2 gap-3">
               <MetricCard title="Turmas" value={String(dash.totalTurmas)} icon={GraduationCap} />
               <MetricCard
-                title="Professores inativos"
+                title="Treinadores inativos"
                 value={String(inativos)}
                 icon={UserX}
                 accent={inativos > 0 ? "warning" : "default"}
@@ -113,13 +113,13 @@ export function AdminDashboardPage() {
             <SheetList>
               <SheetRow
                 lead={<RowIcon icon={Plus} gold />}
-                title="Novo professor"
+                title="Novo treinador"
                 subtitle="Criar acesso de treinador"
                 onClick={() => navigate("/admin/professores/novo")}
               />
               <SheetRow
                 lead={<RowIcon icon={GraduationCap} />}
-                title="Ver professores"
+                title="Ver treinadores"
                 subtitle={`${totalProfessores} ${totalProfessores === 1 ? "cadastrado" : "cadastrados"}`}
                 onClick={() => navigate("/admin/professores")}
               />

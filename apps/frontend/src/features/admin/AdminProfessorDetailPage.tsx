@@ -62,7 +62,7 @@ export function AdminProfessorDetailPage() {
     } else {
       setConviteFeedback({
         tipo: "aviso",
-        mensagem: "Professor criado, mas o convite não foi enviado. Use “Reenviar convite”.",
+        mensagem: "Treinador criado, mas o convite não foi enviado. Use “Reenviar convite”.",
       });
     }
 
@@ -93,7 +93,7 @@ export function AdminProfessorDetailPage() {
       setExcluirAberto(false);
       navigate("/admin/professores");
     },
-    onError: (e) => setErroExcluir(getErrorMessage(e, "Erro ao excluir professor")),
+    onError: (e) => setErroExcluir(getErrorMessage(e, "Erro ao excluir treinador")),
   });
 
   const reenviarConviteMutation = useMutation({
@@ -145,7 +145,7 @@ export function AdminProfessorDetailPage() {
     return (
       <AdminShell showNav={false}>
         <p className="pt-8 text-sm text-destructive">
-          {error instanceof Error ? error.message : "Professor não encontrado"}
+          {error instanceof Error ? error.message : "Treinador não encontrado"}
         </p>
         <Button className="mt-4" onClick={() => navigate("/admin/professores")}>
           Voltar
@@ -157,8 +157,8 @@ export function AdminProfessorDetailPage() {
   const toggleStatus = () => {
     const next = !data.ativo;
     const msg = next
-      ? "Reativar este professor?"
-      : "Desativar este professor? Ele não poderá mais entrar no app.";
+      ? "Reativar este treinador?"
+      : "Desativar este treinador? Ele não poderá mais entrar no app.";
     if (!window.confirm(msg)) return;
     statusMutation.mutate(next, {
       onError: (e) => alert(getErrorMessage(e, "Erro ao atualizar status")),
@@ -356,12 +356,12 @@ export function AdminProfessorDetailPage() {
           setExcluirAberto(false);
           setErroExcluir("");
         }}
-        title="Excluir professor"
+        title="Excluir treinador"
         description={
           <>
             <p>
               Excluir <strong>{data.nome}</strong> remove permanentemente a conta de
-              login e todas as turmas deste professor (matrículas, mensalidades e
+              login e todas as turmas deste treinador (matrículas, mensalidades e
               comprovantes das turmas).
             </p>
             <p className="mt-1">
@@ -377,7 +377,7 @@ export function AdminProfessorDetailPage() {
             )}
           </>
         }
-        confirmLabel="Excluir professor permanentemente"
+        confirmLabel="Excluir treinador permanentemente"
         isPending={excluirMutation.isPending}
         error={erroExcluir}
         onConfirm={() => excluirMutation.mutate()}

@@ -33,7 +33,7 @@ export function AdminAssinaturasResumo() {
 
   return (
     <>
-      <SectionTitle>Assinaturas dos professores</SectionTitle>
+      <SectionTitle>Assinaturas dos treinadores</SectionTitle>
       <div className="rounded-xl bg-white p-4">
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
@@ -51,7 +51,7 @@ export function AdminAssinaturasResumo() {
         </div>
         {data.previstoMesCentavos === 0 && (
           <p className="mt-2 text-[13px] text-muted-foreground">
-            Nenhuma cobrança neste mês. Defina o valor de cada professor na ficha dele.
+            Nenhuma cobrança neste mês. Defina o valor de cada treinador na ficha dele.
           </p>
         )}
       </div>
