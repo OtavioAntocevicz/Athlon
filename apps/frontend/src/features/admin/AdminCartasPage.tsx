@@ -391,6 +391,20 @@ export function AdminCartasPage() {
         carta={cheia ? previa : null}
         atributos={rascunho?.atributos ?? []}
         subtitulo={`Prévia, ${item?.nome ?? ""}`}
+        verso={
+          previa
+            ? {
+                posicao: previa.posicao.nome,
+                turma: "Turma exemplo",
+                partes: { treinador: Math.min(99, (previa.geral ?? 90) - 1), colegas: Math.min(99, (previa.geral ?? 90) + 1), presenca: 2 },
+                presenca: { presentes: 9, total: 10 },
+                rodadasColegas: 4,
+                historico: [-9, -6, -7, -4, -2, 0].map((d) => Math.max(40, (previa.geral ?? 90) + d)),
+                ranking: { posicao: 1, total: 12 },
+                avaliadaEm: new Date().toLocaleDateString("pt-BR"),
+              }
+            : undefined
+        }
         onClose={() => setCheia(false)}
       />
 

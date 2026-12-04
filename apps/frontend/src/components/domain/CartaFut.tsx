@@ -327,3 +327,147 @@ export function CartaFut({
     </div>
   );
 }
+
+/** Informações do verso da carta. Campos ausentes somem do verso. */
+export type VersoCarta = {
+  posicao: string;
+  turma?: string;
+  partes?: { treinador: number; colegas: number | null; presenca: number } | null;
+  presenca?: { presentes: number; total: number };
+  rodadasColegas?: number;
+  historico?: number[];
+  ranking?: { posicao: number; total: number | null } | null;
+  avaliadaEm?: string | null;
+};
+
+const sinal = (n: number) => (n > 0 ? `+${n}` : String(n));
+
+function Linha({ rotulo, dica, valor, cor }: { rotulo: string; dica?: string; valor: string; cor: string }) {
+  return (
+    <div className="flex items-center justify-between gap-[0.6em] py-[0.18em]">
+      <span className="min-w-0">
+        <span className="block text-[0.9em] font-bold leading-tight">{rotulo}</span>
+        {dica && (
+          <span className="block truncate text-[0.72em] font-semibold leading-tight" style={{ color: cor }}>
+            {dica}
+          </span>
+        )}
+      </span>
+      <b className="num shrink-0 text-[1.5em] leading-none">{valor}</b>
+    </div>
+  );
+}
+
+function Evolucao({ valores, cor }: { valores: number[]; cor: string }) {
+  const v = valores.slice(-10);
+  const min = Math.min(...v) - 2;
+  const max = Math.max(...v) + 2;
+  const pts = v.map((g, i) => `${(i / (v.length - 1)) * 100},${30 - ((g - min) / (max - min || 1)) * 26 - 2}`);
+  const [ux, uy] = pts[pts.length - 1].split(",");
+  return (
+    <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-[1.9em] w-full overflow-visible" aria-hidden>
+      <polyline points={pts.join(" ")} fill="none" stroke={cor} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <circle cx={ux} cy={uy} r={2.4} fill={cor} />
+    </svg>
+  );
+}
+
+/**
+ * Verso da carta: o mesmo formato e acabamento do nível, com o nome, de onde vem o número,
+ * a presença e a evolução. Medido em `em`, como a frente.
+ */
+export function CartaVerso({
+  carta,
+  verso,
+  className,
+  tema: temaFixo,
+}: {
+  carta: CartaView;
+  verso: VersoCarta;
+  className?: string;
+  tema?: Tema;
+}) {
+  const pendente = !carta.tier;
+  const tema = temaFixo ?? TEMAS[carta.tier?.key ?? "pendente"] ?? TEMAS.pendente;
+  const nivel = pendente ? 0 : (NIVEL[carta.tier!.key] ?? 0);
+  const fx = pendente ? undefined : tema.efeito;
+  const p = verso.partes;
+  const pres = verso.presenca;
+  const rodadas = verso.rodadasColegas ?? 0;
+
+  return (
+    <div
+      className={cn(
+        "relative isolate flex aspect-[0.72] w-[16em] shrink-0 flex-col pb-[3em]",
+        // Ouro e Lenda têm enfeites nas laterais: o texto fica mais para dentro
+        nivel >= 3 ? "px-[2.3em]" : "px-[1.7em]",
+        nivel >= 2 ? "pt-[2.1em]" : "pt-[1.6em]",
+        className,
+      )}
+      style={{ background: tema.bg, color: tema.ink, ...mascaraCarta(pendente ? null : carta.tier!.key) }}
+    >
+      {/* véu escuro/claro para a leitura no verso */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: fx ? "rgba(0,0,0,.38)" : "rgba(255,255,255,.12)" }} />
+      <Ornamentos nivel={nivel} tema={tema} />
+
+      <p className="num text-center text-[0.9em] tracking-[0.3em]" style={{ color: tema.sub }}>
+        ATHLON
+      </p>
+      <p
+        className="mt-[0.3em] line-clamp-2 text-center text-[1.2em] font-bold leading-tight"
+        style={fx ? { textShadow: `0 0 0.4em ${fx.brilho}` } : undefined}
+      >
+        {carta.nome}
+      </p>
+      <p className="mt-[0.15em] truncate text-center text-[0.8em] font-semibold" style={{ color: tema.sub }}>
+        {[verso.posicao, verso.turma].filter(Boolean).join(" · ")}
+      </p>
+
+      <div className="mt-[0.5em] border-t" style={{ borderColor: tema.line }} />
+
+      {pendente ? (
+        <p className="my-auto text-center text-[0.95em] font-semibold" style={{ color: tema.sub }}>
+          O treinador ainda vai avaliar você. Depois disso, sua carta aparece aqui.
+        </p>
+      ) : p ? (
+        <div className="mt-[0.3em]">
+          <Linha rotulo="Treinador" dica="60% da carta" valor={String(p.treinador)} cor={tema.sub} />
+          <Linha
+            rotulo="Colegas"
+            dica={p.colegas == null ? "Sem votação ainda" : `40%, ${rodadas} ${rodadas === 1 ? "votação" : "votações"}`}
+            valor={p.colegas == null ? "–" : String(p.colegas)}
+            cor={tema.sub}
+          />
+          <Linha
+            rotulo="Presença"
+            dica={pres && pres.total ? `${pres.presentes} de ${pres.total} treinos (30 dias)` : "Poucos treinos ainda"}
+            valor={sinal(p.presenca)}
+            cor={tema.sub}
+          />
+        </div>
+      ) : (
+        <p className="my-auto text-center text-[0.95em] font-semibold" style={{ color: tema.sub }}>
+          O treinador mostra só o nível nesta turma. Você é {carta.tier!.nome}.
+        </p>
+      )}
+
+      {!pendente && verso.historico && verso.historico.length >= 2 && (
+        <div className="mt-[0.4em]">
+          <p className="text-[0.7em] font-bold uppercase tracking-[0.12em]" style={{ color: tema.sub }}>
+            Evolução
+          </p>
+          <Evolucao valores={verso.historico} cor={tema.ink} />
+        </div>
+      )}
+
+      <div className="mt-auto pt-[0.4em] text-center text-[0.68em] font-bold leading-snug" style={{ color: tema.sub }}>
+        {verso.ranking && (
+          <p className="whitespace-nowrap">
+            {verso.ranking.posicao}º{verso.ranking.total ? ` de ${verso.ranking.total}` : ""} na turma
+          </p>
+        )}
+        {verso.avaliadaEm && <p className="whitespace-nowrap">Avaliada em {verso.avaliadaEm}</p>}
+      </div>
+    </div>
+  );
+}
