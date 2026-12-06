@@ -273,7 +273,7 @@ export function MensalidadeDetailPage() {
                   1. Copie o PIX e pague no app do banco.
                 </p>
                 <Button className="w-full" onClick={() => setUploadStep(2)}>
-                  Já paguei — escolher arquivo
+                  Já paguei - escolher arquivo
                 </Button>
               </div>
             )}

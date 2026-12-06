@@ -53,7 +53,7 @@ export interface RegisterAlunoResult {
 
 export interface MfaStatus {
   habilitado: boolean;
-  /** Secret já gerado e ainda não confirmado — use o autenticador existente, sem nova conta. */
+  /** Secret já gerado e ainda não confirmado - use o autenticador existente, sem nova conta. */
   setupPendente: boolean;
   backupCodesRestantes: number;
 }
@@ -68,7 +68,7 @@ export interface MfaConfirmResponse {
   backupCodes: string[];
 }
 
-/** Resposta de login/cadastro — tokens ficam em cookies httpOnly (não vêm no JSON). */
+/** Resposta de login/cadastro - tokens ficam em cookies httpOnly (não vêm no JSON). */
 export type AuthTokens = AuthSession;
 
 export interface DashboardProfessor {

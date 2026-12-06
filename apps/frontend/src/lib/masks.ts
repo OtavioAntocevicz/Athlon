@@ -92,7 +92,7 @@ export function maskCnpj(value: string): string {
  * - e-mail / chave aleatória (com letras): sem máscara
  * - telefone (ex: 41912345678 ou +55…): (41) 91234-5678
  * - só números até 11 dígitos (não telefone): CPF
- * - 12–14 dígitos: CNPJ
+ * - 12-14 dígitos: CNPJ
  */
 export function maskChavePix(value: string): string {
   if (!value) return "";

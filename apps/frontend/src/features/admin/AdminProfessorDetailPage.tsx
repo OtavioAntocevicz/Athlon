@@ -365,7 +365,7 @@ export function AdminProfessorDetailPage() {
               comprovantes das turmas).
             </p>
             <p className="mt-1">
-              Os alunos <strong>não</strong> são excluídos do sistema — apenas saem
+              Os alunos <strong>não</strong> são excluídos do sistema - apenas saem
               dessas turmas.
             </p>
             {data.totalTurmas > 0 && (

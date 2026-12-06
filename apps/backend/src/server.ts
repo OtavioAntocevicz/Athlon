@@ -17,7 +17,7 @@ const server = app.listen(env.port, () => {
     setTimeout(() => void dispararCatchUp(), 5_000);
   }
   if (!env.vapidPublicKey || !env.vapidPrivateKey) {
-    console.warn("[web-push] VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY ausentes — push da barra do sistema desligado");
+    console.warn("[web-push] VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY ausentes - push da barra do sistema desligado");
   }
 });
 

@@ -20,7 +20,7 @@ import * as service from "./assinaturas.service.js";
 
 const uploadLimiter = rateLimit({ windowMs: 60 * 1000, max: 10 });
 
-/* Professor: /api/v1/assinatura — liberado mesmo com acesso bloqueado, para ele pagar. */
+/* Professor: /api/v1/assinatura - liberado mesmo com acesso bloqueado, para ele pagar. */
 export const assinaturaProfessorRouter = Router();
 assinaturaProfessorRouter.use(authenticate, requireProfessorBase);
 
