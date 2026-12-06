@@ -131,7 +131,8 @@ Documentação completa: **[docs/DOCUMENTACAO.md](./docs/DOCUMENTACAO.md)**
 | `pnpm db:migrate` | Aplica migrations SQL |
 | `pnpm test:db` | Testa conexão PostgreSQL |
 | `pnpm seed:admin` | Cria usuário ADM |
-| `pnpm test` | Build de shared-types + testes do frontend (outros pacotes: ver DOCUMENTACAO §22) |
+| `pnpm test` | Testes de shared-types, frontend e backend |
+| `pnpm typecheck` | Checagem de tipos (backend e frontend) |
 | `pnpm dev:mobile` | Expo dev server (app Play Store) |
 
 ## Licença

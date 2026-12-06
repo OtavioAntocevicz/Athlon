@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { hideBootSplash } from "./hide-boot-splash";
+import { hideBootSplash, markAppBootReady } from "./hide-boot-splash";
 
 describe("hideBootSplash", () => {
   beforeEach(() => {
@@ -27,11 +27,21 @@ describe("hideBootSplash", () => {
     expect(() => hideBootSplash()).not.toThrow();
   });
 
-  it("remove o splash depois do fade", () => {
+  it("sem a sessão pronta, some sozinho depois do tempo máximo", async () => {
+    vi.useFakeTimers();
+    hideBootSplash();
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(document.getElementById("boot-splash")).not.toBeNull();
+    await vi.runAllTimersAsync();
+    expect(document.getElementById("boot-splash")).toBeNull();
+  });
+
+  it("remove o splash depois do fade quando a sessão fica pronta", async () => {
     vi.useFakeTimers();
     hideBootSplash();
     expect(document.getElementById("boot-splash")).not.toBeNull();
-    vi.runAllTimers();
+    markAppBootReady();
+    await vi.runAllTimersAsync();
     expect(document.getElementById("boot-splash")).toBeNull();
   });
 });

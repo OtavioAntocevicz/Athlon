@@ -79,7 +79,7 @@ Além disso, o professor pode enviar **avisos** para a turma (imediato ou agenda
 | **E-mail** | Resend |
 | **Push** | Web Push (VAPID) |
 | **Instalação** | Web, PWA (Android/iOS) e app Play Store (`apps/mobile` — WebView) |
-| **Testes** | Vitest (shared-types, frontend e backend) |
+| **Testes** | Vitest (shared-types e frontend), `node:test` (backend), CI no GitHub Actions |
 | **Monorepo** | pnpm workspaces |
 | **Tipos compartilhados** | `@athlon/shared-types` (Zod schemas + enums) |
 | **Produção** | Vercel (frontend) + Railway (API + PostgreSQL + crons) |
@@ -1296,8 +1296,8 @@ O `.gitignore` já protege esses arquivos. Use `.env.example` como referência.
 | `pnpm build:backend` | Build só do backend (Railway) |
 | `pnpm build:vercel` | Alias para `build:frontend` |
 | `pnpm db:migrate` | Aplica migrations SQL |
-| `pnpm test` | Build de shared-types + testes do frontend |
-| `pnpm --filter @athlon/shared-types test` | Testes dos schemas e da conta da carta |
+| `pnpm test` | Testes de shared-types, frontend e backend |
+| `pnpm typecheck` | Checagem de tipos do backend e do frontend |
 | `pnpm test:db` | Testa conexão PostgreSQL |
 | `pnpm seed:admin` | Cria usuário ADM inicial no banco |
 | `pnpm --filter @athlon/frontend test:watch` | Testes do PWA em modo watch |
@@ -1568,14 +1568,15 @@ pnpm test
 Roda, em sequência:
 
 1. Build de `@athlon/shared-types`
-2. Testes do frontend
+2. Testes de `shared-types` (schemas Zod e conta da carta)
+3. Testes do frontend
+4. Testes do backend (`tsx --test`)
 
-Os outros pacotes rodam à parte:
+Checagem de tipos do backend e do frontend: `pnpm typecheck`.
 
-```bash
-pnpm --filter @athlon/shared-types test                        # schemas Zod e conta da carta
-cd apps/backend && npx tsx --test src/lib/*.test.ts            # backend (node:test)
-```
+### CI (GitHub Actions)
+
+`.github/workflows/ci.yml` roda em toda PR e em cada push na `main`: instala com `--frozen-lockfile`, `pnpm typecheck`, `pnpm test` e o build do frontend. Uma PR com o check vermelho não deve ser mesclada.
 
 ### O que é coberto
 
