@@ -41,7 +41,9 @@ function gerarTituloEvento(tipo: string, adversario?: string | null, titulo?: st
 }
 
 function formatarDataHora(iso: string): string {
+  // O servidor roda em UTC: sem o fuso, um jogo às 19h aparecia como 22h na notificação.
   return new Date(iso).toLocaleString("pt-BR", {
+    timeZone: "America/Sao_Paulo",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -180,6 +182,8 @@ async function notificarEventoParaTurma(
   turmaId: string,
   turmaNome: string,
   evento: { tipo: string; titulo: string; inicio: string; local: string | null },
+  /** Título da notificação; o padrão é o de evento novo. */
+  tituloNotificacao?: (tipoLabel: string) => string,
 ) {
   const tipoLabel = labelTipoEvento(evento.tipo);
   const dataLabel = formatarDataHora(evento.inicio);
@@ -195,7 +199,7 @@ async function notificarEventoParaTurma(
     if (!usuarioId) continue;
     await criarNotificacao(
       usuarioId,
-      `Novo ${tipoLabel} da turma`,
+      tituloNotificacao ? tituloNotificacao(tipoLabel) : `Novo ${tipoLabel} da turma`,
       `${turmaNome} · ${dataLabel}${localLabel}`,
       "EVENTO_TURMA",
       `/minhas-turmas/${turmaId}`,
@@ -327,7 +331,7 @@ export async function atualizarEvento(
     adversario: string | null;
     descricao: string | null;
     local: string | null;
-    inicio: string;
+    inicio: string | Date;
   }>(
     `SELECT tipo, titulo, adversario, descricao, local, inicio
      FROM "Evento" WHERE id = $1`,
@@ -382,6 +386,20 @@ export async function atualizarEvento(
     { message: "Evento não encontrado" },
   );
 
+  // Avisa os alunos só quando muda o que importa para ir ao jogo: data/hora ou local.
+  const inicioAntes = new Date(atual.inicio).getTime();
+  const inicioDepois = new Date(atualizado.inicio).getTime();
+  const localAntes = (atual.local ?? "").trim();
+  const localDepois = (atualizado.local ?? "").trim();
+  if (inicioDepois > Date.now() && (inicioAntes !== inicioDepois || localAntes !== localDepois)) {
+    await notificarEventoParaTurma(
+      turmaId,
+      atualizado.turma_nome ?? "",
+      { tipo: atualizado.tipo, titulo: atualizado.titulo, inicio: new Date(atualizado.inicio).toISOString(), local: atualizado.local },
+      (tipoLabel) => (inicioAntes !== inicioDepois ? `${tipoLabel} mudou de horário` : `${tipoLabel} mudou de local`),
+    ).catch((e) => console.error("[eventos] notificar edição", e));
+  }
+
   return mapEvento(atualizado);
 }
 
@@ -393,10 +411,27 @@ export async function excluirEvento(
   await assertTurmaDoProfessor(turmaId, professorId);
   await assertEventoDoProfessor(eventoId, turmaId, professorId);
 
+  const evento = await queryOne<{ tipo: string; titulo: string; local: string | null; inicio: string | Date; turma_nome: string }>(
+    `SELECT e.tipo, e.titulo, e.local, e.inicio, t.nome AS turma_nome
+       FROM "Evento" e JOIN "Turma" t ON t.id = e.turma_id WHERE e.id = $1`,
+    [eventoId],
+    { message: "Evento não encontrado" },
+  );
+
   await execute(
     `UPDATE "Evento" SET ativo = false, atualizado_em = $1 WHERE id = $2`,
     [now(), eventoId],
   );
+
+  // Jogo que ainda ia acontecer: avisa que foi cancelado.
+  if (new Date(evento.inicio).getTime() > Date.now()) {
+    await notificarEventoParaTurma(
+      turmaId,
+      evento.turma_nome,
+      { tipo: evento.tipo, titulo: evento.titulo, inicio: new Date(evento.inicio).toISOString(), local: evento.local },
+      (tipoLabel) => `${tipoLabel} cancelado`,
+    ).catch((e) => console.error("[eventos] notificar cancelamento", e));
+  }
 
   return { ok: true };
 }

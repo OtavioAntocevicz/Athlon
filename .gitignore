@@ -11,3 +11,4 @@ coverage
 *.pem
 .cursor/
 node-compile-cache/
+*.tsbuildinfo

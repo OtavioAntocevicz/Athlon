@@ -9,6 +9,8 @@
     "build": "pnpm --filter @athlon/shared-types build && tsc",
     "start": "tsx scripts/migrate.ts && tsx scripts/seed-admin.ts && node dist/server.js",
     "db:migrate": "tsx scripts/migrate.ts",
+    "test": "tsx --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
     "test:db": "tsx scripts/test-db.ts",
     "seed:admin": "tsx scripts/seed-admin.ts",
     "seed:contas-teste": "tsx scripts/seed-contas-teste.ts",

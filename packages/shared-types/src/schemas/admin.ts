@@ -201,3 +201,29 @@ export interface AuditoriaAdminLista {
   page: number;
   limit: number;
 }
+
+/** Uso da infraestrutura (painel do ADM): banco no Railway e arquivos no Cloudflare R2. */
+export interface UsoTabela {
+  nome: string;
+  bytes: number;
+  linhas: number;
+}
+
+export interface UsoInfra {
+  geradoEm: string;
+  banco: {
+    bytes: number;
+    limiteBytes: number;
+    tabelas: UsoTabela[];
+    conexoes: number;
+    versao: string;
+  };
+  /** null quando o R2 não está configurado ou não respondeu. */
+  arquivos: {
+    bytes: number;
+    limiteBytes: number;
+    objetos: number;
+    pastas: { prefixo: string; bytes: number; objetos: number }[];
+    erro?: string;
+  } | null;
+}

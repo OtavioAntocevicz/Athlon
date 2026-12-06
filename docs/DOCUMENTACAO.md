@@ -79,7 +79,7 @@ Além disso, o professor pode enviar **avisos** para a turma (imediato ou agenda
 | **E-mail** | Resend |
 | **Push** | Web Push (VAPID) |
 | **Instalação** | Web, PWA (Android/iOS) e app Play Store (`apps/mobile` — WebView) |
-| **Testes** | Vitest (shared-types, frontend e backend) |
+| **Testes** | Vitest (shared-types e frontend), `node:test` (backend), CI no GitHub Actions |
 | **Monorepo** | pnpm workspaces |
 | **Tipos compartilhados** | `@athlon/shared-types` (Zod schemas + enums) |
 | **Produção** | Vercel (frontend) + Railway (API + PostgreSQL + crons) |
@@ -384,6 +384,8 @@ Navegador (athlonsport.app.br)
       início da cobrança, observações internas, histórico
     - Aprovar/recusar comprovante, registrar pagamento recebido por fora (Pix,
       transferência, dinheiro), liberar acesso por 7 dias
+10d. Uso do sistema (/admin/uso, também no Início e em Edição): espaço do banco (Railway, volume
+     de 5 GB) e dos arquivos (Cloudflare R2, 10 GB grátis), com o que mais ocupa e alerta em 70% e 90%
 10c. Cartas (/admin/cartas): edita atributos, pesos e posições da carta por modalidade,
      com prévia de cada nível
 11. BottomNav: Início | Treinadores | Alunos | Edição | Perfil
@@ -471,6 +473,7 @@ Arquivo: `apps/frontend/src/app/router.tsx`
 | `/admin/alunos/:id` | AdminAlunoDetailPage | Perfil do aluno (leitura + atalhos) |
 | `/admin/turmas/:id` | AdminTurmaDetailPage | Detalhe da turma (leitura) |
 | `/admin/cartas` | AdminCartasPage | Configuração das cartas por modalidade |
+| `/admin/uso` | AdminUsoPage | Uso do banco (Railway) e dos arquivos (Cloudflare R2) |
 | `/admin/edicao` | AdminEdicaoPage | Hub de ações administrativas |
 | `/admin/edicao/matricular` | AdminEdicaoMatricularPage | Matricular aluno |
 | `/admin/edicao/remover` | AdminEdicaoRemoverPage | Remover aluno da turma |
@@ -546,6 +549,7 @@ Rate limit: 20 tentativas / 15 min em login, cadastro e recuperação de senha.
 | POST | `/alunos/:id/trocar-turma` | `{ turmaOrigemId, turmaDestinoId }` |
 | POST | `/alunos/:id/desbloquear` | `{ turmaId }` liberar bloqueio de inadimplência |
 | GET | `/auditoria` | Lista eventos de auditoria (`?acao`, `?page`, `?limit`) |
+| GET | `/uso` | Tamanho do banco e das tabelas, conexões, e uso do R2 por pasta. Cache de 10 min; `?atualizar=1` ignora o cache (no máximo 1x/min) |
 
 ### Turmas - `/api/v1/turmas` (Professor)
 
@@ -920,6 +924,7 @@ Ideia inspirada no app Manchete (cartas de vôlei da galera), refeita para o Ath
 - Novos eventos nascem com `permite_confirmacao_aluno = true`: o aluno confirma "vou" / "não vou" até o início (ver "Chamada e confirmação em jogos").
 - Exclusão é soft delete (`ativo = false`).
 - Ao criar, notificação `EVENTO_TURMA` para todos alunos ativos da turma (in-app + push).
+- Ao editar um evento futuro, se mudar data/hora ou local, os alunos recebem "Amistoso/Campeonato mudou de horário" ou "mudou de local"; ao excluir um evento futuro, recebem "... cancelado" (mesmo tipo `EVENTO_TURMA`). Horários nas notificações em horário de Brasília.
 - **Aluno:** card "Próximo evento" no dashboard (o mais próximo entre todas as turmas); lista "Próximos eventos" na tela da turma; página `/eventos` com filtros **Próximos**, **Passados** e **Todos** (`passado` na API agregada `GET /eventos`).
 - **Professor:** lista agregada em `/eventos` e passados permanecem no detalhe da turma para editar/excluir.
 - Implementação: `apps/backend/src/modules/eventos/eventos.service.ts`; tabela `Evento` em `001_schema.sql`.
@@ -932,10 +937,10 @@ Ideia inspirada no app Manchete (cartas de vôlei da galera), refeita para o Ath
 
 | Evento | Destinatário | Tipo | Quando |
 |--------|--------------|------|--------|
-| Nova mensalidade | Aluno | `MENSALIDADE_NOVA` | Cron mensal (dia 1) |
+| Nova mensalidade | Aluno | `MENSALIDADE_NOVA` | Cron mensal (dia 1): só mensalidades do mês em aberto (isentos não recebem), uma vez por mensalidade |
 | Mensalidade atrasada | Aluno | `MENSALIDADE_ATRASADA:{turmaId}` | Cron diário (máx. 1x/semana) |
 | Aviso do professor | Aluno | `AVISO_PROFESSOR` | Imediato ou cron horário |
-| Evento da turma | Aluno | `EVENTO_TURMA` | Professor cria amistoso/campeonato |
+| Evento da turma | Aluno | `EVENTO_TURMA` | Treinador cria, muda horário/local ou cancela amistoso/campeonato |
 | Comprovante aprovado | Aluno | `COMPROVANTE_APROVADO` | Ação do professor |
 | Comprovante recusado | Aluno | `COMPROVANTE_RECUSADO` | Ação do professor |
 | Pagamento confirmado | Aluno | `PAGAMENTO_CONFIRMADO` | Marcar pago manual |
@@ -1143,6 +1148,8 @@ Chaves já estão no Railway de produção. Só regenere com `pnpm --filter @ath
 | `VAPID_SUBJECT` | Produção | `mailto:suporte@athlonsport.app.br` |
 | `RESEND_API_KEY` | Recuperação de senha | Chave Resend |
 | `EMAIL_FROM` | Recuperação de senha | Remetente (ex.: `ATHLON <noreply@athlonsport.app.br>`) |
+| `USO_LIMITE_BANCO_MB` | Não | Limite usado no painel de uso para o banco (padrão 5000, volume do Railway) |
+| `USO_LIMITE_ARQUIVOS_MB` | Não | Limite usado no painel de uso para o R2 (padrão 10000, plano gratuito) |
 | `RECOVERY_SHOW_CODE` | Dev | `true` exibe código na tela sem e-mail (desligar em produção) |
 | `ADMIN_EMAIL` | Seed ADM | E-mail do administrador (`pnpm seed:admin`) |
 | `ADMIN_PASSWORD` | Seed ADM | Senha inicial do administrador |
@@ -1296,8 +1303,8 @@ O `.gitignore` já protege esses arquivos. Use `.env.example` como referência.
 | `pnpm build:backend` | Build só do backend (Railway) |
 | `pnpm build:vercel` | Alias para `build:frontend` |
 | `pnpm db:migrate` | Aplica migrations SQL |
-| `pnpm test` | Build de shared-types + testes do frontend |
-| `pnpm --filter @athlon/shared-types test` | Testes dos schemas e da conta da carta |
+| `pnpm test` | Testes de shared-types, frontend e backend |
+| `pnpm typecheck` | Checagem de tipos do backend e do frontend |
 | `pnpm test:db` | Testa conexão PostgreSQL |
 | `pnpm seed:admin` | Cria usuário ADM inicial no banco |
 | `pnpm --filter @athlon/frontend test:watch` | Testes do PWA em modo watch |
@@ -1402,16 +1409,15 @@ pnpm install
 
 ## 21. Funcionalidades futuras
 
-Backlog completo em `docs/Melhoria.md`. Principais pendências:
+Backlog completo e priorizado em `docs/Melhoria.md`. Principais pendências:
 
-- Notificação ao aluno quando o professor edita um evento (hoje só na criação)
+- Admin corrigir dados sem mexer no banco: redefinir senha, editar cadastro, criar aluno, mensalidades e turmas pelo admin
 - Bloqueio mais rígido de inadimplência (redirecionar direto para mensalidades)
-- Deduplicar a notificação de nova mensalidade (1x por mês/turma/aluno)
 - Testes E2E (Playwright) e de integração da API
 - Analytics, feature flags reais e Sentry no frontend
 - Push nativo (FCM) no app da Play Store
 
-Já entregues (saíram desta lista): chamada e RSVP em jogos, eventos passados para o aluno, notificação ao professor quando chega comprovante, exclusão definitiva de professor, relatório financeiro com CSV.
+Já entregues (saíram desta lista): chamada e RSVP em jogos, eventos passados para o aluno, notificação ao professor quando chega comprovante, exclusão definitiva de professor, relatório financeiro com CSV, painel de uso do sistema no admin, CI, olhinho na senha, aviso de evento alterado/cancelado e aviso de nova mensalidade só para quem tem cobrança.
 
 ---
 
@@ -1568,14 +1574,15 @@ pnpm test
 Roda, em sequência:
 
 1. Build de `@athlon/shared-types`
-2. Testes do frontend
+2. Testes de `shared-types` (schemas Zod e conta da carta)
+3. Testes do frontend
+4. Testes do backend (`tsx --test`)
 
-Os outros pacotes rodam à parte:
+Checagem de tipos do backend e do frontend: `pnpm typecheck`.
 
-```bash
-pnpm --filter @athlon/shared-types test                        # schemas Zod e conta da carta
-cd apps/backend && npx tsx --test src/lib/*.test.ts            # backend (node:test)
-```
+### CI (GitHub Actions)
+
+`.github/workflows/ci.yml` roda em toda PR e em cada push na `main`: instala com `--frozen-lockfile`, `pnpm typecheck`, `pnpm test` e o build do frontend. Uma PR com o check vermelho não deve ser mesclada.
 
 ### O que é coberto
 

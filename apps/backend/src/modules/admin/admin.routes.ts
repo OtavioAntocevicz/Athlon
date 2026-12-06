@@ -16,10 +16,20 @@ import {
   registrarAuditoriaAdmin,
 } from "../../lib/auditoria.js";
 import * as adminService from "./admin.service.js";
+import { getUsoInfra } from "../../lib/uso-infra.js";
 
 export const adminRouter = Router();
 
 adminRouter.use(authenticate, requireAdmin, requireAdminMfa);
+
+/** Uso do banco (Railway) e dos arquivos (Cloudflare R2). `?atualizar=1` ignora o cache. */
+adminRouter.get("/uso", async (req, res, next) => {
+  try {
+    res.json({ data: await getUsoInfra(req.query.atualizar === "1") });
+  } catch (e) {
+    next(e);
+  }
+});
 
 adminRouter.get("/dashboard", async (req, res, next) => {
   try {

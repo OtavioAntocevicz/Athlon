@@ -15,7 +15,8 @@
     "db:migrate": "pnpm --filter @athlon/backend db:migrate",
     "test:db": "pnpm --filter @athlon/backend test:db",
     "seed:admin": "pnpm --filter @athlon/backend seed:admin",
-    "test": "pnpm --filter @athlon/shared-types build && pnpm --filter @athlon/frontend test",
+    "test": "pnpm --filter @athlon/shared-types build && pnpm --filter @athlon/shared-types test && pnpm --filter @athlon/frontend test && pnpm --filter @athlon/backend test",
+    "typecheck": "pnpm --filter @athlon/shared-types build && pnpm --filter @athlon/backend typecheck && pnpm --filter @athlon/frontend typecheck",
     "dev:mobile": "pnpm --filter @athlon/mobile start"
   },
   "dependencies": {
