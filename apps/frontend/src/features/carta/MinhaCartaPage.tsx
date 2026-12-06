@@ -154,7 +154,7 @@ export function MinhaCartaPage() {
                             <Parte
                               titulo="Colegas"
                               peso="40%"
-                              valor={atual.carta.partes.colegas == null ? "–" : String(atual.carta.partes.colegas)}
+                              valor={atual.carta.partes.colegas == null ? "-" : String(atual.carta.partes.colegas)}
                               nota={
                                 atual.carta.partes.colegas == null
                                   ? "Ainda sem votação suficiente"

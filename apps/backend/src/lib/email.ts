@@ -61,7 +61,7 @@ type SendProfessorWelcomeEmailInput = {
 export async function sendProfessorWelcomeEmail(
   input: SendProfessorWelcomeEmailInput,
 ): Promise<void> {
-  const subject = "Bem-vindo ao ATHLON — crie sua senha";
+  const subject = "Bem-vindo ao ATHLON - crie sua senha";
   const nome = escapeHtml(input.nome);
   const link = escapeHtml(input.link);
   const html = `

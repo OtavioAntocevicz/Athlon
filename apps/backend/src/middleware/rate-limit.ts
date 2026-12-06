@@ -1,6 +1,6 @@
 import rateLimit from "express-rate-limit";
 
-/** Limite global da API — protege contra abuso automatizado. */
+/** Limite global da API - protege contra abuso automatizado. */
 export const globalApiLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 200,
@@ -9,7 +9,7 @@ export const globalApiLimiter = rateLimit({
   message: { error: { code: "RATE_LIMIT", message: "Muitas requisições. Tente novamente em instantes." } },
 });
 
-/** Limite para renovação de tokens — reduz brute-force de refresh tokens. */
+/** Limite para renovação de tokens - reduz brute-force de refresh tokens. */
 export const refreshTokenLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,

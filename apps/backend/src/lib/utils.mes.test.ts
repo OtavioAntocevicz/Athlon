@@ -9,7 +9,7 @@ import {
   toMesReferenciaDate,
 } from "./utils.js";
 
-// node-pg devolve Date para TIMESTAMP/DATE — não pode quebrar com .slice
+// node-pg devolve Date para TIMESTAMP/DATE - não pode quebrar com .slice
 const mesDate = new Date("2026-08-01T00:00:00.000Z");
 assert.equal(chaveMesFromIso(mesDate), "2026-08");
 assert.equal(chaveMesFromIso("2026-08-01T12:00:00.000Z"), "2026-08");

@@ -32,7 +32,7 @@ export const passwordSchema = z
     "Senha deve conter letras e números",
   );
 
-/** Código de convite da turma — obrigatório e normalizado (trim + maiúsculas). */
+/** Código de convite da turma - obrigatório e normalizado (trim + maiúsculas). */
 export const codigoConviteSchema = z
   .string({ required_error: "Código da turma é obrigatório" })
   .transform((v) => v.trim().toUpperCase())

@@ -325,7 +325,7 @@ export const CartaFut = memo(function CartaFut({
         {atributos.map((a) => (
           <div key={a.key} className="flex items-baseline justify-center gap-[0.35em]">
             <b className="num w-[1.5em] text-right text-[1.35em] leading-none">
-              {carta.atributos && !oculto ? carta.atributos[a.key] : "–"}
+              {carta.atributos && !oculto ? carta.atributos[a.key] : "-"}
             </b>
             <span className="w-[2.4em] text-[0.85em] font-semibold" style={{ color: tema.sub }}>
               {a.abbr}
@@ -451,7 +451,7 @@ export const CartaVerso = memo(function CartaVerso({
           <Linha
             rotulo="Colegas"
             dica={p.colegas == null ? "Sem votação ainda" : `40%, ${rodadas} ${rodadas === 1 ? "votação" : "votações"}`}
-            valor={p.colegas == null ? "–" : String(p.colegas)}
+            valor={p.colegas == null ? "-" : String(p.colegas)}
             cor={tema.sub}
           />
           <Linha
