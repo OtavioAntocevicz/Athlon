@@ -1,5 +1,6 @@
 import cron from "node-cron";
-import { query, queryMaybeOne } from "../lib/db.js";
+import { query } from "../lib/db.js";
+import { inicioDoMes, toMesReferenciaDate } from "../lib/utils.js";
 import {
   marcarAtrasados,
   gerarMensalidadesParaTurma,
@@ -16,38 +17,39 @@ import {
   runAssinaturasMensal,
 } from "../modules/assinaturas/assinaturas.service.js";
 
+/**
+ * Avisa quem ganhou cobrança no mês: só mensalidades do mês atual ainda em aberto (isento não
+ * tem cobrança, então não recebe) e uma vez por mensalidade, mesmo que o job rode de novo.
+ */
 async function notificarNovasMensalidades() {
-  const turmas = await query<{ id: string; nome: string; dia_vencimento: number | null }>(
-    `SELECT id, nome, dia_vencimento FROM "Turma" WHERE arquivada_em IS NULL`,
+  const mes = toMesReferenciaDate(inicioDoMes());
+  const pendentes = await query<{ id: string; aluno_id: string; turma_nome: string; vencimento: string | Date | null }>(
+    `SELECT p.id, p.aluno_id, t.nome AS turma_nome, p.vencimento
+       FROM "Pagamento" p
+       JOIN "Turma" t ON t.id = p.turma_id AND t.arquivada_em IS NULL
+       JOIN "MatriculaTurma" m ON m.aluno_id = p.aluno_id AND m.turma_id = p.turma_id AND m.afastado = false
+      WHERE p.mes_referencia = $1::date
+        AND p.status = 'PENDENTE'
+        AND NOT EXISTS (
+          SELECT 1 FROM "Notificacao" n
+           WHERE n.tipo = 'MENSALIDADE_NOVA' AND n.url = '/mensalidades/' || p.id
+        )`,
+    [mes],
   );
 
-  for (const turma of turmas) {
-    const matriculas = await query<{ aluno_id: string }>(
-      `SELECT aluno_id FROM "MatriculaTurma"
-       WHERE turma_id = $1 AND afastado = false`,
-      [turma.id],
+  for (const p of pendentes) {
+    const usuarioId = await usuarioIdDoAluno(p.aluno_id);
+    if (!usuarioId) continue;
+    const venc = p.vencimento
+      ? ` com vencimento em ${new Date(p.vencimento).toLocaleDateString("pt-BR", { timeZone: "UTC", day: "2-digit", month: "2-digit" })}`
+      : "";
+    await criarNotificacao(
+      usuarioId,
+      "Nova mensalidade",
+      `Você tem uma nova mensalidade da turma ${p.turma_nome}${venc}.`,
+      "MENSALIDADE_NOVA",
+      `/mensalidades/${p.id}`,
     );
-
-    for (const m of matriculas) {
-      const usuarioId = await usuarioIdDoAluno(m.aluno_id);
-      if (!usuarioId) continue;
-
-      const pagamento = await queryMaybeOne<{ id: string }>(
-        `SELECT id FROM "Pagamento"
-         WHERE aluno_id = $1 AND turma_id = $2
-         ORDER BY mes_referencia DESC
-         LIMIT 1`,
-        [m.aluno_id, turma.id],
-      );
-
-      await criarNotificacao(
-        usuarioId,
-        "Nova mensalidade",
-        `Você tem uma nova mensalidade da turma ${turma.nome} com vencimento no dia ${turma.dia_vencimento}.`,
-        "MENSALIDADE_NOVA",
-        pagamento?.id ? `/mensalidades/${pagamento.id}` : "/mensalidades",
-      );
-    }
   }
 }
 

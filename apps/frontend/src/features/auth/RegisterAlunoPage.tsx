@@ -104,7 +104,7 @@ export function RegisterAlunoPage() {
         </Field>
 
         <Field label="Senha" required error={errors.senha?.message}>
-          <Input type="password" placeholder="Mínimo 6 caracteres" {...register("senha")} />
+          <Input type="password" placeholder="Mínimo 8, com letras e números" {...register("senha")} />
         </Field>
 
         <Field label="WhatsApp" required error={errors.whatsapp?.message}>

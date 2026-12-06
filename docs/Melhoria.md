@@ -14,7 +14,10 @@ Legenda: **Alta** = vai aparecer no piloto ou hoje exige mexer no banco · **Mé
   - painel **Uso do sistema** no admin (banco no Railway e arquivos no Cloudflare R2, alertas em 70% e 90%);
   - **CI no GitHub Actions** (tipos, testes e build em toda PR);
   - testes do backend em `pnpm test`;
-  - teste do splash corrigido.
+  - teste do splash corrigido;
+  - **olhinho para mostrar/esconder a senha** em todos os campos de senha (login, cadastro, esqueci a senha, trocar senha);
+  - alunos avisados quando um evento **muda de horário, de local ou é cancelado**;
+  - aviso de **nova mensalidade** só para quem tem cobrança no mês (isentos não recebem), uma vez só.
 - **Turma piloto** (dono): uso real por 2 a 4 semanas para validar chamada, cobrança e carta antes de novas funções grandes.
 
 ---
@@ -57,8 +60,6 @@ Sugestão: uma PR única "Admin: corrigir dados sem depender do banco" com os it
 
 | Melhoria | Prioridade | Situação hoje (verificado no código) |
 |----------|------------|--------------------------------------|
-| **Notificar alunos ao editar um evento** (data, local, adversário) | Alta | Pendente. `atualizarEvento` não notifica; só a criação avisa (`EVENTO_TURMA`) |
-| **Notificação de "nova mensalidade" mais precisa** | Média | Pendente, e pior do que estava descrito. O cron do dia 1 avisa **todos** os alunos ativos da turma, inclusive os **isentos** (que não têm cobrança) e sem conferir se a mensalidade do mês foi criada. Corrigir: avisar só quem ganhou cobrança nova naquele mês, uma vez |
 | **Bloqueio mais rígido do aluno inadimplente** (ir direto para as mensalidades atrasadas) | Baixa | Opcional. Hoje bloqueia só as turmas; início, financeiro e perfil continuam abertos (comportamento atual é razoável) |
 | **Relatório financeiro:** projeção de caixa e PDF | Baixa | Pendente. Já existem recebido × previsto por mês e CSV (#52) |
 | **Carta:** temporadas, conquistas, destaque do mês | Depois do piloto | Ideia. Só vale se o piloto mostrar que os alunos usam a carta |
@@ -74,7 +75,7 @@ Sugestão: uma PR única "Admin: corrigir dados sem depender do banco" com os it
 | **Testes de integração da API** com banco de teste | Média | Pendente |
 | **Sentry** (erros do frontend e da API) | Média | Pendente. Hoje só há os logs do Railway; erro no celular do usuário passa despercebido |
 | **Analytics e feature flags reais** | Baixa | Camadas prontas e desligadas (`lib/analytics/analytics.ts`, `lib/feature-flags/flags.ts`); falta escolher o serviço (PostHog etc.) |
-| **N+1 nas tarefas automáticas** | Baixa | Pendente. `sincronizarBloqueiosInadimplencia` faz uma consulta por matrícula e `notificarNovasMensalidades` também roda em laço. Irrelevante no volume atual; revisar com centenas de alunos |
+| **N+1 nas tarefas automáticas** | Baixa | Pendente. `sincronizarBloqueiosInadimplencia` faz uma consulta por matrícula . Irrelevante no volume atual; revisar com centenas de alunos |
 
 ---
 

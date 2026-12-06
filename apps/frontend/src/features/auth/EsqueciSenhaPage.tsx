@@ -210,7 +210,7 @@ export function EsqueciSenhaPage({
               <label className="mb-1.5 block text-sm font-medium text-primary">Nova senha</label>
               <Input
                 type="password"
-                placeholder="Mínimo 6 caracteres"
+                placeholder="Mínimo 8, com letras e números"
                 autoComplete="new-password"
                 {...codigoForm.register("senhaNova")}
               />

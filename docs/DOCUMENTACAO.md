@@ -924,6 +924,7 @@ Ideia inspirada no app Manchete (cartas de vôlei da galera), refeita para o Ath
 - Novos eventos nascem com `permite_confirmacao_aluno = true`: o aluno confirma "vou" / "não vou" até o início (ver "Chamada e confirmação em jogos").
 - Exclusão é soft delete (`ativo = false`).
 - Ao criar, notificação `EVENTO_TURMA` para todos alunos ativos da turma (in-app + push).
+- Ao editar um evento futuro, se mudar data/hora ou local, os alunos recebem "Amistoso/Campeonato mudou de horário" ou "mudou de local"; ao excluir um evento futuro, recebem "... cancelado" (mesmo tipo `EVENTO_TURMA`). Horários nas notificações em horário de Brasília.
 - **Aluno:** card "Próximo evento" no dashboard (o mais próximo entre todas as turmas); lista "Próximos eventos" na tela da turma; página `/eventos` com filtros **Próximos**, **Passados** e **Todos** (`passado` na API agregada `GET /eventos`).
 - **Professor:** lista agregada em `/eventos` e passados permanecem no detalhe da turma para editar/excluir.
 - Implementação: `apps/backend/src/modules/eventos/eventos.service.ts`; tabela `Evento` em `001_schema.sql`.
@@ -936,10 +937,10 @@ Ideia inspirada no app Manchete (cartas de vôlei da galera), refeita para o Ath
 
 | Evento | Destinatário | Tipo | Quando |
 |--------|--------------|------|--------|
-| Nova mensalidade | Aluno | `MENSALIDADE_NOVA` | Cron mensal (dia 1) |
+| Nova mensalidade | Aluno | `MENSALIDADE_NOVA` | Cron mensal (dia 1): só mensalidades do mês em aberto (isentos não recebem), uma vez por mensalidade |
 | Mensalidade atrasada | Aluno | `MENSALIDADE_ATRASADA:{turmaId}` | Cron diário (máx. 1x/semana) |
 | Aviso do professor | Aluno | `AVISO_PROFESSOR` | Imediato ou cron horário |
-| Evento da turma | Aluno | `EVENTO_TURMA` | Professor cria amistoso/campeonato |
+| Evento da turma | Aluno | `EVENTO_TURMA` | Treinador cria, muda horário/local ou cancela amistoso/campeonato |
 | Comprovante aprovado | Aluno | `COMPROVANTE_APROVADO` | Ação do professor |
 | Comprovante recusado | Aluno | `COMPROVANTE_RECUSADO` | Ação do professor |
 | Pagamento confirmado | Aluno | `PAGAMENTO_CONFIRMADO` | Marcar pago manual |
