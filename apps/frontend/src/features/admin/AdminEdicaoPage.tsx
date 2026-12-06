@@ -11,6 +11,7 @@ import {
   MessageSquare,
   ScrollText,
   IdCard,
+  Database,
 } from "lucide-react";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Card } from "@/components/ui/card";
@@ -18,6 +19,12 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { PageEnter } from "@/components/ui/page-enter";
 
 const acoes = [
+  {
+    to: "/admin/uso",
+    icon: Database,
+    title: "Uso do sistema",
+    desc: "Espaço do banco (Railway) e dos arquivos (Cloudflare R2)",
+  },
   {
     to: "/admin/cartas",
     icon: IdCard,

@@ -8,6 +8,7 @@ import { AdminShell } from "@/components/layout/AdminShell";
 import { MetricCard } from "@/components/domain/MetricCard";
 import { CourtLines } from "@/components/ui/court-lines";
 import { AdminAssinaturasResumo } from "./AdminAssinaturasResumo";
+import { AdminUsoResumo } from "./AdminUsoResumo";
 import { RowIcon, SectionTitle, SheetList, SheetRow } from "@/components/ui/sheet-list";
 import { dataPorExtenso, saudacao } from "@/lib/greeting";
 import { QueryError } from "@/components/ui/query-error";
@@ -106,6 +107,7 @@ export function AdminDashboardPage() {
             </div>
 
             <AdminAssinaturasResumo />
+            <AdminUsoResumo />
           </div>
 
           <div>

@@ -384,6 +384,8 @@ Navegador (athlonsport.app.br)
       início da cobrança, observações internas, histórico
     - Aprovar/recusar comprovante, registrar pagamento recebido por fora (Pix,
       transferência, dinheiro), liberar acesso por 7 dias
+10d. Uso do sistema (/admin/uso, também no Início e em Edição): espaço do banco (Railway, volume
+     de 5 GB) e dos arquivos (Cloudflare R2, 10 GB grátis), com o que mais ocupa e alerta em 70% e 90%
 10c. Cartas (/admin/cartas): edita atributos, pesos e posições da carta por modalidade,
      com prévia de cada nível
 11. BottomNav: Início | Treinadores | Alunos | Edição | Perfil
@@ -471,6 +473,7 @@ Arquivo: `apps/frontend/src/app/router.tsx`
 | `/admin/alunos/:id` | AdminAlunoDetailPage | Perfil do aluno (leitura + atalhos) |
 | `/admin/turmas/:id` | AdminTurmaDetailPage | Detalhe da turma (leitura) |
 | `/admin/cartas` | AdminCartasPage | Configuração das cartas por modalidade |
+| `/admin/uso` | AdminUsoPage | Uso do banco (Railway) e dos arquivos (Cloudflare R2) |
 | `/admin/edicao` | AdminEdicaoPage | Hub de ações administrativas |
 | `/admin/edicao/matricular` | AdminEdicaoMatricularPage | Matricular aluno |
 | `/admin/edicao/remover` | AdminEdicaoRemoverPage | Remover aluno da turma |
@@ -546,6 +549,7 @@ Rate limit: 20 tentativas / 15 min em login, cadastro e recuperação de senha.
 | POST | `/alunos/:id/trocar-turma` | `{ turmaOrigemId, turmaDestinoId }` |
 | POST | `/alunos/:id/desbloquear` | `{ turmaId }` liberar bloqueio de inadimplência |
 | GET | `/auditoria` | Lista eventos de auditoria (`?acao`, `?page`, `?limit`) |
+| GET | `/uso` | Tamanho do banco e das tabelas, conexões, e uso do R2 por pasta. Cache de 10 min; `?atualizar=1` ignora o cache (no máximo 1x/min) |
 
 ### Turmas - `/api/v1/turmas` (Professor)
 
@@ -1143,6 +1147,8 @@ Chaves já estão no Railway de produção. Só regenere com `pnpm --filter @ath
 | `VAPID_SUBJECT` | Produção | `mailto:suporte@athlonsport.app.br` |
 | `RESEND_API_KEY` | Recuperação de senha | Chave Resend |
 | `EMAIL_FROM` | Recuperação de senha | Remetente (ex.: `ATHLON <noreply@athlonsport.app.br>`) |
+| `USO_LIMITE_BANCO_MB` | Não | Limite usado no painel de uso para o banco (padrão 5000, volume do Railway) |
+| `USO_LIMITE_ARQUIVOS_MB` | Não | Limite usado no painel de uso para o R2 (padrão 10000, plano gratuito) |
 | `RECOVERY_SHOW_CODE` | Dev | `true` exibe código na tela sem e-mail (desligar em produção) |
 | `ADMIN_EMAIL` | Seed ADM | E-mail do administrador (`pnpm seed:admin`) |
 | `ADMIN_PASSWORD` | Seed ADM | Senha inicial do administrador |
