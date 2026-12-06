@@ -1,151 +1,153 @@
-# Melhorias pendentes - ATHLON
+# Melhorias - ATHLON
 
-Itens fora do escopo do MVP atual, organizados por prioridade.
+Backlog do produto, revisado contra o código em **dez/2026** (main até a PR #60).
 
 **Pendências que só o dono consegue concluir** (Play Store, testers, prints logados, Expo): [WHITELIST.md](./WHITELIST.md).
 
----
-
-## Concluído recentemente (dez/2026)
-
-- **[#47](https://github.com/OtavioAntocevicz/Athlon/pull/47)–[#51](https://github.com/OtavioAntocevicz/Athlon/pull/51)** — visual V3 "Clube"; correção da tela branca no MFA; assinatura do professor (cobrança, Pix, bloqueio, gestão no admin); sessão do admin estável e MFA lembrado por 7 dias; responsividade do admin.
-- **[#52](https://github.com/OtavioAntocevicz/Athlon/pull/52)** — valor por aluno (desconto/bolsa/isenção), Pix copia e cola com valor, cobrança no WhatsApp, chamada dos treinos, RSVP em jogos, relatório financeiro + CSV, arquivar turma.
-- **[#53](https://github.com/OtavioAntocevicz/Athlon/pull/53)–[#57](https://github.com/OtavioAntocevicz/Athlon/pull/57)** — carta do aluno estilo FUT (avaliação do treinador, votação dos colegas, presença), níveis Pedra → Lenda com design por nível, configuração no admin, tela cheia com giro 3D e verso, animações otimizadas.
-
-## Concluído recentemente (out/2026)
-
-- **Documentação sincronizada** com a `main` pós-PRs #16–#43: índice no `README.md`, guias Play Store, `WHITELIST.md` e referência em [DOCUMENTACAO.md §21.4](./DOCUMENTACAO.md#214-estado-do-repositório-e-prs-mescladas-atualizado-em-dez2026).
-- **PRs obsoletas fechadas:** [#16](https://github.com/OtavioAntocevicz/Athlon/pull/16) (ícones PWA) e [#25](https://github.com/OtavioAntocevicz/Athlon/pull/25) (checklist Play Store) — conteúdo já incorporado na `main`.
-- **[#44](https://github.com/OtavioAntocevicz/Athlon/pull/44)** — segunda passagem de docs (`README`, `DOCUMENTACAO`, `DEPLOY`, `WHITELIST`, `Melhoria`, Play Store, `apps/mobile`).
-- **[#45](https://github.com/OtavioAntocevicz/Athlon/pull/45)** — primeira onda UX: estados vazios/skeleton/toast/OTP; avisos do aluno (`GET /alunos/meus-avisos`); bottom nav e turma com abas; melhorias em mensalidades/comprovantes; API com paginação de notificações e validação de query.
-- **[#46](https://github.com/OtavioAntocevicz/Athlon/pull/46)** — [DESIGN.md](./DESIGN.md); fila de comprovantes com `previewUrl` e ações rápidas; upload aluno via `upload-url` + stepper; admin desktop (grid + erro/skeleton); MFA ADM com `StepIndicator`; batch de contagens em `listarProfessores` / status financeiro em `listarAlunosAdmin`; eventos do aluno com filtro passados/próximos.
-
-## Concluído recentemente (ago/2026)
-
-- **Migração de infraestrutura:** Supabase → Railway (PostgreSQL) + Cloudflare R2 + API separada (`api.athlonsport.app.br`)
-- **Crons unificados:** `node-cron` no Railway (avisos horários, diário, mensal)
-- **Três canais de acesso:** Web + PWA + app Play Store (`apps/mobile` — Expo + WebView apontando para o site)
-- **Domínio próprio:** `athlonsport.app.br` (frontend) + `api.athlonsport.app.br` (API)
-- **Verificação de e-mail do aluno:** cadastro sem código da turma → código 6 dígitos por e-mail → entrar na turma depois
-- **Resend em produção:** recuperação de senha, verificação de e-mail e resposta de chamado funcionando
-- **E-mail ao responder chamado:** ADM responde → aluno/professor recebe e-mail com a resposta
-- **App Play Store (shell):** `apps/mobile` com detecção `__ATHLON_APP__`; banner PWA oculto dentro do WebView
-- Migrations consolidadas em `apps/backend/migrations/` (inclui `003_email_verificacao.sql`)
-- Guias: [DEPLOY.md](./DEPLOY.md), [play-store-mobile.md](./play-store-mobile.md), [WHITELIST.md](./WHITELIST.md), [play-store-ficha.md](./play-store-ficha.md)
-- **Web Push:** VAPID no Railway; subscription no login; notificação na barra do sistema (PWA / HTTPS)
-- **Exclusão definitiva de professor:** detalhe do professor e Edição → Professores (`DELETE /admin/professores/:id`)
-- **MFA obrigatório no ADM:** um QR só até confirmar; códigos de backup consultáveis na tabela `"MfaBackupCode"`; regenerar códigos em `/admin/perfil`
-- **API:** subdomínio `api.athlonsport.app.br` (Railway) + proxy na Vercel (`/api/v1`, `/api/cron`)
-- **Segurança (PRs #26–#30):** rate limit, validação de origem, cookies httpOnly com rotação de refresh (`Sessao`), endurecimento de CORS/CRON
-- **MFA + auditoria ADM (#29–#39):** TOTP obrigatório, log em `AuditoriaAdmin`, tela **Edição → Log de auditoria**
-- **Play Store no repo (#42–#43):** screenshots públicos 1080×1920, `play-store-ficha.md`, `WHITELIST.md` operacional
-- **Ícones PWA (#24):** `icon-192.png` / `icon-512.png` quadrados a partir de `logo.png`
-
-## Concluído recentemente (jul/2026)
-
-Estes itens saíram do pendente ou foram entregues nesta rodada de UX/Admin:
-
-- Refino visual do app do **professor** (login, dashboard, turmas com foto, alunos, BottomNav, eventos)
-- Painel **ADM** expandido: jornada Professor → Turma → Aluno; lista global de alunos; área **Edição** (matricular, remover, trocar, desbloquear, ativar/desativar professor)
-- Foto da turma (`foto_url` + bucket `turmas-fotos`)
-- Dashboard ADM sem lista duplicada de professores (métricas + atalhos)
-- Travessões tipográficos padronizados para hífen (`-`)
-- UX do **aluno**: BottomNav com 5 itens (Eventos | Mensal | Início | Turmas | Perfil); dashboard; turmas com foto; perfil com **Chamado**
-- **Chamados**: aluno e professor abrem/acompanham; ADM responde em Edição → Chamados (migrations `20250712000000_chamados.sql`, `20250714000000_chamado_professor.sql`)
-- Comprovante: arquivo removido do R2 ao aprovar/recusar
-- Guia de configuração: [config-resend-web-push.md](./config-resend-web-push.md)
-- Economia free tier: polling de notificações 180s; react-query `staleTime` 90s / sem refetch on focus; signed URL só no detalhe do comprovante
-- **Code-splitting** no frontend: rotas com `React.lazy` (só login eager); bundle inicial menor (~438 KB); chunks sob demanda
-- Tutorial **iOS** (PWA): Safari → Tela de Início
-
-Detalhes em [DOCUMENTACAO.md §21.1](./DOCUMENTACAO.md#211-atualizações-recentes-jul2026).
+Legenda: **Alta** = vai aparecer no piloto ou hoje exige mexer no banco · **Média** = mais controle e segurança · **Baixa** = bom ter.
 
 ---
 
-## Pós-MVP
+## Em andamento
 
-### Relatório financeiro
-
-- **Entregue (#52):** recebido × previsto dos últimos meses (`GET /mensalidades/relatorio`) e exportação CSV (`GET /mensalidades/exportar.csv`).
-- **Pendente:** projeção de caixa e exportação em PDF.
-
-### Presença / chamada (RSVP)
-
-- **Entregue (#52):** chamada dos treinos (`ChamadaTreino` / `ChamadaPresenca`, % de presença em 90 dias) e confirmação "vou / não vou" em jogos (tabela `Presenca`).
-- A presença também entra na carta do aluno (#53).
-- Ver regras em [DOCUMENTACAO.md §10 - Chamada e confirmação em jogos](./DOCUMENTACAO.md#chamada-e-confirmação-em-jogos).
-
-### Instalação (Web / PWA / Play Store)
-
-- **Web:** navegador em https://athlonsport.app.br
-- **PWA — Android / Chromium:** banner com `beforeinstallprompt` ("Instalar app").
-- **PWA — iOS:** tutorial Safari → Adicionar à Tela de Início.
-- **Play Store:** app nativo shell (`apps/mobile`) — WebView do mesmo frontend; guia em [play-store-mobile.md](./play-store-mobile.md).
-- Dentro do app da loja, o banner de instalar PWA **não** aparece (`is-athlon-app.ts`).
-
-### Web Push em produção
-
-- **Status:** entregue em produção (ago/2026, refinado na [#41](https://github.com/OtavioAntocevicz/Athlon/pull/41)). Configuração: [config-resend-web-push.md](./config-resend-web-push.md) (Parte B) e [web-push-producao.md](./web-push-producao.md).
-- Requisitos do usuário: HTTPS, permissão concedida; no iOS, PWA na Tela de Início. No app da Play Store o push nativo (FCM) continua como fase 2.
-
-### E-mail transacional (Resend)
-
-- **Status:** configurado e **funcionando em produção** (domínio verificado, `RESEND_API_KEY` no Railway).
-- Tipos enviados: recuperação de senha, verificação de e-mail do aluno, resposta de chamado.
-- **Configuração / troubleshooting:** [config-resend-web-push.md](./config-resend-web-push.md) (Parte A)
-- **Contorno dev:** sem `RESEND_API_KEY`, o backend loga `[email:dev]` no terminal.
-- **Contorno legado:** `RECOVERY_SHOW_CODE=true` exibe código na tela (desligar em produção).
+- **[#61](https://github.com/OtavioAntocevicz/Athlon/pull/61)** (aberta, CI verde, aguardando merge):
+  - painel **Uso do sistema** no admin (banco no Railway e arquivos no Cloudflare R2, alertas em 70% e 90%);
+  - **CI no GitHub Actions** (tipos, testes e build em toda PR);
+  - testes do backend em `pnpm test`;
+  - teste do splash corrigido.
+- **Turma piloto** (dono): uso real por 2 a 4 semanas para validar chamada, cobrança e carta antes de novas funções grandes.
 
 ---
 
-## Refinamento
+## Pendente
 
-### Eventos de turma
+### 1. Admin: corrigir dados sem depender do banco (Alta)
 
-- **Entregue (#46):** aluno vê passados em `/eventos` (filtros Próximos / Passados / Todos).
-- **Pendente:** notificação ao editar evento (hoje só dispara na criação).
+Hoje o admin vê tudo e move alunos entre turmas, mas quase não **corrige dados**. Quando um cadastro sai errado, o único caminho é mexer direto no banco, como aconteceu com as contas de teste em dez/2026. Todas as ações abaixo devem exigir MFA e entrar na auditoria, como as atuais.
 
-### BottomNav do aluno
+| # | Melhoria | Situação hoje (verificado no código) |
+|---|----------|--------------------------------------|
+| 1.1 | **Senha e acesso de qualquer conta:** enviar e-mail de redefinição ou gerar link (para mandar no WhatsApp); confirmar o e-mail do aluno manualmente; encerrar todas as sessões de alguém | Não existe. Só o próprio usuário pede "Esqueci minha senha" |
+| 1.2 | **Editar cadastro** de treinador e aluno: nome, e-mail, telefone, CPF, chave Pix | Não existe. O admin só lê (`GET /admin/alunos/:id`, `GET /admin/professores/:id`) |
+| 1.3 | **Criar aluno pelo admin**, já com turma e e-mail confirmado (cadastro assistido, migração de turma) | Não existe. Aluno só entra pelo cadastro público |
+| 1.4 | **Mensalidades dos alunos pelo admin:** marcar paga ou isenta, desfazer pagamento marcado por engano, mudar valor ou vencimento de uma cobrança | Não existe. Só o treinador mexe |
+| 1.5 | **Editar turma pelo admin:** valor, vencimento, Pix, arquivar/reativar e **transferir para outro treinador** | Não existe. `/admin/turmas/:id` é só leitura |
 
-- Atual: `Início | Turmas | Financeiro | Eventos | Avisos` (e-mail pendente: `Verificar | Chamados | Perfil`).
-### Testes E2E (futuro)
+Sugestão: uma PR única "Admin: corrigir dados sem depender do banco" com os itens 1.1 a 1.5.
 
-- Testes unitários já existem: frontend (`pnpm test`, Vitest), shared-types (Vitest) e backend (`node:test`).
-- Pendente: E2E com Playwright (PWA no browser, incluindo fluxo de instalação simulado).
-- Pendente: testes de integração da API `POST /dispositivos` com banco de teste.
+### 2. Admin: mais controle e segurança (Média)
 
-### Analytics e Feature Flags
+| # | Melhoria | Situação hoje |
+|---|----------|---------------|
+| 2.1 | **Ativar/desativar aluno** (bloqueia o login sem perder o histórico) | Para aluno só existe excluir (definitivo); treinador já tem ativar/desativar |
+| 2.2 | **Aviso geral da plataforma**: notificação para todos, só treinadores ou só alunos (manutenção, novidades) | Não existe. Avisos são só do treinador para a turma |
+| 2.3 | **Segundo admin** (conta reserva) | Só existe o ADM do seed; criar outro exige mexer no banco. Sem ele, perder o autenticador e os códigos de backup tranca o painel |
+| 2.4 | **Saúde do sistema** junto do painel de uso: última execução das tarefas automáticas, e-mails que falharam, quantos usuários com push ativo | Parcial: a última execução já fica em `ConfiguracaoPlataforma` (`job_diario_ultimo`, `job_mensal_ultimo`), mas não aparece no admin |
+| 2.5 | **Custo do Railway** no painel de uso (crédito gasto no mês) | Não existe. Exige um token da API do Railway no backend |
 
-- Camadas desacopladas no frontend (`lib/analytics/`, `lib/feature-flags/`) com providers no-op.
-- Pendente: integrar PostHog, Firebase Analytics ou Amplitude; Feature Flags reais por ambiente/plataforma.
+### 3. Admin: bom ter (Baixa)
 
-### Sentry no frontend web
+| # | Melhoria | Situação hoje |
+|---|----------|---------------|
+| 3.1 | **Exportar CSV** de alunos, treinadores e pagamentos (contabilidade, pedidos LGPD) | O treinador já exporta o financeiro dele; o admin não exporta nada |
+| 3.2 | **Lixeira**: desfazer exclusão de turma, aluno ou treinador por alguns dias | Exclusões são definitivas |
+| 3.3 | "Ver como o usuário" (somente leitura) para suporte | Não existe. Não recomendado com permissão de escrita (privacidade) |
 
-- Pendente: `@sentry/react` no frontend web para crash reporting.
+### 4. Produto (treinador e aluno)
 
-### Comprovante temporário (R2)
+| Melhoria | Prioridade | Situação hoje (verificado no código) |
+|----------|------------|--------------------------------------|
+| **Notificar alunos ao editar um evento** (data, local, adversário) | Alta | Pendente. `atualizarEvento` não notifica; só a criação avisa (`EVENTO_TURMA`) |
+| **Notificação de "nova mensalidade" mais precisa** | Média | Pendente, e pior do que estava descrito. O cron do dia 1 avisa **todos** os alunos ativos da turma, inclusive os **isentos** (que não têm cobrança) e sem conferir se a mensalidade do mês foi criada. Corrigir: avisar só quem ganhou cobrança nova naquele mês, uma vez |
+| **Bloqueio mais rígido do aluno inadimplente** (ir direto para as mensalidades atrasadas) | Baixa | Opcional. Hoje bloqueia só as turmas; início, financeiro e perfil continuam abertos (comportamento atual é razoável) |
+| **Relatório financeiro:** projeção de caixa e PDF | Baixa | Pendente. Já existem recebido × previsto por mês e CSV (#52) |
+| **Carta:** temporadas, conquistas, destaque do mês | Depois do piloto | Ideia. Só vale se o piloto mostrar que os alunos usam a carta |
+| **Push nativo (FCM) no app da Play Store** | Média | Pendente. No WebView da loja o push web é limitado; PWA e navegador funcionam |
+| **App Store (iOS)** | Baixa | Pendente. Conta Apple (US$ 99/ano); hoje iPhone usa o PWA |
 
-- **Entregue:** ao aprovar ou recusar, o arquivo é removido do R2 e `arquivo_url` é limpo (`null`).
-- Falha ao apagar o R2 é só logada - a aprovação/recusa do pagamento não é bloqueada.
-- **Entregue (#46):** fila do professor expõe `previewUrl` para imagens; mensalidades continuam sem signed URL por item na listagem.
-- **Entregue (#46):** aluno envia via URL assinada de escrita (stepper na mensalidade); rota legada base64 permanece para compatibilidade.
+### 5. Técnico
 
-### Otimização N+1 (PostgreSQL)
+| Melhoria | Prioridade | Situação hoje |
+|----------|------------|---------------|
+| **CI no GitHub Actions** | - | Feito na #61 (aguardando merge) |
+| **Testes E2E (Playwright)**: login, comprovante, chamada, carta | Média | Pendente. Hoje há 62 testes unitários (shared-types, frontend e backend) |
+| **Testes de integração da API** com banco de teste | Média | Pendente |
+| **Sentry** (erros do frontend e da API) | Média | Pendente. Hoje só há os logs do Railway; erro no celular do usuário passa despercebido |
+| **Analytics e feature flags reais** | Baixa | Camadas prontas e desligadas (`lib/analytics/analytics.ts`, `lib/feature-flags/flags.ts`); falta escolher o serviço (PostHog etc.) |
+| **N+1 nas tarefas automáticas** | Baixa | Pendente. `sincronizarBloqueiosInadimplencia` faz uma consulta por matrícula e `notificarNovasMensalidades` também roda em laço. Irrelevante no volume atual; revisar com centenas de alunos |
 
-- **Entregue (#46):** `listarProfessores` (contagem de turmas/alunos em batch) e `listarAlunosAdmin` (`statusFinanceiroPorAlunos` em batch).
-- **Ainda adiado:** `sincronizarBloqueiosInadimplencia` (query por matrícula), outros loops em crons/avisos/eventos até volume real de usuários.
+---
 
-### Notificação de nova mensalidade
+## Concluído
 
-- Hoje o cron do dia 1 pode gerar notificação de "nova mensalidade" sem deduplicação (diferente do atraso, que já é limitado a 1x por semana).
-- Melhoria: enviar apenas uma vez por mês/turma/aluno, ou só quando a mensalidade for realmente criada pela primeira vez.
+### dez/2026
 
-### Bloqueio do aluno
+- **[#47](https://github.com/OtavioAntocevicz/Athlon/pull/47)–[#51](https://github.com/OtavioAntocevicz/Athlon/pull/51)**:
+  - visual V3 "Clube";
+  - correção da tela branca no MFA;
+  - assinatura do treinador (cobrança, Pix, bloqueio, gestão no admin);
+  - sessão do admin estável e MFA lembrado por 7 dias;
+  - responsividade do admin.
+- **[#52](https://github.com/OtavioAntocevicz/Athlon/pull/52)**:
+  - valor por aluno (desconto, bolsa ou isenção);
+  - Pix copia e cola com valor e cobrança no WhatsApp;
+  - chamada dos treinos e confirmação "vou / não vou" em jogos;
+  - relatório financeiro + CSV;
+  - arquivar turma;
+  - aviso ao treinador quando chega comprovante;
+  - padronização "Treinador".
+- **[#53](https://github.com/OtavioAntocevicz/Athlon/pull/53)–[#57](https://github.com/OtavioAntocevicz/Athlon/pull/57)**:
+  - carta do aluno estilo FUT (treinador, colegas e presença);
+  - níveis Pedra → Lenda com design por nível;
+  - configuração das cartas no admin;
+  - tela cheia com giro 3D e verso;
+  - animações otimizadas.
+- **[#58](https://github.com/OtavioAntocevicz/Athlon/pull/58)**: documentação alinhada com o código.
+- **[#59](https://github.com/OtavioAntocevicz/Athlon/pull/59)**: contas de teste (`treinador@gmail.com`, `aluno@gmail.com`) criadas por script opcional na subida da API.
+- **[#60](https://github.com/OtavioAntocevicz/Athlon/pull/60)**: travessões trocados por hífen em todos os textos.
 
-- Hoje o bloqueio por inadimplência restringe turmas e mantém acesso a home, mensalidades e perfil.
-- Melhoria opcional: bloqueio mais rígido - redirecionar o aluno direto para mensalidades em atraso e ocultar home/perfil até regularizar.
+### out/2026
 
-### Painel ADM - exclusão de professores
+- **[#44](https://github.com/OtavioAntocevicz/Athlon/pull/44)**: segunda passagem de docs.
+- **[#45](https://github.com/OtavioAntocevicz/Athlon/pull/45)**:
+  - estados vazios, skeleton, toast e OTP;
+  - avisos do aluno (`/meus-avisos`);
+  - turma com abas;
+  - paginação e validação na API.
+- **[#46](https://github.com/OtavioAntocevicz/Athlon/pull/46)**:
+  - [DESIGN.md](./DESIGN.md);
+  - fila de comprovantes com preview;
+  - upload direto ao R2 com passo a passo;
+  - admin no desktop;
+  - assistente de MFA;
+  - contagens em lote no admin;
+  - eventos passados para o aluno.
+- PRs obsoletas fechadas: [#16](https://github.com/OtavioAntocevicz/Athlon/pull/16) e [#25](https://github.com/OtavioAntocevicz/Athlon/pull/25).
 
-- O ADM pode **inativar** a conta (`PATCH /admin/professores/:id/status`) e **excluir definitivamente** (`DELETE /admin/professores/:id`) no detalhe do professor e em **Edição → Professores**.
-- A exclusão remove login, turmas e dados das turmas; alunos do sistema são preservados.
+### ago/2026
+
+- **Infraestrutura:**
+  - Supabase → Railway (PostgreSQL) + Cloudflare R2;
+  - API em `api.athlonsport.app.br` com proxy na Vercel;
+  - tarefas automáticas com `node-cron` e recuperação quando a API dorme.
+- **Acesso e canais:** Web, PWA e app da Play Store (`apps/mobile`, WebView); domínio próprio `athlonsport.app.br`.
+- **E-mail e notificações:**
+  - verificação de e-mail do aluno;
+  - Resend em produção (recuperação de senha, verificação, resposta de chamado);
+  - Web Push (VAPID).
+- **Segurança e admin:**
+  - rate limit, validação de origem, cookies httpOnly com rotação de sessão;
+  - MFA obrigatório e auditoria no admin;
+  - exclusão definitiva de treinador.
+- **Play Store:** screenshots, ficha e `WHITELIST.md`.
+
+### jul/2026
+
+- **Treinador:** refino visual e foto da turma.
+- **Admin:** jornada Treinador → Turma → Aluno, lista global de alunos, área **Edição** (matricular, remover, trocar, desbloquear, ativar/desativar treinador).
+- **Chamados de suporte:** aluno e treinador abrem; o ADM responde.
+- **Comprovantes:** o arquivo é apagado do R2 ao aprovar ou recusar.
+- **Desempenho:** code-splitting no frontend e economia de requisições (polling de 180 s, cache do React Query).
+- **iPhone:** tutorial de instalação do PWA no Safari.
+
+Detalhes históricos em [DOCUMENTACAO.md §21](./DOCUMENTACAO.md#21-funcionalidades-futuras).
