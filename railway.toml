@@ -5,7 +5,8 @@ buildCommand = "pnpm install && pnpm --filter @athlon/backend build"
 [deploy]
 # Migra o banco na subida (rede interna do Railway) e sobe a API.
 # seed:admin é idempotente: só cria o ADM se ainda não existir.
-startCommand = "pnpm --filter @athlon/backend db:migrate && pnpm --filter @athlon/backend seed:admin && pnpm --filter @athlon/backend start"
+# seed:contas-teste só age com SEED_SENHA_TREINADOR_TESTE / SEED_SENHA_ALUNO_TESTE definidas (contas treinador@ / aluno@ de teste).
+startCommand = "pnpm --filter @athlon/backend db:migrate && pnpm --filter @athlon/backend seed:admin && pnpm --filter @athlon/backend seed:contas-teste && pnpm --filter @athlon/backend start"
 healthcheckPath = "/health"
 healthcheckTimeout = 120
 restartPolicyType = "ON_FAILURE"
