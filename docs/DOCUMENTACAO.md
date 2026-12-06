@@ -1412,14 +1412,12 @@ pnpm install
 Backlog completo e priorizado em `docs/Melhoria.md`. Principais pendências:
 
 - Admin corrigir dados sem mexer no banco: redefinir senha, editar cadastro, criar aluno, mensalidades e turmas pelo admin
-- Notificação ao aluno quando o professor edita um evento (hoje só na criação)
 - Bloqueio mais rígido de inadimplência (redirecionar direto para mensalidades)
-- Notificação de nova mensalidade só para quem ganhou cobrança no mês (hoje avisa também os isentos)
 - Testes E2E (Playwright) e de integração da API
 - Analytics, feature flags reais e Sentry no frontend
 - Push nativo (FCM) no app da Play Store
 
-Já entregues (saíram desta lista): chamada e RSVP em jogos, eventos passados para o aluno, notificação ao professor quando chega comprovante, exclusão definitiva de professor, relatório financeiro com CSV.
+Já entregues (saíram desta lista): chamada e RSVP em jogos, eventos passados para o aluno, notificação ao professor quando chega comprovante, exclusão definitiva de professor, relatório financeiro com CSV, painel de uso do sistema no admin, CI, olhinho na senha, aviso de evento alterado/cancelado e aviso de nova mensalidade só para quem tem cobrança.
 
 ---
 

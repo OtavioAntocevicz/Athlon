@@ -1,6 +1,6 @@
 # Melhorias - ATHLON
 
-Backlog do produto, revisado contra o código em **dez/2026** (main até a PR #60).
+Backlog do produto, revisado contra o código em **dez/2026** (main até a PR #61).
 
 **Pendências que só o dono consegue concluir** (Play Store, testers, prints logados, Expo): [WHITELIST.md](./WHITELIST.md).
 
@@ -10,14 +10,6 @@ Legenda: **Alta** = vai aparecer no piloto ou hoje exige mexer no banco · **Mé
 
 ## Em andamento
 
-- **[#61](https://github.com/OtavioAntocevicz/Athlon/pull/61)** (aberta, CI verde, aguardando merge):
-  - painel **Uso do sistema** no admin (banco no Railway e arquivos no Cloudflare R2, alertas em 70% e 90%);
-  - **CI no GitHub Actions** (tipos, testes e build em toda PR);
-  - testes do backend em `pnpm test`;
-  - teste do splash corrigido;
-  - **olhinho para mostrar/esconder a senha** em todos os campos de senha (login, cadastro, esqueci a senha, trocar senha);
-  - alunos avisados quando um evento **muda de horário, de local ou é cancelado**;
-  - aviso de **nova mensalidade** só para quem tem cobrança no mês (isentos não recebem), uma vez só.
 - **Turma piloto** (dono): uso real por 2 a 4 semanas para validar chamada, cobrança e carta antes de novas funções grandes.
 
 ---
@@ -70,7 +62,6 @@ Sugestão: uma PR única "Admin: corrigir dados sem depender do banco" com os it
 
 | Melhoria | Prioridade | Situação hoje |
 |----------|------------|---------------|
-| **CI no GitHub Actions** | - | Feito na #61 (aguardando merge) |
 | **Testes E2E (Playwright)**: login, comprovante, chamada, carta | Média | Pendente. Hoje há 62 testes unitários (shared-types, frontend e backend) |
 | **Testes de integração da API** com banco de teste | Média | Pendente |
 | **Sentry** (erros do frontend e da API) | Média | Pendente. Hoje só há os logs do Railway; erro no celular do usuário passa despercebido |
@@ -106,6 +97,12 @@ Sugestão: uma PR única "Admin: corrigir dados sem depender do banco" com os it
 - **[#58](https://github.com/OtavioAntocevicz/Athlon/pull/58)**: documentação alinhada com o código.
 - **[#59](https://github.com/OtavioAntocevicz/Athlon/pull/59)**: contas de teste (`treinador@gmail.com`, `aluno@gmail.com`) criadas por script opcional na subida da API.
 - **[#60](https://github.com/OtavioAntocevicz/Athlon/pull/60)**: travessões trocados por hífen em todos os textos.
+- **[#61](https://github.com/OtavioAntocevicz/Athlon/pull/61)**:
+  - painel **Uso do sistema** no admin (banco no Railway e arquivos no Cloudflare R2, alertas em 70% e 90%);
+  - **CI no GitHub Actions** (tipos, testes e build em toda PR) e testes do backend em `pnpm test`;
+  - olhinho para mostrar/esconder a senha em todos os campos de senha;
+  - alunos avisados quando um evento muda de horário, de local ou é cancelado (horários em Brasília);
+  - aviso de nova mensalidade só para quem tem cobrança em aberto no mês, uma vez por mensalidade.
 
 ### out/2026
 

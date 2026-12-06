@@ -102,7 +102,7 @@ Push no iOS só com PWA na Tela de Início. No app da Play Store o Web Push é l
 | [#25](https://github.com/OtavioAntocevicz/Athlon/pull/25) | Checklist Play Store | **Fechada** (out/2026). Conteúdo na `main` via [#42](https://github.com/OtavioAntocevicz/Athlon/pull/42), [#43](https://github.com/OtavioAntocevicz/Athlon/pull/43) e guias atuais. |
 | [#16](https://github.com/OtavioAntocevicz/Athlon/pull/16) | Ícones PWA 192/512 | **Fechada** (out/2026). Ícones quadrados na `main` via [#24](https://github.com/OtavioAntocevicz/Athlon/pull/24). |
 
-O repositório está alinhado com as PRs mescladas até **#57** (dez/2026). Próximo desenvolvimento parte desta `main`.
+O repositório está alinhado com as PRs mescladas até **#61** (dez/2026). Próximo desenvolvimento parte desta `main`.
 
 ---
 
@@ -110,7 +110,6 @@ O repositório está alinhado com as PRs mescladas até **#57** (dez/2026). Pró
 
 Detalhe em [Melhoria.md](./Melhoria.md):
 
-- Notificação ao editar evento (relatório financeiro, RSVP e eventos passados já foram entregues)
 - FCM nativo no app da loja
 - E2E Playwright
 - Analytics / feature flags reais
