@@ -10,6 +10,8 @@ export const ApiErrorCodes = {
   MFA_OBRIGATORIO: "MFA_OBRIGATORIO",
   ASSINATURA_BLOQUEADA: "ASSINATURA_BLOQUEADA",
   MISSING_TOKEN: "MISSING_TOKEN",
+  SEM_PERMISSAO: "SEM_PERMISSAO",
+  ACCOUNT_DISABLED: "ACCOUNT_DISABLED",
 } as const;
 
 export type ApiErrorCode = (typeof ApiErrorCodes)[keyof typeof ApiErrorCodes];

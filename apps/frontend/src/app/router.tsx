@@ -96,6 +96,9 @@ const TurmaAlunoDetailPage = lazyNamed(
 const PerfilPage = lazyNamed(() => import("@/features/perfil/PerfilPage"), "PerfilPage");
 const AdminCartasPage = lazyNamed(() => import("@/features/admin/AdminCartasPage"), "AdminCartasPage");
 const AdminUsoPage = lazyNamed(() => import("@/features/admin/AdminUsoPage"), "AdminUsoPage");
+const AdminAdminsPage = lazyNamed(() => import("@/features/admin/admins/AdminAdminsPage"), "AdminAdminsPage");
+const AdminNovoAdminPage = lazyNamed(() => import("@/features/admin/admins/AdminNovoAdminPage"), "AdminNovoAdminPage");
+const AdminAdminDetailPage = lazyNamed(() => import("@/features/admin/admins/AdminAdminDetailPage"), "AdminAdminDetailPage");
 const MinhaCartaPage = lazyNamed(
   () => import("@/features/carta/MinhaCartaPage"),
   "MinhaCartaPage",
@@ -418,6 +421,36 @@ export function AppRouter() {
           <AdminRoute>
             <LazyRoute>
               <AdminTurmaDetailPage />
+            </LazyRoute>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/administradores"
+        element={
+          <AdminRoute>
+            <LazyRoute>
+              <AdminAdminsPage />
+            </LazyRoute>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/administradores/novo"
+        element={
+          <AdminRoute>
+            <LazyRoute>
+              <AdminNovoAdminPage />
+            </LazyRoute>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/administradores/:id"
+        element={
+          <AdminRoute>
+            <LazyRoute>
+              <AdminAdminDetailPage />
             </LazyRoute>
           </AdminRoute>
         }

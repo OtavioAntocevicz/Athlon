@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passwordSchema } from "./auth.js";
 
 export const createProfessorAdminSchema = z.object({
   nome: z.string().min(2, "Nome deve ter no mínimo 2 caracteres"),
@@ -183,7 +184,7 @@ export interface AdminBloqueioItem {
 
 export interface AuditoriaAdminItem {
   id: string;
-  adminUsuarioId: string;
+  adminUsuarioId: string | null;
   adminNome: string;
   adminEmail: string;
   acao: string;
@@ -226,4 +227,69 @@ export interface UsoInfra {
     pastas: { prefixo: string; bytes: number; objetos: number }[];
     erro?: string;
   } | null;
+}
+
+/* ---------- Hierarquia de admins (dono + admins com permissões) ---------- */
+
+/** O que um admin pode fazer além de ver os dados. O dono tem tudo e é o único que gerencia admins. */
+export const PERMISSOES_ADMIN = [
+  "TREINADORES",
+  "ALUNOS",
+  "ASSINATURAS",
+  "CHAMADOS",
+  "CARTAS",
+  "AUDITORIA",
+  "USO",
+] as const;
+
+export type PermissaoAdmin = (typeof PERMISSOES_ADMIN)[number];
+
+export const PERMISSAO_ADMIN_INFO: Record<PermissaoAdmin, { titulo: string; descricao: string }> = {
+  TREINADORES: { titulo: "Treinadores", descricao: "Cadastrar, ativar, desativar e excluir treinadores" },
+  ALUNOS: { titulo: "Alunos", descricao: "Matricular, afastar, trocar de turma, desbloquear e excluir alunos" },
+  ASSINATURAS: { titulo: "Assinaturas", descricao: "Cobrança dos treinadores e Pix da plataforma" },
+  CHAMADOS: { titulo: "Chamados", descricao: "Ver e responder chamados de suporte" },
+  CARTAS: { titulo: "Cartas", descricao: "Editar a configuração das cartas dos alunos" },
+  AUDITORIA: { titulo: "Auditoria", descricao: "Ver o histórico de ações dos admins" },
+  USO: { titulo: "Uso do sistema", descricao: "Ver o espaço do banco e dos arquivos" },
+};
+
+const permissoesAdminSchema = z.array(z.enum(PERMISSOES_ADMIN)).max(PERMISSOES_ADMIN.length);
+
+export const createAdminSchema = z.object({
+  nome: z.string().trim().min(2, "Nome deve ter no mínimo 2 caracteres").max(120),
+  email: z.string().trim().toLowerCase().email("E-mail inválido"),
+  senha: passwordSchema,
+  permissoes: permissoesAdminSchema,
+});
+
+export const updateAdminSchema = z
+  .object({
+    nome: z.string().trim().min(2, "Nome deve ter no mínimo 2 caracteres").max(120).optional(),
+    permissoes: permissoesAdminSchema.optional(),
+    ativo: z.boolean().optional(),
+  })
+  .refine((v) => v.nome !== undefined || v.permissoes !== undefined || v.ativo !== undefined, "Nada para alterar");
+
+export const adminNovaSenhaSchema = z.object({ senha: passwordSchema });
+
+export type CreateAdminInput = z.infer<typeof createAdminSchema>;
+export type UpdateAdminInput = z.infer<typeof updateAdminSchema>;
+export type AdminNovaSenhaInput = z.infer<typeof adminNovaSenhaSchema>;
+
+export interface AdminConta {
+  id: string;
+  nome: string;
+  email: string;
+  ativo: boolean;
+  dono: boolean;
+  permissoes: PermissaoAdmin[];
+  mfaAtivo: boolean;
+  criadoEm: string;
+}
+
+/** Acesso do admin logado (vem em /auth/me e no login). */
+export interface AdminAcesso {
+  dono: boolean;
+  permissoes: PermissaoAdmin[];
 }

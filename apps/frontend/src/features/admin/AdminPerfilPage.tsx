@@ -11,10 +11,12 @@ import { useNavigate } from "react-router-dom";
 import { PageEnter } from "@/components/ui/page-enter";
 import { getInitials } from "@/lib/format";
 import { adminPrecisaConfigurarMfa } from "@/lib/aluno-email";
+import { useAdminAcesso } from "@/lib/admin-acesso";
 
 export function AdminPerfilPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const acesso = useAdminAcesso();
   const [senhaModalOpen, setSenhaModalOpen] = useState(false);
 
   const handleLogout = async () => {
@@ -47,7 +49,7 @@ export function AdminPerfilPage() {
         </Card>
 
         <AdminMfaSection />
-        {user?.mfaHabilitado && <AdminPixPlataformaSection />}
+        {user?.mfaHabilitado && acesso.pode("ASSINATURAS") && <AdminPixPlataformaSection />}
 
         <div className="mt-6 space-y-2">
           <Button

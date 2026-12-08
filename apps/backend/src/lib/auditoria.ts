@@ -42,7 +42,7 @@ export async function registrarAuditoriaAdmin(
 
 type AuditoriaRow = {
   id: string;
-  admin_usuario_id: string;
+  admin_usuario_id: string | null;
   admin_nome: string;
   admin_email: string;
   acao: string;
@@ -69,10 +69,12 @@ export async function listarAuditoriaAdmin(opts: {
   }
 
   const rows = await query<AuditoriaRow>(
-    `SELECT a.id, a.admin_usuario_id, u.nome AS admin_nome, u.email AS admin_email,
+    `SELECT a.id, a.admin_usuario_id,
+            COALESCE(u.nome, a.admin_nome, 'Admin excluído') AS admin_nome,
+            COALESCE(u.email, a.admin_email, '') AS admin_email,
             a.acao, a.entidade, a.entidade_id, a.detalhes, a.ip, a.user_agent, a.criado_em
      FROM "AuditoriaAdmin" a
-     INNER JOIN "Usuario" u ON u.id = a.admin_usuario_id
+     LEFT JOIN "Usuario" u ON u.id = a.admin_usuario_id
      ${where}
      ORDER BY a.criado_em DESC
      LIMIT $1 OFFSET $2`,
@@ -127,4 +129,11 @@ export const AcoesAuditoria = {
   MFA_BACKUP_CODES_REGENERAR: "mfa_backup_codes_regenerar",
   EDITAR_CARTA_CONFIG: "editar_carta_config",
   RESTAURAR_CARTA_CONFIG: "restaurar_carta_config",
+  CRIAR_ADMIN: "criar_admin",
+  EDITAR_ADMIN: "editar_admin",
+  SENHA_ADMIN: "senha_admin",
+  RESETAR_MFA_ADMIN: "resetar_mfa_admin",
+  EXCLUIR_ADMIN: "excluir_admin",
+  SENHA_PROFESSOR: "senha_professor",
+  SENHA_ALUNO: "senha_aluno",
 } as const;

@@ -22,6 +22,7 @@ import { QueryError } from "@/components/ui/query-error";
 import { useToast } from "@/components/ui/toast";
 import { CartaFut } from "@/components/domain/CartaFut";
 import { CartaTelaCheia } from "@/components/domain/CartaTelaCheia";
+import { useAdminAcesso } from "@/lib/admin-acesso";
 
 type ItemConfig = {
   modalidade: string;
@@ -49,6 +50,7 @@ const copia = (c: ConfigModalidade): ConfigModalidade => JSON.parse(JSON.stringi
 
 export function AdminCartasPage() {
   const navigate = useNavigate();
+  const acesso = useAdminAcesso();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [modalidade, setModalidade] = useState("VOLEI");
@@ -366,6 +368,11 @@ export function AdminCartasPage() {
               <Plus className="h-4 w-4" /> Adicionar posição
             </Button>
 
+            {!acesso.pode("CARTAS") ? (
+              <p className="mt-6 rounded-2xl bg-white p-3 text-center text-sm text-muted-foreground">
+                Só leitura: seu acesso de admin não inclui editar as cartas.
+              </p>
+            ) : (
             <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+96px)] z-10 mt-6 rounded-2xl bg-white p-3 shadow-brand-lg sm:bottom-4">
               {erro && <p className="mb-2 text-sm text-destructive">{erro}</p>}
               <div className="grid grid-cols-[auto_1fr] gap-2">
@@ -383,6 +390,7 @@ export function AdminCartasPage() {
                 </Button>
               </div>
             </div>
+            )}
           </div>
         </div>
       )}

@@ -12,15 +12,36 @@ import {
   ScrollText,
   IdCard,
   Database,
+  ShieldCheck,
 } from "lucide-react";
+import type { PermissaoAdmin } from "@athlon/shared-types";
+import { useAdminAcesso } from "@/lib/admin-acesso";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PageEnter } from "@/components/ui/page-enter";
 
-const acoes = [
+/** `permissao`: só aparece para quem tem; `dono`: só para o dono do sistema. */
+type Acao = {
+  to: string;
+  icon: typeof Database;
+  title: string;
+  desc: string;
+  permissao?: PermissaoAdmin;
+  dono?: boolean;
+};
+
+const acoes: Acao[] = [
+  {
+    to: "/admin/administradores",
+    icon: ShieldCheck,
+    title: "Administradores",
+    desc: "Criar admins e escolher o que cada um pode fazer",
+    dono: true,
+  },
   {
     to: "/admin/uso",
+    permissao: "USO",
     icon: Database,
     title: "Uso do sistema",
     desc: "Espaço do banco (Railway) e dos arquivos (Cloudflare R2)",
@@ -33,42 +54,49 @@ const acoes = [
   },
   {
     to: "/admin/auditoria",
+    permissao: "AUDITORIA",
     icon: ScrollText,
     title: "Log de auditoria",
     desc: "Histórico de ações administrativas",
   },
   {
     to: "/admin/chamados",
+    permissao: "CHAMADOS",
     icon: MessageSquare,
     title: "Chamados",
     desc: "Suporte aberto por alunos e treinadores",
   },
   {
     to: "/admin/edicao/matricular",
+    permissao: "ALUNOS",
     icon: UserPlus,
     title: "Matricular aluno",
     desc: "Adicionar um aluno a uma turma",
   },
   {
     to: "/admin/edicao/remover",
+    permissao: "ALUNOS",
     icon: UserMinus,
     title: "Remover da turma",
     desc: "Afastar aluno de uma turma",
   },
   {
     to: "/admin/edicao/trocar",
+    permissao: "ALUNOS",
     icon: ArrowRightLeft,
     title: "Trocar de turma",
     desc: "Sair de uma e entrar em outra",
   },
   {
     to: "/admin/edicao/desbloquear",
+    permissao: "ALUNOS",
     icon: Unlock,
     title: "Desbloquear inadimplência",
     desc: "Liberar aluno bloqueado na turma",
   },
   {
     to: "/admin/edicao/professores",
+    permissao: "TREINADORES",
     icon: UserCog,
     title: "Treinadores",
     desc: "Ativar, desativar ou excluir treinadores",
@@ -79,10 +107,12 @@ const acoes = [
     title: "Alunos sem turma",
     desc: "Ver e matricular quem está sem grupo",
   },
-] as const;
+];
 
 export function AdminEdicaoPage() {
   const navigate = useNavigate();
+  const acesso = useAdminAcesso();
+  const visiveis = acoes.filter((a) => (a.dono ? acesso.dono : !a.permissao || acesso.pode(a.permissao)));
 
   return (
     <AdminShell>
@@ -93,7 +123,7 @@ export function AdminEdicaoPage() {
         />
 
         <div className="space-y-2.5">
-          {acoes.map(({ to, icon: Icon, title, desc }) => (
+          {visiveis.map(({ to, icon: Icon, title, desc }) => (
             <Card
               key={to}
               className="flex cursor-pointer items-center gap-3 p-3 active:scale-[0.99]"

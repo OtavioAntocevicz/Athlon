@@ -6,9 +6,16 @@ import {
   adminAfastarSchema,
   adminTrocarTurmaSchema,
   adminDesbloquearSchema,
+  adminNovaSenhaSchema,
 } from "@athlon/shared-types";
 import { validate } from "../../middleware/validate.js";
-import { authenticate, requireAdmin, requireAdminMfa } from "../../middleware/auth.js";
+import {
+  authenticate,
+  requireAdmin,
+  requireAdminMfa,
+  requirePermissaoAdmin,
+  requirePermissaoAdminNaEscrita,
+} from "../../middleware/auth.js";
 import {
   AcoesAuditoria,
   auditoriaFromRequest,
@@ -21,6 +28,12 @@ import { getUsoInfra } from "../../lib/uso-infra.js";
 export const adminRouter = Router();
 
 adminRouter.use(authenticate, requireAdmin, requireAdminMfa);
+
+// Qualquer admin vê painel, treinadores, turmas e alunos; mudar algo depende da permissão.
+adminRouter.use("/uso", requirePermissaoAdmin("USO"));
+adminRouter.use("/auditoria", requirePermissaoAdmin("AUDITORIA"));
+adminRouter.use("/professores", requirePermissaoAdminNaEscrita("TREINADORES"));
+adminRouter.use("/alunos", requirePermissaoAdminNaEscrita("ALUNOS"));
 
 /** Uso do banco (Railway) e dos arquivos (Cloudflare R2). `?atualizar=1` ignora o cache. */
 adminRouter.get("/uso", async (req, res, next) => {
@@ -341,3 +354,23 @@ adminRouter.get("/auditoria", async (req, res, next) => {
     next(e);
   }
 });
+
+/** Nova senha de treinador (permissão TREINADORES) ou aluno (ALUNOS, pelo middleware de /alunos). */
+for (const [tipo, caminho] of [["professor", "/professores"], ["aluno", "/alunos"]] as const) {
+  adminRouter.post(`${caminho}/:id/senha`, validate(adminNovaSenhaSchema), async (req, res, next) => {
+    try {
+      const id = String(req.params.id);
+      const data = await adminService.definirSenhaUsuarioAdmin(tipo, id, req.body.senha);
+      await registrarAuditoriaAdmin(
+        auditoriaFromRequest(req),
+        tipo === "professor" ? AcoesAuditoria.SENHA_PROFESSOR : AcoesAuditoria.SENHA_ALUNO,
+        tipo,
+        id,
+        { nome: data.nome, email: data.email },
+      );
+      res.json({ data: { ok: true } });
+    } catch (e) {
+      next(e);
+    }
+  });
+}

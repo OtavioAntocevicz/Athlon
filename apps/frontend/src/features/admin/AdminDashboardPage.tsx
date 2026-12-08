@@ -13,10 +13,12 @@ import { RowIcon, SectionTitle, SheetList, SheetRow } from "@/components/ui/shee
 import { dataPorExtenso, saudacao } from "@/lib/greeting";
 import { QueryError } from "@/components/ui/query-error";
 import { PageEnter } from "@/components/ui/page-enter";
+import { useAdminAcesso } from "@/lib/admin-acesso";
 
 export function AdminDashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const acesso = useAdminAcesso();
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["admin", "dashboard"],
@@ -106,19 +108,21 @@ export function AdminDashboardPage() {
               />
             </div>
 
-            <AdminAssinaturasResumo />
-            <AdminUsoResumo />
+            {acesso.pode("ASSINATURAS") && <AdminAssinaturasResumo />}
+            {acesso.pode("USO") && <AdminUsoResumo />}
           </div>
 
           <div>
             <SectionTitle>Atalhos</SectionTitle>
             <SheetList>
-              <SheetRow
-                lead={<RowIcon icon={Plus} gold />}
-                title="Novo treinador"
-                subtitle="Criar acesso de treinador"
-                onClick={() => navigate("/admin/professores/novo")}
-              />
+              {acesso.pode("TREINADORES") && (
+                <SheetRow
+                  lead={<RowIcon icon={Plus} gold />}
+                  title="Novo treinador"
+                  subtitle="Criar acesso de treinador"
+                  onClick={() => navigate("/admin/professores/novo")}
+                />
+              )}
               <SheetRow
                 lead={<RowIcon icon={GraduationCap} />}
                 title="Ver treinadores"

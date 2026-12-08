@@ -1,4 +1,5 @@
 import type { PerfilUsuario, StatusMensalidade } from "./enums.js";
+import type { AdminAcesso } from "./schemas/admin.js";
 
 export interface ApiResponse<T> {
   data: T;
@@ -31,6 +32,8 @@ export interface AuthUser {
   emailVerificado?: boolean;
   /** Admin: MFA TOTP ativo. Sem isso o painel fica bloqueado. */
   mfaHabilitado?: boolean;
+  /** Admin: dono da conta (acesso total) ou admin com permissões escolhidas pelo dono. */
+  admin?: AdminAcesso;
   chavePix?: string | null;
   /** Professor: acesso bloqueado por assinatura em atraso com a plataforma. */
   assinaturaBloqueada?: boolean;

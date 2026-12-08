@@ -20,6 +20,7 @@ import { notificacoesRouter } from "./modules/notificacoes/notificacoes.routes.j
 import { avisosRouter } from "./modules/avisos/avisos.routes.js";
 import { cronRouter } from "./modules/cron/cron.routes.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
+import { adminsRouter } from "./modules/admins/admins.routes.js";
 import { dispositivosRouter } from "./modules/dispositivos/dispositivos.routes.js";
 import { eventosRouter } from "./modules/eventos/eventos.routes.js";
 import { catchUpMiddleware } from "./jobs/catch-up.js";
@@ -90,6 +91,7 @@ api.use("/admin/chamados", adminChamadosRouter);
 api.use("/admin/assinaturas", assinaturaAdminRouter);
 api.use("/assinatura", assinaturaProfessorRouter);
 api.use("/admin/carta-config", cartaAdminRouter);
+api.use("/admin/admins", adminsRouter);
 api.use("/admin", adminRouter);
 
 app.use("/api/v1", api);

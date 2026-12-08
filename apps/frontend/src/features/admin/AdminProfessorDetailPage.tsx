@@ -7,6 +7,7 @@ import {
   Copy,
   Check,
   ChevronRight,
+  KeyRound,
   Trash2,
   Mail,
 } from "lucide-react";
@@ -25,14 +26,18 @@ import { PageEnter } from "@/components/ui/page-enter";
 import { formatDate, getInitials } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { StatusMensalidade } from "@athlon/shared-types";
+import { useAdminAcesso } from "@/lib/admin-acesso";
+import { NovaSenhaModal } from "./NovaSenhaModal";
 
 export function AdminProfessorDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const acesso = useAdminAcesso();
   const location = useLocation();
   const queryClient = useQueryClient();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [excluirAberto, setExcluirAberto] = useState(false);
+  const [senhaAberta, setSenhaAberta] = useState(false);
   const [erroExcluir, setErroExcluir] = useState("");
   const [conviteFeedback, setConviteFeedback] = useState<{
     tipo: "sucesso" | "aviso" | "erro";
@@ -194,6 +199,7 @@ export function AdminProfessorDetailPage() {
           </span>
         </div>
 
+        {acesso.pode("TREINADORES") && (
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant="outline" size="sm" disabled={statusMutation.isPending} onClick={toggleStatus}>
             {data.ativo ? "Desativar" : "Reativar"}
@@ -209,6 +215,10 @@ export function AdminProfessorDetailPage() {
               {reenviarConviteMutation.isPending ? "Enviando..." : "Reenviar convite"}
             </Button>
           )}
+          <Button variant="outline" size="sm" onClick={() => setSenhaAberta(true)}>
+            <KeyRound className="h-4 w-4" />
+            Nova senha
+          </Button>
           <Button
             variant="destructive"
             size="sm"
@@ -221,6 +231,13 @@ export function AdminProfessorDetailPage() {
             Excluir conta
           </Button>
         </div>
+        )}
+        <NovaSenhaModal
+          open={senhaAberta}
+          onClose={() => setSenhaAberta(false)}
+          endpoint={`/admin/professores/${id}/senha`}
+          nome={data.nome}
+        />
 
         {conviteFeedback && (
           <Card
@@ -258,7 +275,7 @@ export function AdminProfessorDetailPage() {
           <MetricCard title="Alunos" value={String(data.totalAlunos)} icon={Users} />
         </div>
 
-        <AdminAssinaturaSection professorId={id!} />
+        {acesso.pode("ASSINATURAS") && <AdminAssinaturaSection professorId={id!} />}
 
         <section className="mt-8">
           <h2 className="mb-3 flex items-center gap-2 font-bold text-primary">
