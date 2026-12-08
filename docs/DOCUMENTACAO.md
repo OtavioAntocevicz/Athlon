@@ -356,7 +356,7 @@ Navegador (athlonsport.app.br)
 4. Professores (/admin/professores)
    - Lista, busca, filtro ativos/inativos, criar professor
 5. Detalhe do professor (/admin/professores/:id)
-   - Dados, PIX, ativar/desativar, **excluir conta** (definitivo)
+   - Dados, PIX, ativar/desativar, **nova senha**, **excluir conta** (definitivo)
    - Turmas clicáveis → /admin/turmas/:id
    - Alunos clicáveis → /admin/alunos/:id
 6. Jornada de leitura:
@@ -366,7 +366,7 @@ Navegador (athlonsport.app.br)
    - Filtro "Sem turma" + atalho para matricular
 8. Perfil do aluno (/admin/alunos/:id)
    - Dados, data de criação da conta, data de entrada em cada turma
-   - Atalhos de edição (matricular, remover, trocar, desbloquear)
+   - Atalhos de edição (matricular, remover, trocar, desbloquear) e **nova senha**
    - Excluir conta do aluno (definitivo)
 9. Edição (/admin/edicao)
    - Matricular aluno em turma
@@ -571,6 +571,8 @@ Nenhuma rota altera a conta do dono (`403`). Tudo entra na auditoria (`criar_adm
 | GET | `/alunos` | Lista alunos (`?busca`, `?semTurma=true`) |
 | GET | `/alunos/:id` | Perfil admin (conta, matrículas com datas, mensalidades) |
 | DELETE | `/alunos/:id` | Exclusão definitiva do cadastro do aluno |
+| POST | `/professores/:id/senha` | `{ senha }` nova senha do treinador (permissão `TREINADORES`); encerra as sessões |
+| POST | `/alunos/:id/senha` | `{ senha }` nova senha do aluno (permissão `ALUNOS`); encerra as sessões e confirma o e-mail |
 | GET | `/bloqueios` | Alunos bloqueados por inadimplência |
 | POST | `/alunos/:id/matricular` | `{ turmaId }` matricular e gerar mensalidades |
 | POST | `/alunos/:id/afastar` | `{ turmaId }` remover da turma |

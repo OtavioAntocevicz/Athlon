@@ -6,6 +6,7 @@ import {
   adminAfastarSchema,
   adminTrocarTurmaSchema,
   adminDesbloquearSchema,
+  adminNovaSenhaSchema,
 } from "@athlon/shared-types";
 import { validate } from "../../middleware/validate.js";
 import {
@@ -353,3 +354,23 @@ adminRouter.get("/auditoria", async (req, res, next) => {
     next(e);
   }
 });
+
+/** Nova senha de treinador (permissão TREINADORES) ou aluno (ALUNOS, pelo middleware de /alunos). */
+for (const [tipo, caminho] of [["professor", "/professores"], ["aluno", "/alunos"]] as const) {
+  adminRouter.post(`${caminho}/:id/senha`, validate(adminNovaSenhaSchema), async (req, res, next) => {
+    try {
+      const id = String(req.params.id);
+      const data = await adminService.definirSenhaUsuarioAdmin(tipo, id, req.body.senha);
+      await registrarAuditoriaAdmin(
+        auditoriaFromRequest(req),
+        tipo === "professor" ? AcoesAuditoria.SENHA_PROFESSOR : AcoesAuditoria.SENHA_ALUNO,
+        tipo,
+        id,
+        { nome: data.nome, email: data.email },
+      );
+      res.json({ data: { ok: true } });
+    } catch (e) {
+      next(e);
+    }
+  });
+}

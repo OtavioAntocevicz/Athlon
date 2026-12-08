@@ -22,6 +22,8 @@ const ACAO_LABEL: Record<string, string> = {
   senha_admin: "Nova senha de admin",
   resetar_mfa_admin: "Zerar autenticador de admin",
   excluir_admin: "Excluir admin",
+  senha_professor: "Nova senha de treinador",
+  senha_aluno: "Nova senha de aluno",
   atualizar_status_professor: "Ativar/desativar treinador",
   reenviar_convite_professor: "Reenviar convite",
   excluir_professor: "Excluir treinador",

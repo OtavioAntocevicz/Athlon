@@ -7,6 +7,7 @@ import {
   Copy,
   Check,
   ChevronRight,
+  KeyRound,
   Trash2,
   Mail,
 } from "lucide-react";
@@ -26,6 +27,7 @@ import { formatDate, getInitials } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { StatusMensalidade } from "@athlon/shared-types";
 import { useAdminAcesso } from "@/lib/admin-acesso";
+import { NovaSenhaModal } from "./NovaSenhaModal";
 
 export function AdminProfessorDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -35,6 +37,7 @@ export function AdminProfessorDetailPage() {
   const queryClient = useQueryClient();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [excluirAberto, setExcluirAberto] = useState(false);
+  const [senhaAberta, setSenhaAberta] = useState(false);
   const [erroExcluir, setErroExcluir] = useState("");
   const [conviteFeedback, setConviteFeedback] = useState<{
     tipo: "sucesso" | "aviso" | "erro";
@@ -212,6 +215,10 @@ export function AdminProfessorDetailPage() {
               {reenviarConviteMutation.isPending ? "Enviando..." : "Reenviar convite"}
             </Button>
           )}
+          <Button variant="outline" size="sm" onClick={() => setSenhaAberta(true)}>
+            <KeyRound className="h-4 w-4" />
+            Nova senha
+          </Button>
           <Button
             variant="destructive"
             size="sm"
@@ -225,6 +232,12 @@ export function AdminProfessorDetailPage() {
           </Button>
         </div>
         )}
+        <NovaSenhaModal
+          open={senhaAberta}
+          onClose={() => setSenhaAberta(false)}
+          endpoint={`/admin/professores/${id}/senha`}
+          nome={data.nome}
+        />
 
         {conviteFeedback && (
           <Card

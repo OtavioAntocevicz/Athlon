@@ -957,3 +957,34 @@ export async function desbloquearAlunoAdmin(alunoId: string, turmaId: string) {
 
   return { ok: true };
 }
+
+/**
+ * Nova senha definida pelo admin para um treinador (`professorId`) ou aluno (`alunoId`).
+ * Encerra as sessões abertas. Para aluno, também confirma o e-mail (o admin conferiu quem é).
+ */
+export async function definirSenhaUsuarioAdmin(tipo: "professor" | "aluno", id: string, senha: string) {
+  const tabela = tipo === "professor" ? `"Professor"` : `"Aluno"`;
+  const row = await queryMaybeOne<{ usuario_id: string | null; nome: string; email: string | null }>(
+    `SELECT x.usuario_id, u.nome, u.email
+       FROM ${tabela} x LEFT JOIN "Usuario" u ON u.id = x.usuario_id
+      WHERE x.id = $1`,
+    [id],
+  );
+  if (!row) {
+    throw new AppError(404, "NOT_FOUND", tipo === "professor" ? "Treinador não encontrado" : "Aluno não encontrado");
+  }
+  if (!row.usuario_id) {
+    throw new AppError(400, "SEM_CONTA", "Este aluno não tem conta de acesso no app.");
+  }
+  const senhaHash = await bcrypt.hash(senha, BCRYPT_ROUNDS);
+  const ts = now();
+  await execute(
+    tipo === "aluno"
+      ? `UPDATE "Usuario" SET senha_hash = $2, email_verificado_em = COALESCE(email_verificado_em, $3), atualizado_em = $3 WHERE id = $1`
+      : `UPDATE "Usuario" SET senha_hash = $2, atualizado_em = $3 WHERE id = $1`,
+    [row.usuario_id, senhaHash, ts],
+  );
+  const { revogarTodasSessoes } = await import("../../lib/sessao.js");
+  await revogarTodasSessoes(row.usuario_id);
+  return { nome: row.nome, email: row.email };
+}

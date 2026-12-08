@@ -8,6 +8,7 @@ import {
   UserMinus,
   ArrowRightLeft,
   Unlock,
+  KeyRound,
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
@@ -23,6 +24,7 @@ import { formatCurrency, formatDate, formatMes, getInitials } from "@/lib/format
 import { maskCpf, maskRg, maskWhatsApp } from "@/lib/masks";
 import type { StatusMensalidade } from "@athlon/shared-types";
 import { useAdminAcesso } from "@/lib/admin-acesso";
+import { NovaSenhaModal } from "./NovaSenhaModal";
 
 function DadoAluno({ label, value }: { label: string; value: string | null | undefined }) {
   if (!value) return null;
@@ -40,6 +42,7 @@ export function AdminAlunoDetailPage() {
   const acesso = useAdminAcesso();
   const queryClient = useQueryClient();
   const [excluirAberto, setExcluirAberto] = useState(false);
+  const [senhaAberta, setSenhaAberta] = useState(false);
   const [erroExcluir, setErroExcluir] = useState("");
 
   const { data, isLoading, error } = useQuery({
@@ -139,6 +142,9 @@ export function AdminAlunoDetailPage() {
               <Unlock className="h-4 w-4" /> Desbloquear
             </Button>
           )}
+          <Button size="sm" variant="outline" onClick={() => setSenhaAberta(true)}>
+            <KeyRound className="h-4 w-4" /> Nova senha
+          </Button>
           <Button
             size="sm"
             variant="destructive"
@@ -151,6 +157,13 @@ export function AdminAlunoDetailPage() {
           </Button>
         </div>
         )}
+        <NovaSenhaModal
+          open={senhaAberta}
+          onClose={() => setSenhaAberta(false)}
+          endpoint={`/admin/alunos/${data.id}/senha`}
+          nome={data.nome}
+          aviso="Se o e-mail ainda não estava confirmado, fica confirmado."
+        />
 
         <Card className="mt-5 space-y-4 p-4">
           <h2 className="font-semibold text-primary">Dados do aluno</h2>

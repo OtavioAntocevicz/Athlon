@@ -3,7 +3,6 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, KeyRound, ShieldOff, Trash2 } from "lucide-react";
 import {
-  passwordSchema,
   type AdminConta,
   type PermissaoAdmin,
   type UpdateAdminInput,
@@ -23,6 +22,7 @@ import { QueryError } from "@/components/ui/query-error";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { PermissoesAdmin, SoDono } from "./PermissoesAdmin";
+import { NovaSenhaModal } from "../NovaSenhaModal";
 
 const mesmaLista = (a: PermissaoAdmin[], b: PermissaoAdmin[]) => a.length === b.length && a.every((p) => b.includes(p));
 
@@ -45,7 +45,6 @@ export function AdminAdminDetailPage() {
   const [nome, setNome] = useState("");
   const [permissoes, setPermissoes] = useState<PermissaoAdmin[]>([]);
   const [senhaAberta, setSenhaAberta] = useState(false);
-  const [novaSenha, setNovaSenha] = useState("");
   const [mfaAberto, setMfaAberto] = useState(false);
   const [excluirAberto, setExcluirAberto] = useState(false);
   const [erroAcao, setErroAcao] = useState("");
@@ -71,16 +70,6 @@ export function AdminAdminDetailPage() {
     onError: (e) => toast(getErrorMessage(e, "Não foi possível salvar."), "error"),
   });
 
-  const trocarSenha = useMutation({
-    mutationFn: () => api(`/admin/admins/${id}/senha`, { method: "POST", body: JSON.stringify({ senha: novaSenha }) }),
-    onSuccess: () => {
-      setSenhaAberta(false);
-      setNovaSenha("");
-      toast("Senha nova salva. Envie para o admin.", "success");
-    },
-    onError: (e) => setErroAcao(getErrorMessage(e, "Não foi possível trocar a senha.")),
-  });
-
   const resetarMfa = useMutation({
     mutationFn: () => api(`/admin/admins/${id}/resetar-mfa`, { method: "POST" }),
     onSuccess: async () => {
@@ -101,7 +90,6 @@ export function AdminAdminDetailPage() {
     onError: (e) => setErroAcao(getErrorMessage(e, "Não foi possível excluir.")),
   });
 
-  const senhaValida = passwordSchema.safeParse(novaSenha);
   const alterado = !!admin && (nome.trim() !== admin.nome || !mesmaLista(permissoes, admin.permissoes));
 
   return (
@@ -171,8 +159,6 @@ export function AdminAdminDetailPage() {
                     variant="outline"
                     className="w-full justify-start"
                     onClick={() => {
-                      setErroAcao("");
-                      setNovaSenha("");
                       setSenhaAberta(true);
                     }}
                   >
@@ -220,31 +206,12 @@ export function AdminAdminDetailPage() {
               </div>
             </div>
 
-            <Modal open={senhaAberta} onClose={() => setSenhaAberta(false)} title="Nova senha">
-              <div className="space-y-3">
-                <p className="text-sm text-muted-foreground">
-                  As sessões abertas de {admin.nome} são encerradas. Envie a senha nova para ele.
-                </p>
-                <Input
-                  type="password"
-                  placeholder="Mínimo 8, com letras e números"
-                  autoComplete="new-password"
-                  value={novaSenha}
-                  onChange={(e) => setNovaSenha(e.target.value)}
-                />
-                {novaSenha && !senhaValida.success && (
-                  <p className="text-sm text-destructive">{senhaValida.error.issues[0]?.message}</p>
-                )}
-                {erroAcao && <p className="text-sm text-destructive">{erroAcao}</p>}
-                <Button
-                  className="w-full"
-                  disabled={!senhaValida.success || trocarSenha.isPending}
-                  onClick={() => trocarSenha.mutate()}
-                >
-                  {trocarSenha.isPending ? "Salvando..." : "Salvar senha"}
-                </Button>
-              </div>
-            </Modal>
+            <NovaSenhaModal
+              open={senhaAberta}
+              onClose={() => setSenhaAberta(false)}
+              endpoint={`/admin/admins/${id}/senha`}
+              nome={admin.nome}
+            />
 
             <Modal open={mfaAberto} onClose={() => setMfaAberto(false)} title="Zerar autenticador?">
               <div className="space-y-3">

@@ -134,4 +134,6 @@ export const AcoesAuditoria = {
   SENHA_ADMIN: "senha_admin",
   RESETAR_MFA_ADMIN: "resetar_mfa_admin",
   EXCLUIR_ADMIN: "excluir_admin",
+  SENHA_PROFESSOR: "senha_professor",
+  SENHA_ALUNO: "senha_aluno",
 } as const;

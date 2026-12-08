@@ -10,7 +10,7 @@ Legenda: **Alta** = vai aparecer no piloto ou hoje exige mexer no banco · **Mé
 
 ## Em andamento
 
-- **Hierarquia de admins** (branch `claude/dreamy-sagan-20c9br`): dono do sistema com conta protegida contra exclusão, criação de admins pelo dono com permissões por área, desativar, nova senha, zerar autenticador e excluir.
+- **Hierarquia de admins** (branch `claude/dreamy-sagan-20c9br`): dono do sistema com conta protegida contra exclusão, criação de admins pelo dono com permissões por área, desativar, nova senha, zerar autenticador e excluir; admin define nova senha de treinador e aluno.
 - **Turma piloto** (dono): uso real por 2 a 4 semanas para validar chamada, cobrança e carta antes de novas funções grandes.
 
 ---
@@ -23,7 +23,7 @@ Hoje o admin vê tudo e move alunos entre turmas, mas quase não **corrige dados
 
 | # | Melhoria | Situação hoje (verificado no código) |
 |---|----------|--------------------------------------|
-| 1.1 | **Senha e acesso de qualquer conta:** enviar e-mail de redefinição ou gerar link (para mandar no WhatsApp); confirmar o e-mail do aluno manualmente; encerrar todas as sessões de alguém | Não existe. Só o próprio usuário pede "Esqueci minha senha" |
+| 1.1 | **Senha e acesso de qualquer conta:** enviar e-mail de redefinição ou gerar link (para mandar no WhatsApp); encerrar sessões sem trocar a senha | Parcial (branch atual): o admin já define uma senha nova para treinador, aluno ou admin (encerra as sessões e, no aluno, confirma o e-mail). Falta o link/e-mail de redefinição |
 | 1.2 | **Editar cadastro** de treinador e aluno: nome, e-mail, telefone, CPF, chave Pix | Não existe. O admin só lê (`GET /admin/alunos/:id`, `GET /admin/professores/:id`) |
 | 1.3 | **Criar aluno pelo admin**, já com turma e e-mail confirmado (cadastro assistido, migração de turma) | Não existe. Aluno só entra pelo cadastro público |
 | 1.4 | **Mensalidades dos alunos pelo admin:** marcar paga ou isenta, desfazer pagamento marcado por engano, mudar valor ou vencimento de uma cobrança | Não existe. Só o treinador mexe |
