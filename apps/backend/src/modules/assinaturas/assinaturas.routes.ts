@@ -12,6 +12,7 @@ import {
   authenticate,
   requireAdmin,
   requireAdminMfa,
+  requirePermissaoAdmin,
   requireProfessorBase,
 } from "../../middleware/auth.js";
 import { validate } from "../../middleware/validate.js";
@@ -70,7 +71,7 @@ assinaturaProfessorRouter.post(
 
 /* Admin: /api/v1/admin/assinaturas */
 export const assinaturaAdminRouter = Router();
-assinaturaAdminRouter.use(authenticate, requireAdmin, requireAdminMfa);
+assinaturaAdminRouter.use(authenticate, requireAdmin, requireAdminMfa, requirePermissaoAdmin("ASSINATURAS"));
 
 assinaturaAdminRouter.get("/resumo", async (_req, res, next) => {
   try {

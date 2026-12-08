@@ -8,7 +8,13 @@ import {
   adminDesbloquearSchema,
 } from "@athlon/shared-types";
 import { validate } from "../../middleware/validate.js";
-import { authenticate, requireAdmin, requireAdminMfa } from "../../middleware/auth.js";
+import {
+  authenticate,
+  requireAdmin,
+  requireAdminMfa,
+  requirePermissaoAdmin,
+  requirePermissaoAdminNaEscrita,
+} from "../../middleware/auth.js";
 import {
   AcoesAuditoria,
   auditoriaFromRequest,
@@ -21,6 +27,12 @@ import { getUsoInfra } from "../../lib/uso-infra.js";
 export const adminRouter = Router();
 
 adminRouter.use(authenticate, requireAdmin, requireAdminMfa);
+
+// Qualquer admin vê painel, treinadores, turmas e alunos; mudar algo depende da permissão.
+adminRouter.use("/uso", requirePermissaoAdmin("USO"));
+adminRouter.use("/auditoria", requirePermissaoAdmin("AUDITORIA"));
+adminRouter.use("/professores", requirePermissaoAdminNaEscrita("TREINADORES"));
+adminRouter.use("/alunos", requirePermissaoAdminNaEscrita("ALUNOS"));
 
 /** Uso do banco (Railway) e dos arquivos (Cloudflare R2). `?atualizar=1` ignora o cache. */
 adminRouter.get("/uso", async (req, res, next) => {

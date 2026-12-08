@@ -10,6 +10,7 @@ import {
   authenticate,
   requireAdmin,
   requireAdminMfa,
+  requirePermissaoAdminNaEscrita,
   requireAluno,
   requireAlunoEmailVerificado,
   requireProfessor,
@@ -75,7 +76,7 @@ cartaAlunoRouter.put(
 
 /** Admin: /admin/carta-config */
 export const cartaAdminRouter = Router();
-cartaAdminRouter.use(authenticate, requireAdmin, requireAdminMfa);
+cartaAdminRouter.use(authenticate, requireAdmin, requireAdminMfa, requirePermissaoAdminNaEscrita("CARTAS"));
 
 cartaAdminRouter.get("/", h(() => cartaConfig.listarConfigs()));
 cartaAdminRouter.put(

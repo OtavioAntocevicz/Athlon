@@ -22,6 +22,7 @@ import { PageEnter } from "@/components/ui/page-enter";
 import { formatCurrency, formatDate, formatMes, getInitials } from "@/lib/format";
 import { maskCpf, maskRg, maskWhatsApp } from "@/lib/masks";
 import type { StatusMensalidade } from "@athlon/shared-types";
+import { useAdminAcesso } from "@/lib/admin-acesso";
 
 function DadoAluno({ label, value }: { label: string; value: string | null | undefined }) {
   if (!value) return null;
@@ -36,6 +37,7 @@ function DadoAluno({ label, value }: { label: string; value: string | null | und
 export function AdminAlunoDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const acesso = useAdminAcesso();
   const queryClient = useQueryClient();
   const [excluirAberto, setExcluirAberto] = useState(false);
   const [erroExcluir, setErroExcluir] = useState("");
@@ -105,6 +107,7 @@ export function AdminAlunoDetailPage() {
           </div>
         </div>
 
+        {acesso.pode("ALUNOS") && (
         <div className="mt-4 flex flex-wrap gap-2">
           <Button
             size="sm"
@@ -147,6 +150,7 @@ export function AdminAlunoDetailPage() {
             <Trash2 className="h-4 w-4" /> Excluir conta
           </Button>
         </div>
+        )}
 
         <Card className="mt-5 space-y-4 p-4">
           <h2 className="font-semibold text-primary">Dados do aluno</h2>
@@ -178,12 +182,14 @@ export function AdminAlunoDetailPage() {
           {data.turmas.length === 0 ? (
             <Card className="space-y-3 p-4 text-center">
               <p className="text-sm text-muted-foreground">Nenhuma turma</p>
-              <Button
-                size="sm"
-                onClick={() => navigate(`/admin/edicao/matricular?alunoId=${data.id}`)}
-              >
-                <UserPlus className="h-4 w-4" /> Matricular agora
-              </Button>
+              {acesso.pode("ALUNOS") && (
+                <Button
+                  size="sm"
+                  onClick={() => navigate(`/admin/edicao/matricular?alunoId=${data.id}`)}
+                >
+                  <UserPlus className="h-4 w-4" /> Matricular agora
+                </Button>
+              )}
             </Card>
           ) : (
             data.turmas.map((t) => (

@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { PERMISSOES_ADMIN, type AdminAcesso } from "@athlon/shared-types";
 import {
   execute,
   generateId,
@@ -199,11 +200,14 @@ type AuthUsuarioRow = {
   email_verificado_em: string | null;
   mfa_habilitado_em: string | null;
   ativo: boolean;
+  admin_dono: boolean;
+  admin_permissoes: string[] | null;
 };
 
 async function buildAuthResponse(usuarioId: string, refreshTokenOverride?: string) {
   const usuario = await queryOne<AuthUsuarioRow>(
     `SELECT u.id, u.email, u.nome, u.perfil, u.ativo, u.email_verificado_em, u.mfa_habilitado_em,
+            u.admin_dono, u.admin_permissoes,
             p.id AS professor_id,
             a.id AS aluno_id
      FROM "Usuario" u
@@ -242,7 +246,18 @@ async function buildAuthResponse(usuarioId: string, refreshTokenOverride?: strin
       alunoId: usuario.aluno_id ?? undefined,
       emailVerificado,
       mfaHabilitado: usuario.perfil === "ADM" ? !!usuario.mfa_habilitado_em : undefined,
+      admin: adminAcessoDe(usuario),
     },
+  };
+}
+
+/** Acesso do admin para o frontend (o dono tem todas as permissões). */
+function adminAcessoDe(u: { perfil: string; admin_dono: boolean; admin_permissoes: string[] | null }): AdminAcesso | undefined {
+  if (u.perfil !== "ADM") return undefined;
+  const set = new Set(u.admin_permissoes ?? []);
+  return {
+    dono: u.admin_dono,
+    permissoes: u.admin_dono ? [...PERMISSOES_ADMIN] : PERMISSOES_ADMIN.filter((p) => set.has(p)),
   };
 }
 
@@ -449,6 +464,8 @@ type MeUsuarioRow = {
   perfil: string;
   email_verificado_em: string | null;
   mfa_habilitado_em: string | null;
+  admin_dono: boolean;
+  admin_permissoes: string[] | null;
   professor_id: string | null;
   chave_pix: string | null;
   assinatura_bloqueada: boolean | null;
@@ -463,6 +480,7 @@ type MeUsuarioRow = {
 export async function getMe(userId: string) {
   const usuario = await queryOne<MeUsuarioRow>(
     `SELECT u.id, u.email, u.nome, u.perfil, u.email_verificado_em, u.mfa_habilitado_em,
+            u.admin_dono, u.admin_permissoes,
             p.id AS professor_id, p.chave_pix, p.assinatura_bloqueada,
             a.id AS aluno_id, a.nome AS aluno_nome, a.sobrenome AS aluno_sobrenome,
             a.telefone AS aluno_telefone, a.rg AS aluno_rg, a.cpf AS aluno_cpf
@@ -481,6 +499,7 @@ export async function getMe(userId: string) {
     perfil: usuario.perfil,
     emailVerificado: isEmailVerificado(usuario.perfil, usuario.email_verificado_em),
     mfaHabilitado: usuario.perfil === "ADM" ? !!usuario.mfa_habilitado_em : undefined,
+      admin: adminAcessoDe(usuario),
     professorId: usuario.professor_id ?? undefined,
     alunoId: usuario.aluno_id ?? undefined,
     chavePix: usuario.chave_pix ?? null,

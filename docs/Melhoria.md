@@ -1,6 +1,6 @@
 # Melhorias - ATHLON
 
-Backlog do produto, revisado contra o código em **dez/2026** (main até a PR #61).
+Backlog do produto, revisado contra o código em **dez/2026** (main até a PR #61; hierarquia de admins em andamento).
 
 **Pendências que só o dono consegue concluir** (Play Store, testers, prints logados, Expo): [WHITELIST.md](./WHITELIST.md).
 
@@ -10,6 +10,7 @@ Legenda: **Alta** = vai aparecer no piloto ou hoje exige mexer no banco · **Mé
 
 ## Em andamento
 
+- **Hierarquia de admins** (branch `claude/dreamy-sagan-20c9br`): dono do sistema com conta protegida contra exclusão, criação de admins pelo dono com permissões por área, desativar, nova senha, zerar autenticador e excluir.
 - **Turma piloto** (dono): uso real por 2 a 4 semanas para validar chamada, cobrança e carta antes de novas funções grandes.
 
 ---
@@ -36,7 +37,6 @@ Sugestão: uma PR única "Admin: corrigir dados sem depender do banco" com os it
 |---|----------|---------------|
 | 2.1 | **Ativar/desativar aluno** (bloqueia o login sem perder o histórico) | Para aluno só existe excluir (definitivo); treinador já tem ativar/desativar |
 | 2.2 | **Aviso geral da plataforma**: notificação para todos, só treinadores ou só alunos (manutenção, novidades) | Não existe. Avisos são só do treinador para a turma |
-| 2.3 | **Segundo admin** (conta reserva) | Só existe o ADM do seed; criar outro exige mexer no banco. Sem ele, perder o autenticador e os códigos de backup tranca o painel |
 | 2.4 | **Saúde do sistema** junto do painel de uso: última execução das tarefas automáticas, e-mails que falharam, quantos usuários com push ativo | Parcial: a última execução já fica em `ConfiguracaoPlataforma` (`job_diario_ultimo`, `job_mensal_ultimo`), mas não aparece no admin |
 | 2.5 | **Custo do Railway** no painel de uso (crédito gasto no mês) | Não existe. Exige um token da API do Railway no backend |
 

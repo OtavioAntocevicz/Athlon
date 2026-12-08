@@ -165,7 +165,7 @@ Navegador (athlonsport.app.br)
 
 | Valor | Descrição |
 |-------|-----------|
-| `ADM` | Operador da plataforma - cria professores, consulta alunos/turmas e executa edições administrativas |
+| `ADM` | Operador da plataforma. Há um **dono** (`Usuario.admin_dono`: acesso total, único que gerencia admins, conta protegida contra exclusão) e admins com **permissões** escolhidas pelo dono (`Usuario.admin_permissoes`) |
 | `PROFESSOR` | Treinador com turmas, alunos e validação de comprovantes |
 | `ALUNO` | Atleta matriculado em uma ou mais turmas |
 
@@ -388,12 +388,22 @@ Navegador (athlonsport.app.br)
      de 5 GB) e dos arquivos (Cloudflare R2, 10 GB grátis), com o que mais ocupa e alerta em 70% e 90%
 10c. Cartas (/admin/cartas): edita atributos, pesos e posições da carta por modalidade,
      com prévia de cada nível
+10e. Administradores (/admin/administradores, só o dono; atalho em Edição)
+    - O dono cria admins (nome, e-mail, senha inicial) e marca o que cada um pode fazer:
+      Treinadores, Alunos, Assinaturas, Chamados, Cartas, Auditoria, Uso do sistema
+    - Sem permissão marcada o admin só visualiza painel, treinadores, turmas e alunos;
+      telas e botões fora do acesso dele ficam escondidos e a API responde `SEM_PERMISSAO`
+    - Por admin: editar nome e permissões, desativar/reativar (bloqueia na hora), definir nova senha,
+      zerar autenticador (perdeu o celular) e excluir (a auditoria guarda nome e e-mail)
+    - O novo admin entra pela tela do treinador e configura o MFA no primeiro acesso
+    - A conta do dono não pode ser excluída, desativada nem perder o acesso: a API recusa e um
+      trigger no banco (`proteger_admin_dono`) bloqueia até SQL direto
 11. BottomNav: Início | Treinadores | Alunos | Edição | Perfil
 ```
 
 > `/login/admin` redireciona para `/login/professor` (compatibilidade com links antigos).
 
-Seed: `pnpm seed:admin` (variáveis `ADMIN_EMAIL`, `ADMIN_PASSWORD` em `apps/backend/.env`)
+Seed: `pnpm seed:admin` (variáveis `ADMIN_EMAIL`, `ADMIN_PASSWORD` em `apps/backend/.env`). O primeiro admin criado vira o dono; num banco que já tinha admin, a migração `011` marca o mais antigo como dono. Os demais admins são criados pelo dono em `/admin/administradores`.
 
 ### 6.4 Fluxo de comprovante (detalhado)
 
@@ -484,6 +494,9 @@ Arquivo: `apps/frontend/src/app/router.tsx`
 | `/admin/chamados/:id` | AdminChamadoDetailPage | Responder chamado |
 | `/admin/auditoria` | AdminAuditoriaPage | Log de auditoria (filtro por ação, paginado) |
 | `/admin/perfil` | AdminPerfilPage | Perfil do ADM |
+| `/admin/administradores` | AdminAdminsPage | Lista de admins (só o dono) |
+| `/admin/administradores/novo` | AdminNovoAdminPage | Criar admin com permissões (só o dono) |
+| `/admin/administradores/:id` | AdminAdminDetailPage | Permissões, desativar, nova senha, zerar MFA, excluir (só o dono) |
 
 ### Navegação inferior (`BottomNav.tsx` / `AdminBottomNav.tsx`)
 
@@ -526,6 +539,21 @@ Montagem: `apps/backend/src/app.ts`
 Rate limit: 20 tentativas / 15 min em login, cadastro e recuperação de senha.
 
 ### Admin - `/api/v1/admin` (ADM com MFA)
+
+**Permissões:** leituras liberadas para qualquer admin. Escritas em `/professores*` exigem `TREINADORES`; em `/alunos*`, `ALUNOS`. `/uso` exige `USO`, `/auditoria` exige `AUDITORIA`, `/admin/chamados*` exige `CHAMADOS`, `/admin/assinaturas*` exige `ASSINATURAS` e escritas em `/admin/carta-config` exigem `CARTAS`. O dono tem todas. Sem a permissão: `403 SEM_PERMISSAO`. `/auth/me` devolve `admin: { dono, permissoes }`.
+
+### Administradores - `/api/v1/admin/admins` (só o dono, com MFA)
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/` | Lista os admins (dono primeiro) |
+| POST | `/` | `{ nome, email, senha, permissoes[] }` cria admin |
+| PATCH | `/:id` | `{ nome?, permissoes?, ativo? }`; desativar encerra as sessões |
+| POST | `/:id/senha` | `{ senha }` nova senha; encerra as sessões |
+| POST | `/:id/resetar-mfa` | Zera autenticador e códigos de backup |
+| DELETE | `/:id` | Exclui o admin; a auditoria guarda nome e e-mail |
+
+Nenhuma rota altera a conta do dono (`403`). Tudo entra na auditoria (`criar_admin`, `editar_admin`, `senha_admin`, `resetar_mfa_admin`, `excluir_admin`).
 
 | Método | Rota | Descrição |
 |--------|------|-----------|
@@ -756,6 +784,7 @@ Para banco novo, o schema completo está em `apps/backend/migrations/001_schema.
 | `008_melhorias_professor.sql` | `ChamadaTreino`, `ChamadaPresenca`; `MatriculaTurma.valor_centavos/isento/valor_motivo`; `Turma.arquivada_em`; índice único `Presenca (evento_id, aluno_id)` |
 | `009_carta_aluno.sql` | `CartaAvaliacao`, `CartaVotacao`, `CartaVoto`, `CartaColegas`, `CartaHistorico`; `Turma.carta_ranking/carta_geral_visivel` |
 | `010_carta_config.sql` | `CartaConfig` (configuração das cartas por modalidade, editável no admin) |
+| `011_admin_hierarquia.sql` | `Usuario.admin_dono` (um só) e `admin_permissoes`; trigger `proteger_admin_dono`; `AuditoriaAdmin.admin_nome/admin_email` e vínculo `ON DELETE SET NULL` |
 
 ### Diagrama de relacionamentos
 

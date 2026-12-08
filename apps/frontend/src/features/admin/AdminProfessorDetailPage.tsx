@@ -25,10 +25,12 @@ import { PageEnter } from "@/components/ui/page-enter";
 import { formatDate, getInitials } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { StatusMensalidade } from "@athlon/shared-types";
+import { useAdminAcesso } from "@/lib/admin-acesso";
 
 export function AdminProfessorDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const acesso = useAdminAcesso();
   const location = useLocation();
   const queryClient = useQueryClient();
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -194,6 +196,7 @@ export function AdminProfessorDetailPage() {
           </span>
         </div>
 
+        {acesso.pode("TREINADORES") && (
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant="outline" size="sm" disabled={statusMutation.isPending} onClick={toggleStatus}>
             {data.ativo ? "Desativar" : "Reativar"}
@@ -221,6 +224,7 @@ export function AdminProfessorDetailPage() {
             Excluir conta
           </Button>
         </div>
+        )}
 
         {conviteFeedback && (
           <Card
@@ -258,7 +262,7 @@ export function AdminProfessorDetailPage() {
           <MetricCard title="Alunos" value={String(data.totalAlunos)} icon={Users} />
         </div>
 
-        <AdminAssinaturaSection professorId={id!} />
+        {acesso.pode("ASSINATURAS") && <AdminAssinaturaSection professorId={id!} />}
 
         <section className="mt-8">
           <h2 className="mb-3 flex items-center gap-2 font-bold text-primary">

@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { PageEnter } from "@/components/ui/page-enter";
 import { getInitials } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { useAdminAcesso } from "@/lib/admin-acesso";
 
 const filtrosStatus = [
   { value: "", label: "Todos" },
@@ -34,6 +35,7 @@ function rotuloContagem(total: number, statusFiltro: string): string {
 
 export function AdminProfessoresPage() {
   const navigate = useNavigate();
+  const acesso = useAdminAcesso();
   const [busca, setBusca] = useState("");
   const [statusFiltro, setStatusFiltro] = useState("");
 
@@ -66,9 +68,11 @@ export function AdminProfessoresPage() {
       <PageEnter variant="fade">
         <div className="mb-5 flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between [&>div:first-child]:mb-0">
           <PageHeader title="Treinadores" subtitle={subtitle} />
-          <Button className="w-full shrink-0 sm:w-auto" onClick={() => navigate("/admin/professores/novo")}>
-            <Plus className="h-4 w-4" /> Novo professor
-          </Button>
+          {acesso.pode("TREINADORES") && (
+            <Button className="w-full shrink-0 sm:w-auto" onClick={() => navigate("/admin/professores/novo")}>
+              <Plus className="h-4 w-4" /> Novo treinador
+            </Button>
+          )}
         </div>
 
         <div className="space-y-3">
@@ -104,9 +108,11 @@ export function AdminProfessoresPage() {
               <p className="mt-1 max-w-xs text-sm text-muted-foreground">
                 Crie o primeiro treinador para ele começar a montar turmas no app.
               </p>
-              <Button className="mt-6" onClick={() => navigate("/admin/professores/novo")}>
-                <Plus className="h-4 w-4" /> Novo professor
-              </Button>
+              {acesso.pode("TREINADORES") && (
+                <Button className="mt-6" onClick={() => navigate("/admin/professores/novo")}>
+                  <Plus className="h-4 w-4" /> Novo treinador
+                </Button>
+              )}
             </div>
           )}
 
