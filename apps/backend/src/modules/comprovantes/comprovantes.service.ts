@@ -35,6 +35,16 @@ export async function enviarComprovante(
   alunoId: string,
   input: UploadComprovanteInput,
 ) {
+  // Confere o dono antes de gravar no storage (senão sobrariam arquivos órfãos de quem não é dono).
+  const pagamento = await queryOne<{ aluno_id: string }>(
+    `SELECT aluno_id FROM "Pagamento" WHERE id = $1`,
+    [pagamentoId],
+    { message: "Mensalidade não encontrada" },
+  );
+  if (pagamento.aluno_id !== alunoId) {
+    throw new AppError(403, "FORBIDDEN", "Acesso negado");
+  }
+
   const raw = input.dataBase64.includes(",")
     ? input.dataBase64.split(",").pop()!
     : input.dataBase64;

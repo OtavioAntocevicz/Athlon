@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 import { getAccessTokenFromRequest } from "../lib/auth-cookies.js";
 import { AppError } from "./error-handler.js";
+import { isAccessTokenPayload } from "../lib/token-payload.js";
 import type { AdminAcesso, PermissaoAdmin, PerfilUsuario } from "@athlon/shared-types";
 
 export interface JwtPayload {
@@ -30,13 +31,22 @@ export function authenticate(req: Request, _res: Response, next: NextFunction) {
     return next(new AppError(401, "UNAUTHORIZED", "Token não informado"));
   }
 
+  let payload: unknown;
   try {
-    req.user = jwt.verify(token, env.jwtSecret) as JwtPayload;
-    next();
+    payload = jwt.verify(token, env.jwtSecret, { algorithms: ["HS256"] });
   } catch {
-    next(new AppError(401, "INVALID_TOKEN", "Token inválido ou expirado"));
+    return next(new AppError(401, "INVALID_TOKEN", "Token inválido ou expirado"));
   }
+
+  // Só aceita token de sessão: tokens de MFA (pendente / aparelho lembrado) não têm perfil e
+  // não podem ser usados como login - senão a senha sozinha bastaria para entrar como admin.
+  if (!isAccessTokenPayload(payload)) {
+    return next(new AppError(401, "INVALID_TOKEN", "Token inválido ou expirado"));
+  }
+  req.user = payload;
+  next();
 }
+
 
 /** Professor sem checar assinatura (usado pela tela de assinatura, para ele conseguir pagar). */
 export function requireProfessorBase(req: Request, _res: Response, next: NextFunction) {

@@ -5,7 +5,13 @@ import {
   updateAlunoSchema,
   updateMatriculaSchema,
 } from "@athlon/shared-types";
-import { authenticate, requireAluno, requireProfessor, requireAlunoEmailVerificado } from "../../middleware/auth.js";
+import {
+  authenticate,
+  requireAluno,
+  requireProfessor,
+  requireProfessorOuAluno,
+  requireAlunoEmailVerificado,
+} from "../../middleware/auth.js";
 import {
   alunoTemBloqueioAtivo,
   requireAlunoSemBloqueio,
@@ -19,7 +25,8 @@ import { inviteCodeLimiter } from "../../middleware/rate-limit.js";
 
 export const alunosRouter = Router();
 
-alunosRouter.use(authenticate);
+// Admin usa /admin/alunos (com MFA e permissão); aqui só treinador e aluno.
+alunosRouter.use(authenticate, requireProfessorOuAluno);
 
 alunosRouter.get("/", async (req, res, next) => {
   try {

@@ -14,6 +14,8 @@ import {
   uploadFotoTurmaStorage,
 } from "../../lib/storage/index.js";
 import { AppError } from "../../middleware/error-handler.js";
+import { assertFotoUrlDaTurma, fotoEhDaTurma } from "../../lib/security.js";
+import { env } from "../../config/env.js";
 import { gerarCodigoConvite } from "../../lib/utils.js";
 import type {
   CreateTurmaInput,
@@ -334,7 +336,7 @@ export async function excluirTurmaCascade(id: string) {
   }
 
   try {
-    await removerFotoTurmaStorage(turmaCheck.foto_url);
+    if (fotoEhDaTurma(id, turmaCheck.foto_url)) await removerFotoTurmaStorage(turmaCheck.foto_url);
   } catch {
     /* ignora falha de storage */
   }
@@ -454,6 +456,8 @@ export async function atualizarFotoTurma(
     throw new AppError(404, "NOT_FOUND", "Turma não encontrada");
   }
 
+  assertFotoUrlDaTurma(turmaId, fotoUrl, env.r2PublicBaseUrl);
+
   const antiga = existing.foto_url;
 
   const turma = await queryOne<TurmaRow>(
@@ -461,7 +465,7 @@ export async function atualizarFotoTurma(
     [fotoUrl, now(), turmaId],
   );
 
-  if (antiga && antiga !== fotoUrl) {
+  if (antiga && antiga !== fotoUrl && fotoEhDaTurma(turmaId, antiga)) {
     try {
       await removerFotoTurmaStorage(antiga);
     } catch {
