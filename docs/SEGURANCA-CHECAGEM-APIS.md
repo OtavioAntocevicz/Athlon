@@ -115,15 +115,32 @@ treinador A acessando turma/aluno/mensalidade/chamada/carta do treinador B (403/
 `perfil`/`admin_dono` (ignorado), token MFA pendente usado como sessão (401), fluxo legítimo de MFA (ativar, entrar com
 código, aparelho lembrado) continua funcionando.
 
+## Segunda rodada - verificações em produção (PR seguinte)
+
+Feitas depois do deploy da PR #63, sem imprimir segredos e só com leituras.
+
+| Item | Resultado | O que foi feito |
+|---|---|---|
+| Correção do MFA no ar | Deploy OK, `/health` 200, migration `012` aplicada (logs do Railway), token falso recusado (401) | Teste automatizado `middleware/auth.test.ts` reproduz o ataque contra o middleware real; falha se a correção for removida |
+| `JWT_SECRET` | Não é valor de exemplo: tokens assinados com os 4 valores de exemplo foram recusados (401) | A API não sobe em produção com valor de exemplo e avisa se tiver menos de 32 caracteres. `JWT_REFRESH_SECRET` não é usado (refresh token é aleatório, guardado no banco) |
+| IP atrás da Vercel | **Confirmado o problema.** Uma mesma sessão chega à API por 3 IPs diferentes da AWS São Paulo (borda da Vercel, via rewrite do `vercel.json`; a função `api/v1/[...path].js` não é usada). Todos os limites por IP eram divididos entre os usuários - o de renovação de sessão (30 a cada 15 min) começaria a deslogar gente com ~30 usuários ativos | Limites por usuário, sessão ou IP+e-mail (`middleware/rate-limit.ts`); teto alto por IP contra quem testa muitos e-mails chamando a API direto |
+| Bucket R2 | **Exposição baixa:** o bucket `athlon-sport` é público inteiro (no R2 não dá para liberar só uma pasta), então comprovantes também abrem pela URL pública, para sempre, por quem tiver o caminho (nome aleatório, não dá para adivinhar) | Código aceita um bucket separado só para fotos (`R2_FOTOS_BUCKET`, `R2_FOTOS_PUBLIC_BASE_URL`) e o script `migrar:fotos-bucket` copia as fotos existentes. Passos manuais abaixo |
+
+### Passos manuais para fechar o bucket (item R2)
+
+1. Cloudflare > R2: criar o bucket `athlon-sport-fotos` e ligar o acesso público (domínio próprio ou `r2.dev`).
+2. Railway: definir `R2_FOTOS_BUCKET=athlon-sport-fotos` e `R2_FOTOS_PUBLIC_BASE_URL=<URL pública do bucket novo>`.
+3. Rodar `pnpm --filter @athlon/backend migrar:fotos-bucket` (simula) e depois com `--aplicar`.
+4. Cloudflare: desligar o acesso público do bucket `athlon-sport`. Comprovantes continuam abrindo pela URL assinada (5 min).
+
+### Outra pendência encontrada
+
+O projeto da Vercel guarda variáveis do backend (`JWT_SECRET`, `JWT_REFRESH_SECRET`, `CRON_SECRET`, `RESEND_API_KEY`,
+`VAPID_PRIVATE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`...). Não chegam ao navegador (não têm prefixo `VITE_`), mas o frontend
+não precisa delas e o README pede para não defini-las lá. Recomendo apagar na Vercel (e revogar a chave antiga do Supabase,
+se o projeto Supabase ainda existir).
+
 ## O que não foi testado (e por quê)
 
-- **Produção** (`athlonsport.app.br`): por regra, só testes locais. Recomendo repetir os testes do achado 1 em produção
-  depois do deploy, com uma conta de teste.
-- **Bucket R2 público:** os comprovantes são lidos por URL assinada (5 min), mas se o `R2_PUBLIC_BASE_URL` apontar para o
-  bucket inteiro, um comprovante também abriria pela URL pública (o nome do arquivo é aleatório, difícil de adivinhar).
-  Vale conferir no painel da Cloudflare se o acesso público vale só para `turmas-fotos/`.
-- **Rate limit atrás da Vercel:** com `trust proxy = 1`, as chamadas que passam pelo proxy da Vercel podem aparecer para a
-  API com o IP da Vercel, e então o limite de login/recuperação seria compartilhado entre usuários. Precisa ser
-  confirmado olhando `req.ip` nos logs do Railway.
-- **`JWT_SECRET` em produção:** não li as variáveis do Railway (não imprimimos segredos). Confirme que não é o valor de
-  exemplo do `.env.example` e que tem 32+ caracteres aleatórios.
+- **Produção** (`athlonsport.app.br`): por regra, só testes locais; em produção, só leituras (segunda rodada). O teste do
+  MFA com a conta real de admin depende da senha dele: entrar no painel num navegador anônimo deve pedir o código.

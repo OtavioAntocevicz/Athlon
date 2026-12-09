@@ -1171,7 +1171,9 @@ Chaves já estão no Railway de produção. Só regenere com `pnpm --filter @ath
 | `R2_ACCESS_KEY_ID` | Upload* | R2 access key |
 | `R2_SECRET_ACCESS_KEY` | Upload* | R2 secret key |
 | `R2_BUCKET` | Não | Default: `athonsport` |
-| `R2_PUBLIC_BASE_URL` | Upload* | URL pública do bucket (fotos de turma) |
+| `R2_PUBLIC_BASE_URL` | Upload* | URL pública do bucket principal (usada para fotos se `R2_FOTOS_PUBLIC_BASE_URL` não estiver definida) |
+| `R2_FOTOS_BUCKET` | Não | Bucket público só das fotos de turma (recomendado: deixa o bucket principal, com os comprovantes, privado) |
+| `R2_FOTOS_PUBLIC_BASE_URL` | Não | URL pública do bucket de fotos |
 | `CRON_SECRET` | Não | Proteção dos endpoints `/api/cron/*` manuais |
 | `CRON_ENABLED` | Não | Default `true`; desabilita `node-cron` |
 | `VAPID_PUBLIC_KEY` | Produção | Web Push (já configurado no Railway) |

@@ -19,6 +19,24 @@ if (isProduction && process.env.RECOVERY_SHOW_CODE === "true") {
   throw new Error("RECOVERY_SHOW_CODE deve ser false em produção");
 }
 
+/** Valores de exemplo do .env.example: com eles qualquer pessoa assinaria tokens de sessão válidos. */
+const JWT_SECRETS_DE_EXEMPLO = new Set([
+  "change-me-in-production",
+  "dev-secret-change-in-production",
+  "change-me",
+  "secret",
+]);
+
+if (isProduction) {
+  const jwtSecret = process.env.JWT_SECRET ?? "";
+  if (JWT_SECRETS_DE_EXEMPLO.has(jwtSecret)) {
+    throw new Error("JWT_SECRET está com o valor de exemplo; gere um segredo aleatório (openssl rand -hex 32)");
+  }
+  if (jwtSecret.length < 32) {
+    console.warn("[env] JWT_SECRET tem menos de 32 caracteres; recomendado trocar por um aleatório (openssl rand -hex 32)");
+  }
+}
+
 export const env = {
   isProduction,
   port: parseInt(process.env.PORT ?? "3001", 10),
@@ -39,6 +57,13 @@ export const env = {
   r2SecretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? null,
   r2Bucket: process.env.R2_BUCKET ?? "athlon-sport",
   r2PublicBaseUrl: process.env.R2_PUBLIC_BASE_URL ?? null,
+  /**
+   * Bucket público só das fotos de turma. Assim o bucket principal (comprovantes de Pix) pode ficar
+   * privado. Sem estas variáveis, as fotos continuam no bucket principal (comportamento antigo).
+   */
+  r2FotosBucket: process.env.R2_FOTOS_BUCKET?.trim() || (process.env.R2_BUCKET ?? "athlon-sport"),
+  r2FotosPublicBaseUrl:
+    process.env.R2_FOTOS_PUBLIC_BASE_URL?.trim() || (process.env.R2_PUBLIC_BASE_URL ?? null),
   vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? null,
   vapidPrivateKey: process.env.VAPID_PRIVATE_KEY ?? null,
   vapidSubject: process.env.VAPID_SUBJECT ?? "mailto:suporte@athlonsport.app.br",

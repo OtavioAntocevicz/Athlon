@@ -1,5 +1,4 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
 import {
   atualizarAssinaturaProfessorSchema,
   configPixPlataformaSchema,
@@ -16,10 +15,10 @@ import {
   requireProfessorBase,
 } from "../../middleware/auth.js";
 import { validate } from "../../middleware/validate.js";
+import { uploadLimiter } from "../../middleware/rate-limit.js";
 import { AcoesAuditoria, auditoriaFromRequest, registrarAuditoriaAdmin } from "../../lib/auditoria.js";
 import * as service from "./assinaturas.service.js";
 
-const uploadLimiter = rateLimit({ windowMs: 60 * 1000, max: 10 });
 
 /* Professor: /api/v1/assinatura - liberado mesmo com acesso bloqueado, para ele pagar. */
 export const assinaturaProfessorRouter = Router();

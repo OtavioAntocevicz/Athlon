@@ -456,7 +456,7 @@ export async function atualizarFotoTurma(
     throw new AppError(404, "NOT_FOUND", "Turma não encontrada");
   }
 
-  assertFotoUrlDaTurma(turmaId, fotoUrl, env.r2PublicBaseUrl);
+  assertFotoUrlDaTurma(turmaId, fotoUrl, env.r2FotosPublicBaseUrl);
 
   const antiga = existing.foto_url;
 

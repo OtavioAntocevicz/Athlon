@@ -6,13 +6,8 @@ import {
 } from "@athlon/shared-types";
 import { authenticate, requireProfessor, requireAluno, requireAlunoEmailVerificado } from "../../middleware/auth.js";
 import { validate } from "../../middleware/validate.js";
+import { uploadLimiter } from "../../middleware/rate-limit.js";
 import * as comprovantesService from "./comprovantes.service.js";
-import rateLimit from "express-rate-limit";
-
-const uploadLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: 10,
-});
 
 export const comprovantesRouter = Router();
 
