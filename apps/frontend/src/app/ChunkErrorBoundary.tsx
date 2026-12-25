@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { clearChunkReloadFlag } from "@/lib/lazy-with-retry";
+import { capturarErroTela } from "@/lib/sentry";
 import { RouteErrorFallback } from "./RouteErrorFallback";
 
 type Props = { children: ReactNode; resetKey?: string };
@@ -30,6 +31,7 @@ export class ChunkErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, _info: ErrorInfo) {
+    if (!isRecoverableChunkError(error)) capturarErroTela(error);
     if (this.reloading || !isRecoverableChunkError(error)) return;
 
     try {

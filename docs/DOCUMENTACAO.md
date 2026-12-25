@@ -356,7 +356,7 @@ Navegador (athlonsport.app.br)
 4. Professores (/admin/professores)
    - Lista, busca, filtro ativos/inativos, criar professor
 5. Detalhe do professor (/admin/professores/:id)
-   - Dados, PIX, ativar/desativar, **nova senha**, **excluir conta** (definitivo)
+   - Dados, PIX, **editar dados** (nome, e-mail de login, chave Pix), ativar/desativar, **nova senha**, **excluir conta** (definitivo)
    - Turmas clicáveis → /admin/turmas/:id
    - Alunos clicáveis → /admin/alunos/:id
 6. Jornada de leitura:
@@ -366,7 +366,8 @@ Navegador (athlonsport.app.br)
    - Filtro "Sem turma" + atalho para matricular
 8. Perfil do aluno (/admin/alunos/:id)
    - Dados, data de criação da conta, data de entrada em cada turma
-   - Atalhos de edição (matricular, remover, trocar, desbloquear) e **nova senha**
+   - Atalhos de edição (matricular, remover, trocar, desbloquear), **editar dados** e **nova senha**
+   - Mensalidades: tocar numa delas para marcar como paga, isentar, desfazer ou corrigir valor e vencimento
    - Excluir conta do aluno (definitivo)
 9. Edição (/admin/edicao)
    - Matricular aluno em turma
@@ -386,6 +387,8 @@ Navegador (athlonsport.app.br)
       transferência, dinheiro), liberar acesso por 7 dias
 10d. Uso do sistema (/admin/uso, também no Início e em Edição): espaço do banco (Railway, volume
      de 5 GB) e dos arquivos (Cloudflare R2, 10 GB grátis), com o que mais ocupa e alerta em 70% e 90%
+     - **Saúde do sistema**: última execução das tarefas automáticas, e-mails, push e Sentry, com o último erro.
+       Registro em `ConfiguracaoPlataforma` (chaves `saude:*`), gravado por `lib/saude.ts`
 10c. Cartas (/admin/cartas): edita atributos, pesos e posições da carta por modalidade,
      com prévia de cada nível
 10e. Administradores (/admin/administradores, só o dono; atalho em Edição)
@@ -480,7 +483,7 @@ Arquivo: `apps/frontend/src/app/router.tsx`
 | `/admin/professores/novo` | AdminNovoProfessorPage | Criar professor |
 | `/admin/professores/:id` | AdminProfessorDetailPage | Detalhe do professor |
 | `/admin/alunos` | AdminAlunosPage | Lista global de alunos |
-| `/admin/alunos/:id` | AdminAlunoDetailPage | Perfil do aluno (leitura + atalhos) |
+| `/admin/alunos/:id` | AdminAlunoDetailPage | Perfil do aluno (dados, edição, mensalidades e atalhos) |
 | `/admin/turmas/:id` | AdminTurmaDetailPage | Detalhe da turma (leitura) |
 | `/admin/cartas` | AdminCartasPage | Configuração das cartas por modalidade |
 | `/admin/uso` | AdminUsoPage | Uso do banco (Railway) e dos arquivos (Cloudflare R2) |
@@ -573,6 +576,10 @@ Nenhuma rota altera a conta do dono (`403`). Tudo entra na auditoria (`criar_adm
 | DELETE | `/alunos/:id` | Exclusão definitiva do cadastro do aluno |
 | POST | `/professores/:id/senha` | `{ senha }` nova senha do treinador (permissão `TREINADORES`); encerra as sessões |
 | POST | `/alunos/:id/senha` | `{ senha }` nova senha do aluno (permissão `ALUNOS`); encerra as sessões e confirma o e-mail |
+| PATCH | `/professores/:id` | `{ nome, email, chavePix }` corrige o cadastro (permissão `TREINADORES`); e-mail trocado já fica confirmado |
+| PATCH | `/alunos/:id` | `{ nome, sobrenome, email, telefone, rg, cpf }` corrige o cadastro (permissão `ALUNOS`). Envie todos os campos: vazio apaga. Com conta no app, o e-mail é obrigatório |
+| POST | `/mensalidades/:id/acao` | `{ acao }`: `marcar_paga`, `isentar` ou `desfazer` (permissão `ALUNOS`); recalcula o bloqueio do aluno |
+| PATCH | `/mensalidades/:id` | `{ valorCentavos?, vencimento? }` (permissão `ALUNOS`); o vencimento corrigido não muda quando a turma é editada |
 | GET | `/bloqueios` | Alunos bloqueados por inadimplência |
 | POST | `/alunos/:id/matricular` | `{ turmaId }` matricular e gerar mensalidades |
 | POST | `/alunos/:id/afastar` | `{ turmaId }` remover da turma |
@@ -787,6 +794,8 @@ Para banco novo, o schema completo está em `apps/backend/migrations/001_schema.
 | `009_carta_aluno.sql` | `CartaAvaliacao`, `CartaVotacao`, `CartaVoto`, `CartaColegas`, `CartaHistorico`; `Turma.carta_ranking/carta_geral_visivel` |
 | `010_carta_config.sql` | `CartaConfig` (configuração das cartas por modalidade, editável no admin) |
 | `011_admin_hierarquia.sql` | `Usuario.admin_dono` (um só) e `admin_permissoes`; trigger `proteger_admin_dono`; `AuditoriaAdmin.admin_nome/admin_email` e vínculo `ON DELETE SET NULL` |
+| `012_recuperacao_tentativas.sql` | `RecuperacaoSenha.tentativas`: bloqueia o código depois de 5 erros |
+| `013_admin_mensalidades.sql` | `Pagamento.valor_original_centavos` (isenção pelo admin) e `vencimento_ajustado` |
 
 ### Diagrama de relacionamentos
 
@@ -1181,6 +1190,7 @@ Chaves já estão no Railway de produção. Só regenere com `pnpm --filter @ath
 | `VAPID_SUBJECT` | Produção | `mailto:suporte@athlonsport.app.br` |
 | `RESEND_API_KEY` | Recuperação de senha | Chave Resend |
 | `EMAIL_FROM` | Recuperação de senha | Remetente (ex.: `ATHLON <noreply@athlonsport.app.br>`) |
+| `SENTRY_DSN` | Não | Endereço do projeto no Sentry; sem ela, os erros da API ficam só no log do Railway |
 | `USO_LIMITE_BANCO_MB` | Não | Limite usado no painel de uso para o banco (padrão 5000, volume do Railway) |
 | `USO_LIMITE_ARQUIVOS_MB` | Não | Limite usado no painel de uso para o R2 (padrão 10000, plano gratuito) |
 | `RECOVERY_SHOW_CODE` | Dev | `true` exibe código na tela sem e-mail (desligar em produção) |
@@ -1195,6 +1205,9 @@ Chaves já estão no Railway de produção. Só regenere com `pnpm --filter @ath
 | Variável | Descrição |
 |----------|-----------|
 | `VITE_API_URL` | URL da API. Local: `http://localhost:3001/api/v1`. Sem valor, usa `/api/v1` (mesmo domínio) |
+| `VITE_SENTRY_DSN` | Opcional. Endereço do projeto do site no Sentry; vale a partir do próximo build |
+
+**Ligar o Sentry:** em sentry.io, crie dois projetos (Node.js/Express para a API e React para o site) e copie o DSN de cada um. Defina `SENTRY_DSN` no Railway e `VITE_SENTRY_DSN` na Vercel e publique de novo o site. A linha "Aviso de erros" em `/admin/uso` passa a mostrar "Ligado". Só vão erros 500, falhas de tarefa automática, de e-mail e de push, e telas quebradas; não vão cookies, corpo das requisições, parâmetros de URL nem e-mails.
 
 ### Vercel (frontend)
 

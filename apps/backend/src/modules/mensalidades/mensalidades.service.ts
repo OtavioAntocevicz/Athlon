@@ -91,6 +91,7 @@ export async function sincronizarVencimentosDaTurma(turmaId: string) {
        ),
        atualizado_em = $2
      WHERE p.turma_id = $3
+       AND p.vencimento_ajustado = false
        AND p.status IN ('PENDENTE', 'ATRASADO', 'RECUSADO', 'EM_ANALISE')`,
     [dia, ts, turmaId],
   );

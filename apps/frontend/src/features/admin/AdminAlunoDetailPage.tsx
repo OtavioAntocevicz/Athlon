@@ -10,10 +10,11 @@ import {
   Unlock,
   KeyRound,
   Trash2,
+  Pencil,
 } from "lucide-react";
 import { useState } from "react";
 import { api, getErrorMessage } from "@/lib/api";
-import type { AdminAlunoDetalhe } from "@athlon/shared-types";
+import type { AdminAlunoDetalhe, AdminMensalidadeAluno } from "@athlon/shared-types";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,8 @@ import { maskCpf, maskRg, maskWhatsApp } from "@/lib/masks";
 import type { StatusMensalidade } from "@athlon/shared-types";
 import { useAdminAcesso } from "@/lib/admin-acesso";
 import { NovaSenhaModal } from "./NovaSenhaModal";
+import { EditarAlunoModal } from "./EditarCadastroModal";
+import { MensalidadeAdminModal } from "./MensalidadeAdminModal";
 
 function DadoAluno({ label, value }: { label: string; value: string | null | undefined }) {
   if (!value) return null;
@@ -43,6 +46,8 @@ export function AdminAlunoDetailPage() {
   const queryClient = useQueryClient();
   const [excluirAberto, setExcluirAberto] = useState(false);
   const [senhaAberta, setSenhaAberta] = useState(false);
+  const [editarAberto, setEditarAberto] = useState(false);
+  const [mensalidadeAberta, setMensalidadeAberta] = useState<AdminMensalidadeAluno | null>(null);
   const [erroExcluir, setErroExcluir] = useState("");
 
   const { data, isLoading, error } = useQuery({
@@ -86,6 +91,7 @@ export function AdminAlunoDetailPage() {
   const cpfFmt = data.cpf ? maskCpf(data.cpf) : null;
   const temBloqueio = data.turmas.some((t) => t.bloqueadoInadimplencia);
   const semTurma = data.turmas.length === 0;
+  const mostrarTurma = new Set(data.mensalidades.map((m) => m.turmaId)).size > 1;
 
   return (
     <AdminShell>
@@ -112,6 +118,9 @@ export function AdminAlunoDetailPage() {
 
         {acesso.pode("ALUNOS") && (
         <div className="mt-4 flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => setEditarAberto(true)}>
+            <Pencil className="h-4 w-4" /> Editar dados
+          </Button>
           <Button
             size="sm"
             variant="outline"
@@ -163,6 +172,12 @@ export function AdminAlunoDetailPage() {
           endpoint={`/admin/alunos/${data.id}/senha`}
           nome={data.nome}
           aviso="Se o e-mail ainda não estava confirmado, fica confirmado."
+        />
+        <EditarAlunoModal open={editarAberto} onClose={() => setEditarAberto(false)} aluno={data} />
+        <MensalidadeAdminModal
+          mensalidade={mensalidadeAberta}
+          alunoId={data.id}
+          onClose={() => setMensalidadeAberta(null)}
         />
 
         <Card className="mt-5 space-y-4 p-4">
@@ -227,27 +242,44 @@ export function AdminAlunoDetailPage() {
           )}
         </div>
 
-        <h2 className="mb-3 font-bold text-primary">Mensalidades</h2>
+        <h2 className="mb-1 font-bold text-primary">Mensalidades</h2>
+        {acesso.pode("ALUNOS") && data.mensalidades.length > 0 && (
+          <p className="mb-3 text-xs text-muted-foreground">
+            Toque numa mensalidade para marcar como paga, isentar, desfazer ou corrigir valor e vencimento.
+          </p>
+        )}
         {data.mensalidades.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma mensalidade no período</p>
         ) : (
           <div className="space-y-2.5">
-            {data.mensalidades.map((m) => (
-              <Card key={m.id} className="flex items-center justify-between p-3">
-                <div>
-                  <p className="text-sm font-medium text-primary">{formatMes(m.mesReferencia)}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatCurrency(m.valorCentavos)}
-                  </p>
-                  {m.vencimento && (
+            {data.mensalidades.map((m) => {
+              const editavel = acesso.pode("ALUNOS");
+              return (
+                <Card
+                  key={m.id}
+                  className={`flex items-center justify-between gap-3 p-3 ${editavel ? "cursor-pointer active:scale-[0.99]" : ""}`}
+                  onClick={editavel ? () => setMensalidadeAberta(m) : undefined}
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-primary">{formatMes(m.mesReferencia)}</p>
+                    {mostrarTurma ? (
+                      <p className="truncate text-xs text-muted-foreground">{m.turmaNome}</p>
+                    ) : null}
                     <p className="text-xs text-muted-foreground">
-                      Venc.: {formatDate(m.vencimento)}
+                      {m.isentaPeloAdmin ? "Isenta pelo admin" : formatCurrency(m.valorCentavos)}
+                      {m.vencimento ? ` · Venc. ${formatDate(m.vencimento)}` : ""}
                     </p>
-                  )}
-                </div>
-                <StatusBadge status={m.status as StatusMensalidade} />
-              </Card>
-            ))}
+                    {m.observacao && !m.isentaPeloAdmin && (
+                      <p className="text-[11px] text-muted-foreground">{m.observacao}</p>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <StatusBadge status={m.status as StatusMensalidade} />
+                    {editavel && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+                  </div>
+                </Card>
+              );
+            })}
           </div>
         )}
       </PageEnter>

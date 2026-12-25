@@ -1,5 +1,7 @@
 import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
-import type { UsoInfra } from "@athlon/shared-types";
+import type { SaudeSistema, UsoInfra } from "@athlon/shared-types";
+import { lerSaude } from "./saude.js";
+import { sentryAtivo } from "./sentry.js";
 import { env } from "../config/env.js";
 import { query, queryOne } from "./db.js";
 
@@ -87,12 +89,34 @@ async function usoArquivos(): Promise<UsoInfra["arquivos"]> {
   };
 }
 
+/** Saúde do sistema: leitura barata, sempre atual (fora do cache do uso). */
+async function saudeSistema(): Promise<SaudeSistema> {
+  const [itens, push] = await Promise.all([
+    lerSaude(),
+    queryOne<{ usuarios: string; dispositivos: string }>(
+      `SELECT count(DISTINCT usuario_id)::text AS usuarios, count(*)::text AS dispositivos
+         FROM "Dispositivo" WHERE push_provider = 'WEB'`,
+    ),
+  ]);
+  return {
+    itens,
+    push: {
+      usuarios: Number(push.usuarios),
+      dispositivos: Number(push.dispositivos),
+      configurado: Boolean(env.vapidPublicKey && env.vapidPrivateKey),
+    },
+    email: { configurado: Boolean(env.resendApiKey) },
+    sentry: { api: sentryAtivo },
+  };
+}
+
 export async function getUsoInfra(forcar = false): Promise<UsoInfra> {
   // "Atualizar" no painel ignora o cache, mas no máximo uma vez por minuto.
   const validade = forcar ? 60 * 1000 : CACHE_MS;
-  if (cache && Date.now() - cache.em < validade) return cache.dados;
+  const saude = await saudeSistema();
+  if (cache && Date.now() - cache.em < validade) return { ...cache.dados, saude };
   const [banco, arquivos] = await Promise.all([usoBanco(), usoArquivos()]);
-  const dados: UsoInfra = { geradoEm: new Date().toISOString(), banco, arquivos };
+  const dados: UsoInfra = { geradoEm: new Date().toISOString(), banco, arquivos, saude };
   cache = { em: Date.now(), dados };
   return dados;
 }

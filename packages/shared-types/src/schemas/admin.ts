@@ -139,13 +139,22 @@ export interface AdminAlunoDetalhe {
     /** Quando o aluno entrou na turma */
     matriculadoEm: string;
   }[];
-  mensalidades: {
-    id: string;
-    mesReferencia: string;
-    valorCentavos: number;
-    status: string;
-    vencimento: string | null;
-  }[];
+  /** true quando o aluno tem login no app (e-mail da conta é obrigatório na edição). */
+  temConta: boolean;
+  mensalidades: AdminMensalidadeAluno[];
+}
+
+export interface AdminMensalidadeAluno {
+  id: string;
+  turmaId: string;
+  turmaNome: string;
+  mesReferencia: string;
+  valorCentavos: number;
+  status: string;
+  vencimento: string | null;
+  observacao: string | null;
+  /** Isentada pelo admin: o valor original fica guardado para desfazer. */
+  isentaPeloAdmin: boolean;
 }
 
 export interface AdminProfessorCriado {
@@ -227,6 +236,88 @@ export interface UsoInfra {
     pastas: { prefixo: string; bytes: number; objetos: number }[];
     erro?: string;
   } | null;
+  saude: SaudeSistema;
+}
+
+/* ---------- Admin corrige cadastro e mensalidades ---------- */
+
+function digitos(v: string) {
+  return v.replace(/\D/g, "").length;
+}
+
+/** Texto opcional: vazio vira null (para apagar o campo). */
+const textoOpcional = (max: number) =>
+  z
+    .string()
+    .max(max)
+    .nullish()
+    .transform((v) => (v?.trim() ? v.trim() : null));
+
+export const adminUpdateProfessorSchema = z.object({
+  nome: z.string().trim().min(2, "Nome deve ter no mínimo 2 caracteres").max(120),
+  email: z.string().trim().toLowerCase().email("E-mail inválido"),
+  chavePix: z.string().trim().min(1, "Chave PIX é obrigatória").max(140),
+});
+
+export const adminUpdateAlunoSchema = z.object({
+  nome: z.string().trim().min(2, "Nome deve ter no mínimo 2 caracteres").max(80),
+  sobrenome: z.string().trim().max(80).default(""),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .nullish()
+    .transform((v) => (v ? v : null))
+    .refine((v) => v === null || z.string().email().safeParse(v).success, "E-mail inválido"),
+  telefone: textoOpcional(20).refine(
+    (v) => v === null || (digitos(v) >= 10 && digitos(v) <= 11),
+    "WhatsApp inválido (10 ou 11 dígitos)",
+  ),
+  rg: textoOpcional(20).refine((v) => v === null || digitos(v) >= 7, "RG inválido"),
+  cpf: textoOpcional(14).refine((v) => v === null || digitos(v) === 11, "CPF inválido (11 dígitos)"),
+});
+
+/** Ações do admin numa mensalidade de aluno. */
+export const adminMensalidadeAcaoSchema = z.object({
+  acao: z.enum(["marcar_paga", "isentar", "desfazer"]),
+});
+
+export const adminMensalidadeEditarSchema = z
+  .object({
+    valorCentavos: z.number().int().min(1, "Valor deve ser maior que zero").max(10_000_000).optional(),
+    vencimento: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida")
+      .refine((v) => {
+        const d = new Date(`${v}T00:00:00Z`);
+        return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+      }, "Data inválida")
+      .optional(),
+  })
+  .refine((v) => v.valorCentavos !== undefined || v.vencimento !== undefined, "Nada para alterar");
+
+export type AdminUpdateProfessorInput = z.infer<typeof adminUpdateProfessorSchema>;
+export type AdminUpdateAlunoInput = z.infer<typeof adminUpdateAlunoSchema>;
+export type AdminMensalidadeAcao = z.infer<typeof adminMensalidadeAcaoSchema>["acao"];
+export type AdminMensalidadeEditarInput = z.infer<typeof adminMensalidadeEditarSchema>;
+
+/* ---------- Saúde do sistema (painel de uso) ---------- */
+
+export type ItemSaude = "job_avisos" | "job_diario" | "job_mensal" | "email" | "push";
+
+export interface SaudeItem {
+  ultimoOk: string | null;
+  ultimaFalha: string | null;
+  erro: string | null;
+  falhasSeguidas: number;
+}
+
+export interface SaudeSistema {
+  itens: Record<ItemSaude, SaudeItem>;
+  /** Pessoas com notificação no celular/navegador ligada, e aparelhos cadastrados. */
+  push: { usuarios: number; dispositivos: number; configurado: boolean };
+  email: { configurado: boolean };
+  sentry: { api: boolean };
 }
 
 /* ---------- Hierarquia de admins (dono + admins com permissões) ---------- */

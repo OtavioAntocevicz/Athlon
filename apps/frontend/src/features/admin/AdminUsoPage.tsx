@@ -13,6 +13,7 @@ import { ListSkeleton } from "@/components/ui/skeleton";
 import { SectionTitle, SheetList, SheetRow } from "@/components/ui/sheet-list";
 import { Button } from "@/components/ui/button";
 import { BarraUso, formatBytes, nivelUso, porcentagem } from "./uso";
+import { SaudeSistemaSection } from "./SaudeSistemaSection";
 
 const NOME_TABELA: Record<string, string> = {
   Usuario: "Contas",
@@ -115,7 +116,7 @@ export function AdminUsoPage() {
       <PageEnter variant="fade">
         <PageHeader
           title="Uso do sistema"
-          subtitle={data ? `Atualizado em ${formatDateTime(data.geradoEm)}` : "Banco de dados e arquivos"}
+          subtitle={data ? `Atualizado em ${formatDateTime(data.geradoEm)}` : "Saúde, banco de dados e arquivos"}
           action={
             <Button variant="outline" size="sm" onClick={() => void atualizar()} disabled={atualizando || isLoading}>
               <RefreshCw className={cn("h-4 w-4", atualizando && "animate-spin")} />
@@ -130,6 +131,12 @@ export function AdminUsoPage() {
             message={getErrorMessage(error, "Não foi possível ler o uso agora.")}
             onRetry={() => void refetch()}
           />
+        )}
+
+        {data && (
+          <div className="-mt-5 mb-6">
+            <SaudeSistemaSection saude={data.saude} />
+          </div>
         )}
 
         {data && (
