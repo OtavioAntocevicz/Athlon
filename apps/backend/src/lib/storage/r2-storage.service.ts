@@ -54,12 +54,12 @@ function getClient(): S3Client {
 }
 
 function publicUrl(key: string): string {
-  const base = env.r2PublicBaseUrl?.replace(/\/$/, "");
+  const base = env.r2FotosPublicBaseUrl?.replace(/\/$/, "");
   if (!base) {
     throw new AppError(
       503,
       "STORAGE_UNAVAILABLE",
-      "R2_PUBLIC_BASE_URL não configurado para URLs públicas.",
+      "R2_FOTOS_PUBLIC_BASE_URL (ou R2_PUBLIC_BASE_URL) não configurado para URLs públicas.",
     );
   }
   return `${base}/${key}`;
@@ -117,7 +117,7 @@ export class R2StorageService implements StorageService {
     const uploadUrl = await getSignedUrl(
       client,
       new PutObjectCommand({
-        Bucket: env.r2Bucket,
+        Bucket: env.r2FotosBucket,
         Key: path,
         ContentType: ct,
       }),
@@ -151,7 +151,7 @@ export class R2StorageService implements StorageService {
     const client = getClient();
     await client.send(
       new PutObjectCommand({
-        Bucket: env.r2Bucket,
+        Bucket: env.r2FotosBucket,
         Key: path,
         Body: body,
         ContentType: ct,
@@ -239,7 +239,7 @@ export class R2StorageService implements StorageService {
 
     try {
       const client = getClient();
-      await client.send(new DeleteObjectCommand({ Bucket: env.r2Bucket, Key: key }));
+      await client.send(new DeleteObjectCommand({ Bucket: env.r2FotosBucket, Key: key }));
     } catch (err) {
       console.error("[storage] Falha ao remover foto de turma:", key, err);
     }

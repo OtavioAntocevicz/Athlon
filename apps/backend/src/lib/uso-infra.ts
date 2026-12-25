@@ -51,24 +51,28 @@ async function usoArquivos(): Promise<UsoInfra["arquivos"]> {
   const pastas = new Map<string, { bytes: number; objetos: number }>();
   let bytes = 0;
   let objetos = 0;
+  // Com o bucket de fotos separado, soma os dois (sem contar duas vezes quando é o mesmo).
+  const buckets = [...new Set([env.r2Bucket, env.r2FotosBucket])];
   try {
-    let token: string | undefined;
-    do {
-      const r = await client.send(
-        new ListObjectsV2Command({ Bucket: env.r2Bucket, ContinuationToken: token, MaxKeys: 1000 }),
-      );
-      for (const o of r.Contents ?? []) {
-        const tam = o.Size ?? 0;
-        const prefixo = o.Key?.includes("/") ? `${o.Key.split("/")[0]}/` : "(raiz)";
-        const p = pastas.get(prefixo) ?? { bytes: 0, objetos: 0 };
-        p.bytes += tam;
-        p.objetos += 1;
-        pastas.set(prefixo, p);
-        bytes += tam;
-        objetos += 1;
-      }
-      token = r.IsTruncated ? r.NextContinuationToken : undefined;
-    } while (token);
+    for (const bucket of buckets) {
+      let token: string | undefined;
+      do {
+        const r = await client.send(
+          new ListObjectsV2Command({ Bucket: bucket, ContinuationToken: token, MaxKeys: 1000 }),
+        );
+        for (const o of r.Contents ?? []) {
+          const tam = o.Size ?? 0;
+          const prefixo = o.Key?.includes("/") ? `${o.Key.split("/")[0]}/` : "(raiz)";
+          const p = pastas.get(prefixo) ?? { bytes: 0, objetos: 0 };
+          p.bytes += tam;
+          p.objetos += 1;
+          pastas.set(prefixo, p);
+          bytes += tam;
+          objetos += 1;
+        }
+        token = r.IsTruncated ? r.NextContinuationToken : undefined;
+      } while (token);
+    }
   } catch (e) {
     console.error("[uso-infra] R2", e);
     return { bytes: 0, limiteBytes: LIMITE_ARQUIVOS, objetos: 0, pastas: [], erro: "Não foi possível ler o armazenamento agora." };

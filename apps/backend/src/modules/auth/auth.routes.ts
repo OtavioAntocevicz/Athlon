@@ -1,5 +1,4 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
 import {
   loginSchema,
   registerAlunoSchema,
@@ -15,7 +14,13 @@ import {
 } from "@athlon/shared-types";
 import { validate } from "../../middleware/validate.js";
 import { authenticate, requireAdmin } from "../../middleware/auth.js";
-import { refreshTokenLimiter } from "../../middleware/rate-limit.js";
+import {
+  authEmailLimiter,
+  authIpLimiter,
+  authUsuarioLimiter,
+  mfaLoginLimiter,
+  refreshTokenLimiter,
+} from "../../middleware/rate-limit.js";
 import { AppError } from "../../middleware/error-handler.js";
 import {
   clearAuthCookies,
@@ -36,17 +41,12 @@ import { AcoesAuditoria, auditoriaFromRequest, registrarAuditoriaAdmin } from ".
 import { sendAuthResponse } from "./auth-response.js";
 import * as authService from "./auth.service.js";
 
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-  message: { error: { code: "RATE_LIMIT", message: "Muitas tentativas" } },
-});
-
 export const authRouter = Router();
 
 authRouter.post(
   "/register/aluno",
-  loginLimiter,
+  authIpLimiter,
+  authEmailLimiter,
   validate(registerAlunoSchema),
   async (req, res, next) => {
     try {
@@ -58,7 +58,7 @@ authRouter.post(
   },
 );
 
-authRouter.post("/login", loginLimiter, validate(loginSchema), async (req, res, next) => {
+authRouter.post("/login", authIpLimiter, authEmailLimiter, validate(loginSchema), async (req, res, next) => {
   try {
     const data = await authService.login(req.body);
     if ("requiresMfa" in data && data.requiresMfa) {
@@ -82,7 +82,7 @@ authRouter.post("/login", loginLimiter, validate(loginSchema), async (req, res, 
   }
 });
 
-authRouter.post("/login/mfa", loginLimiter, validate(loginMfaSchema), async (req, res, next) => {
+authRouter.post("/login/mfa", authIpLimiter, mfaLoginLimiter, validate(loginMfaSchema), async (req, res, next) => {
   try {
     const pending = getMfaPendingFromRequest(req);
     if (!pending) {
@@ -149,7 +149,7 @@ authRouter.post(
   "/mfa/backup-codes",
   authenticate,
   requireAdmin,
-  loginLimiter,
+  authUsuarioLimiter,
   validate(confirmMfaSchema),
   async (req, res, next) => {
     try {
@@ -173,7 +173,8 @@ authRouter.post("/mfa/disable", authenticate, requireAdmin, (_req, _res, next) =
 
 authRouter.post(
   "/recuperar-senha/solicitar",
-  loginLimiter,
+  authIpLimiter,
+  authEmailLimiter,
   validate(requestPasswordResetSchema),
   async (req, res, next) => {
     try {
@@ -187,7 +188,8 @@ authRouter.post(
 
 authRouter.post(
   "/recuperar-senha/confirmar",
-  loginLimiter,
+  authIpLimiter,
+  authEmailLimiter,
   validate(confirmPasswordResetSchema),
   async (req, res, next) => {
     try {
@@ -292,7 +294,7 @@ authRouter.post("/refresh", refreshTokenLimiter, async (req, res, next) => {
 authRouter.post(
   "/verificar-email/confirmar",
   authenticate,
-  loginLimiter,
+  authUsuarioLimiter,
   validate(confirmEmailVerificationSchema),
   async (req, res, next) => {
     try {
@@ -307,7 +309,7 @@ authRouter.post(
 authRouter.post(
   "/verificar-email/reenviar",
   authenticate,
-  loginLimiter,
+  authUsuarioLimiter,
   async (req, res, next) => {
     try {
       const data = await authService.reenviarVerificacaoEmail(req.user!.sub);

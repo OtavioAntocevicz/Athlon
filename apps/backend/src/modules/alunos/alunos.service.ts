@@ -128,11 +128,13 @@ export async function getAluno(
     { message: "Aluno não encontrado" },
   );
 
-  if (user.perfil === "ALUNO" && aluno.id !== user.alunoId) {
+  if (user.perfil === "ALUNO") {
+    if (aluno.id !== user.alunoId) throw new AppError(403, "FORBIDDEN", "Acesso negado");
+  } else if (user.perfil !== "PROFESSOR" || !user.professorId) {
     throw new AppError(403, "FORBIDDEN", "Acesso negado");
   }
 
-  const matriculas = await query<{
+  const todasMatriculas = await query<{
     posicao: string | null;
     numero_camisa: number | null;
     bloqueado_inadimplencia: boolean;
@@ -153,10 +155,16 @@ export async function getAluno(
     [id],
   );
 
-  if (user.perfil === "PROFESSOR") {
-    const owns = matriculas.some((m) => m.professor_id === user.professorId);
-    if (!owns) throw new AppError(403, "FORBIDDEN", "Acesso negado");
+  // O treinador só vê as turmas (e mensalidades) dele, não as de outros treinadores do aluno.
+  const matriculas =
+    user.perfil === "PROFESSOR"
+      ? todasMatriculas.filter((m) => m.professor_id === user.professorId)
+      : todasMatriculas;
+  if (user.perfil === "PROFESSOR" && matriculas.length === 0) {
+    throw new AppError(403, "FORBIDDEN", "Acesso negado");
   }
+  // null = sem filtro (o próprio aluno vê todas as mensalidades dele).
+  const turmaIdsVisiveis = user.perfil === "PROFESSOR" ? matriculas.map((m) => m.turma_id) : null;
 
   const pagamentos = await query<{
     id: string;
@@ -167,10 +175,10 @@ export async function getAluno(
   }>(
     `SELECT id, mes_referencia, valor_centavos, status, vencimento
      FROM "Pagamento"
-     WHERE aluno_id = $1
+     WHERE aluno_id = $1 AND ($2::text[] IS NULL OR turma_id = ANY($2::text[]))
      ORDER BY mes_referencia DESC
      LIMIT 12`,
-    [id],
+    [id, turmaIdsVisiveis],
   );
 
   const hoje = new Date();
@@ -346,12 +354,12 @@ export async function atualizarAluno(
   user: { perfil: string; professorId?: string; alunoId?: string },
   input: UpdateAlunoInput,
 ) {
-  if (user.perfil === "ALUNO" && id !== user.alunoId) {
+  if (user.perfil === "ALUNO") {
+    if (id !== user.alunoId) throw new AppError(403, "FORBIDDEN", "Acesso negado");
+  } else if (user.perfil === "PROFESSOR" && user.professorId) {
+    await assertProfessorPodeAcessarAluno(user.professorId, id);
+  } else {
     throw new AppError(403, "FORBIDDEN", "Acesso negado");
-  }
-
-  if (user.perfil === "PROFESSOR") {
-    await assertProfessorPodeAcessarAluno(user.professorId!, id);
   }
 
   const fields: string[] = [];

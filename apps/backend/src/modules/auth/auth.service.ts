@@ -41,6 +41,8 @@ import {
 
 const BCRYPT_ROUNDS = 12;
 const RESET_CODE_TTL_MS = 15 * 60 * 1000;
+/** Erros de código permitidos por pedido de recuperação; depois disso o código deixa de valer. */
+const RESET_CODE_MAX_TENTATIVAS = 5;
 const EMAIL_VERIFY_TTL_MS = 30 * 60 * 1000;
 const EMAIL_VERIFY_RESEND_COOLDOWN_MS = 60 * 1000;
 
@@ -707,6 +709,18 @@ export async function solicitarRecuperacaoSenha(input: RequestPasswordResetInput
   };
 }
 
+/** Conta um erro no código ativo do usuário e o invalida ao chegar no limite. */
+async function registrarTentativaErradaRecuperacao(usuarioId: string) {
+  const ts = now();
+  await execute(
+    `UPDATE "RecuperacaoSenha"
+        SET tentativas = tentativas + 1,
+            usado_em = CASE WHEN tentativas + 1 >= $3 THEN $1::timestamp ELSE usado_em END
+      WHERE usuario_id = $2 AND usado_em IS NULL AND expira_em > $1`,
+    [ts, usuarioId, RESET_CODE_MAX_TENTATIVAS],
+  );
+}
+
 export async function confirmarRecuperacaoSenha(input: ConfirmPasswordResetInput) {
   let usuarioId: string | null = null;
   let recuperacaoId: string | null = null;
@@ -730,6 +744,7 @@ export async function confirmarRecuperacaoSenha(input: ConfirmPasswordResetInput
     });
 
     if (!recuperacao) {
+      await registrarTentativaErradaRecuperacao(usuario.id);
       throw new AppError(400, "INVALID_CODE", "Código inválido ou expirado.");
     }
 
