@@ -1221,7 +1221,7 @@ Guia completo de deploy: [DEPLOY.md](./DEPLOY.md)
 
 ### Pré-requisitos
 
-- Node.js 18+
+- Node.js 22 (o projeto fixa `22.x` em `package.json` > `engines` e em `.nvmrc`; o Railway e a Vercel usam essa versão)
 - pnpm 9.x (`packageManager` no `package.json`)
 - PostgreSQL local (ou instância remota com `DATABASE_URL`)
 
@@ -1401,7 +1401,7 @@ O `.gitignore` já protege esses arquivos. Use `.env.example` como referência.
 ## 20. Checklist para clonar em outro PC
 
 ```
-[ ] Instalar Node.js 18+ e pnpm 9.x
+[ ] Instalar Node.js 22 e pnpm 9.x
 [ ] git clone <repositorio>
 [ ] pnpm install
 [ ] Criar apps/backend/.env (copiar de .env.example — NÃO commitar)
