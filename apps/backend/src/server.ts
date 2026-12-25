@@ -1,3 +1,4 @@
+import "./lib/sentry.js";
 import app from "./app.js";
 import { env } from "./config/env.js";
 import { startCronJobs } from "./jobs/cron.js";

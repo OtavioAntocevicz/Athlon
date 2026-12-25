@@ -1,6 +1,6 @@
 # Melhorias - ATHLON
 
-Backlog do produto, revisado contra o código em **dez/2026** (main até a PR #61; hierarquia de admins em andamento).
+Backlog do produto, revisado contra o código em **dez/2026** (main até a PR #66, mais as correções pelo admin, a saúde do sistema e o Sentry).
 
 **Pendências que só o dono consegue concluir** (Play Store, testers, prints logados, Expo): [WHITELIST.md](./WHITELIST.md).
 
@@ -10,7 +10,8 @@ Legenda: **Alta** = vai aparecer no piloto ou hoje exige mexer no banco · **Mé
 
 ## Em andamento
 
-- **Hierarquia de admins** (branch `claude/dreamy-sagan-20c9br`): dono do sistema com conta protegida contra exclusão, criação de admins pelo dono com permissões por área, desativar, nova senha, zerar autenticador e excluir; admin define nova senha de treinador e aluno.
+- **Ligar o Sentry** (dono): o código está pronto e desligado. Falta criar a conta em sentry.io e definir `SENTRY_DSN` (Railway) e `VITE_SENTRY_DSN` (Vercel). Passo a passo em DOCUMENTACAO.md, seção de variáveis.
+- **Separar o bucket das fotos** (dono, antes do piloto): o bucket principal do R2 é público e guarda também os comprovantes. O código da #64 está pronto; falta criar o bucket de fotos, definir `R2_FOTOS_BUCKET` e `R2_FOTOS_PUBLIC_BASE_URL` no Railway, rodar `migrar:fotos-bucket` e fechar o principal.
 - **Turma piloto** (dono): uso real por 2 a 4 semanas para validar chamada, cobrança e carta antes de novas funções grandes.
 
 ---
@@ -19,17 +20,15 @@ Legenda: **Alta** = vai aparecer no piloto ou hoje exige mexer no banco · **Mé
 
 ### 1. Admin: corrigir dados sem depender do banco (Alta)
 
-Hoje o admin vê tudo e move alunos entre turmas, mas quase não **corrige dados**. Quando um cadastro sai errado, o único caminho é mexer direto no banco, como aconteceu com as contas de teste em dez/2026. Todas as ações abaixo devem exigir MFA e entrar na auditoria, como as atuais.
+O admin já corrige cadastros, senhas e mensalidades. Falta o que está abaixo. Todas as ações abaixo devem exigir MFA e entrar na auditoria, como as atuais.
 
 | # | Melhoria | Situação hoje (verificado no código) |
 |---|----------|--------------------------------------|
-| 1.1 | **Senha e acesso de qualquer conta:** enviar e-mail de redefinição ou gerar link (para mandar no WhatsApp); encerrar sessões sem trocar a senha | Parcial (branch atual): o admin já define uma senha nova para treinador, aluno ou admin (encerra as sessões e, no aluno, confirma o e-mail). Falta o link/e-mail de redefinição |
-| 1.2 | **Editar cadastro** de treinador e aluno: nome, e-mail, telefone, CPF, chave Pix | Não existe. O admin só lê (`GET /admin/alunos/:id`, `GET /admin/professores/:id`) |
+| 1.1 | **Senha e acesso de qualquer conta:** enviar e-mail de redefinição ou gerar link (para mandar no WhatsApp); encerrar sessões sem trocar a senha | Parcial: o admin já define uma senha nova para treinador, aluno ou admin (encerra as sessões e, no aluno, confirma o e-mail). Falta o link/e-mail de redefinição |
 | 1.3 | **Criar aluno pelo admin**, já com turma e e-mail confirmado (cadastro assistido, migração de turma) | Não existe. Aluno só entra pelo cadastro público |
-| 1.4 | **Mensalidades dos alunos pelo admin:** marcar paga ou isenta, desfazer pagamento marcado por engano, mudar valor ou vencimento de uma cobrança | Não existe. Só o treinador mexe |
 | 1.5 | **Editar turma pelo admin:** valor, vencimento, Pix, arquivar/reativar e **transferir para outro treinador** | Não existe. `/admin/turmas/:id` é só leitura |
 
-Sugestão: uma PR única "Admin: corrigir dados sem depender do banco" com os itens 1.1 a 1.5.
+Sugestão: uma PR única "Admin: corrigir dados sem depender do banco" com os itens que faltam (1.1, 1.3 e 1.5).
 
 ### 2. Admin: mais controle e segurança (Média)
 
@@ -37,7 +36,6 @@ Sugestão: uma PR única "Admin: corrigir dados sem depender do banco" com os it
 |---|----------|---------------|
 | 2.1 | **Ativar/desativar aluno** (bloqueia o login sem perder o histórico) | Para aluno só existe excluir (definitivo); treinador já tem ativar/desativar |
 | 2.2 | **Aviso geral da plataforma**: notificação para todos, só treinadores ou só alunos (manutenção, novidades) | Não existe. Avisos são só do treinador para a turma |
-| 2.4 | **Saúde do sistema** junto do painel de uso: última execução das tarefas automáticas, e-mails que falharam, quantos usuários com push ativo | Parcial: a última execução já fica em `ConfiguracaoPlataforma` (`job_diario_ultimo`, `job_mensal_ultimo`), mas não aparece no admin |
 | 2.5 | **Custo do Railway** no painel de uso (crédito gasto no mês) | Não existe. Exige um token da API do Railway no backend |
 
 ### 3. Admin: bom ter (Baixa)
@@ -62,9 +60,8 @@ Sugestão: uma PR única "Admin: corrigir dados sem depender do banco" com os it
 
 | Melhoria | Prioridade | Situação hoje |
 |----------|------------|---------------|
-| **Testes E2E (Playwright)**: login, comprovante, chamada, carta | Média | Pendente. Hoje há 62 testes unitários (shared-types, frontend e backend) |
+| **Testes E2E (Playwright)**: login, comprovante, chamada, carta | Média | Pendente. Hoje há 84 testes unitários (shared-types, frontend e backend) |
 | **Testes de integração da API** com banco de teste | Média | Pendente |
-| **Sentry** (erros do frontend e da API) | Média | Pendente. Hoje só há os logs do Railway; erro no celular do usuário passa despercebido |
 | **Analytics e feature flags reais** | Baixa | Camadas prontas e desligadas (`lib/analytics/analytics.ts`, `lib/feature-flags/flags.ts`); falta escolher o serviço (PostHog etc.) |
 | **N+1 nas tarefas automáticas** | Baixa | Pendente. `sincronizarBloqueiosInadimplencia` faz uma consulta por matrícula . Irrelevante no volume atual; revisar com centenas de alunos |
 
@@ -103,6 +100,17 @@ Sugestão: uma PR única "Admin: corrigir dados sem depender do banco" com os it
   - olhinho para mostrar/esconder a senha em todos os campos de senha;
   - alunos avisados quando um evento muda de horário, de local ou é cancelado (horários em Brasília);
   - aviso de nova mensalidade só para quem tem cobrança em aberto no mês, uma vez por mensalidade.
+- **[#62](https://github.com/OtavioAntocevicz/Athlon/pull/62)**:
+  - hierarquia de admins: dono com conta protegida contra exclusão, admins com permissões por área, desativar, nova senha, zerar autenticador e excluir;
+  - admin define nova senha de treinador e aluno.
+- **[#63](https://github.com/OtavioAntocevicz/Athlon/pull/63)–[#64](https://github.com/OtavioAntocevicz/Athlon/pull/64)**: segurança das APIs (bypass do MFA corrigido, limites por usuário, tentativas do código de recuperação, suporte a bucket separado para fotos). Detalhes em [SEGURANCA-CHECAGEM-APIS.md](./SEGURANCA-CHECAGEM-APIS.md).
+- **[#65](https://github.com/OtavioAntocevicz/Athlon/pull/65)**: API e build em Node 22.
+- **[#66](https://github.com/OtavioAntocevicz/Athlon/pull/66)**: o Railway republica a API também quando mudam os tipos compartilhados ou a configuração da raiz.
+- **Correções pelo admin, saúde do sistema e Sentry**:
+  - admin edita o cadastro de treinador (nome, e-mail, chave Pix) e de aluno (nome, e-mail, WhatsApp, RG, CPF);
+  - admin marca mensalidade como paga, isenta, desfaz e corrige valor ou vencimento, tudo na auditoria;
+  - **Saúde do sistema** no painel de uso: tarefas automáticas, e-mails, push e Sentry, com o último erro;
+  - Sentry na API e no site, sem dados pessoais, ligado só quando as variáveis existem.
 
 ### out/2026
 

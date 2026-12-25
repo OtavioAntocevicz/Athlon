@@ -8,6 +8,7 @@ import {
   Check,
   ChevronRight,
   KeyRound,
+  Pencil,
   Trash2,
   Mail,
 } from "lucide-react";
@@ -28,6 +29,7 @@ import { cn } from "@/lib/cn";
 import type { StatusMensalidade } from "@athlon/shared-types";
 import { useAdminAcesso } from "@/lib/admin-acesso";
 import { NovaSenhaModal } from "./NovaSenhaModal";
+import { EditarProfessorModal } from "./EditarCadastroModal";
 
 export function AdminProfessorDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -38,6 +40,7 @@ export function AdminProfessorDetailPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [excluirAberto, setExcluirAberto] = useState(false);
   const [senhaAberta, setSenhaAberta] = useState(false);
+  const [editarAberto, setEditarAberto] = useState(false);
   const [erroExcluir, setErroExcluir] = useState("");
   const [conviteFeedback, setConviteFeedback] = useState<{
     tipo: "sucesso" | "aviso" | "erro";
@@ -201,6 +204,10 @@ export function AdminProfessorDetailPage() {
 
         {acesso.pode("TREINADORES") && (
         <div className="mt-4 flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={() => setEditarAberto(true)}>
+            <Pencil className="h-4 w-4" />
+            Editar dados
+          </Button>
           <Button variant="outline" size="sm" disabled={statusMutation.isPending} onClick={toggleStatus}>
             {data.ativo ? "Desativar" : "Reativar"}
           </Button>
@@ -238,6 +245,7 @@ export function AdminProfessorDetailPage() {
           endpoint={`/admin/professores/${id}/senha`}
           nome={data.nome}
         />
+        <EditarProfessorModal open={editarAberto} onClose={() => setEditarAberto(false)} professor={data} />
 
         {conviteFeedback && (
           <Card

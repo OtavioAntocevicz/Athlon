@@ -1,4 +1,5 @@
 import cron from "node-cron";
+import { monitorar } from "../lib/saude.js";
 import { query } from "../lib/db.js";
 import { inicioDoMes, toMesReferenciaDate } from "../lib/utils.js";
 import {
@@ -79,13 +80,13 @@ async function notificarAtrasos() {
   }
 }
 
-export async function runAvisosJob() {
+async function avisosJob() {
   await processarAvisosAgendados();
   const { fecharVotacoesVencidas } = await import("../modules/carta/carta.service.js");
   await fecharVotacoesVencidas().catch((e) => console.error("[cron] votações da carta", e));
 }
 
-export async function runDiarioJob() {
+async function diarioJob() {
   await runAvisosJob();
   console.log("[cron] Marcando mensalidades atrasadas...");
   await marcarAtrasados();
@@ -95,7 +96,7 @@ export async function runDiarioJob() {
   await runAssinaturasDiario();
 }
 
-export async function runMensalJob() {
+async function mensalJob() {
   console.log("[cron] Gerando mensalidades do mês...");
   const turmas = await query<{ id: string }>(
     `SELECT id FROM "Turma" WHERE mensalidade_centavos IS NOT NULL AND arquivada_em IS NULL`,
@@ -110,17 +111,24 @@ export async function runMensalJob() {
   await runAssinaturasMensal();
 }
 
+/** As três tarefas, com sucesso e falha registrados para o painel de saúde do admin. */
+export const runAvisosJob = () => monitorar("job_avisos", avisosJob);
+export const runDiarioJob = () => monitorar("job_diario", diarioJob);
+export const runMensalJob = () => monitorar("job_mensal", mensalJob);
+
+const logFalha = (job: string) => (err: unknown) => console.error(`[cron] Falha no job ${job}:`, err);
+
 export function startCronJobs() {
   cron.schedule("0 * * * *", () => {
-    void runAvisosJob();
+    void runAvisosJob().catch(logFalha("avisos"));
   });
 
   cron.schedule("0 6 * * *", () => {
-    void runDiarioJob().then(() => registrarExecucaoLazy("diario"));
+    void runDiarioJob().then(() => registrarExecucaoLazy("diario")).catch(logFalha("diário"));
   });
 
   cron.schedule("0 7 1 * *", () => {
-    void runMensalJob().then(() => registrarExecucaoLazy("mensal"));
+    void runMensalJob().then(() => registrarExecucaoLazy("mensal")).catch(logFalha("mensal"));
   });
 }
 

@@ -7,6 +7,10 @@ import {
   adminTrocarTurmaSchema,
   adminDesbloquearSchema,
   adminNovaSenhaSchema,
+  adminUpdateProfessorSchema,
+  adminUpdateAlunoSchema,
+  adminMensalidadeAcaoSchema,
+  adminMensalidadeEditarSchema,
 } from "@athlon/shared-types";
 import { validate } from "../../middleware/validate.js";
 import {
@@ -23,6 +27,7 @@ import {
   registrarAuditoriaAdmin,
 } from "../../lib/auditoria.js";
 import * as adminService from "./admin.service.js";
+import * as correcoes from "./admin-correcoes.service.js";
 import { getUsoInfra } from "../../lib/uso-infra.js";
 
 export const adminRouter = Router();
@@ -34,6 +39,7 @@ adminRouter.use("/uso", requirePermissaoAdmin("USO"));
 adminRouter.use("/auditoria", requirePermissaoAdmin("AUDITORIA"));
 adminRouter.use("/professores", requirePermissaoAdminNaEscrita("TREINADORES"));
 adminRouter.use("/alunos", requirePermissaoAdminNaEscrita("ALUNOS"));
+adminRouter.use("/mensalidades", requirePermissaoAdmin("ALUNOS"));
 
 /** Uso do banco (Railway) e dos arquivos (Cloudflare R2). `?atualizar=1` ignora o cache. */
 adminRouter.get("/uso", async (req, res, next) => {
@@ -374,3 +380,67 @@ for (const [tipo, caminho] of [["professor", "/professores"], ["aluno", "/alunos
     }
   });
 }
+
+/** Corrige o cadastro do treinador: nome, e-mail de login e chave Pix. */
+adminRouter.patch("/professores/:id", validate(adminUpdateProfessorSchema), async (req, res, next) => {
+  try {
+    const id = String(req.params.id);
+    const { detalhe, antes } = await correcoes.editarProfessorAdmin(id, req.body);
+    await registrarAuditoriaAdmin(auditoriaFromRequest(req), AcoesAuditoria.EDITAR_PROFESSOR, "professor", id, {
+      antes,
+      depois: { nome: detalhe.nome, email: detalhe.email, chavePix: detalhe.chavePix },
+    });
+    res.json({ data: detalhe });
+  } catch (e) {
+    next(e);
+  }
+});
+
+/** Corrige o cadastro do aluno (e o e-mail de login, se ele tem conta). */
+adminRouter.patch("/alunos/:id", validate(adminUpdateAlunoSchema), async (req, res, next) => {
+  try {
+    const id = String(req.params.id);
+    const { detalhe, antes } = await correcoes.editarAlunoAdmin(id, req.body);
+    await registrarAuditoriaAdmin(auditoriaFromRequest(req), AcoesAuditoria.EDITAR_ALUNO, "aluno", id, {
+      antes,
+      depois: {
+        nome: [detalhe.nome, detalhe.sobrenome].filter(Boolean).join(" "),
+        email: detalhe.email,
+        telefone: detalhe.telefone,
+      },
+    });
+    res.json({ data: detalhe });
+  } catch (e) {
+    next(e);
+  }
+});
+
+/** Mensalidade do aluno: marcar paga, isentar ou desfazer (volta a ficar em aberto). */
+adminRouter.post("/mensalidades/:id/acao", validate(adminMensalidadeAcaoSchema), async (req, res, next) => {
+  try {
+    const id = String(req.params.id);
+    const acao = req.body.acao as "marcar_paga" | "isentar" | "desfazer";
+    const detalhes = await correcoes.acaoMensalidadeAdmin(id, acao);
+    const acaoAuditoria = {
+      marcar_paga: AcoesAuditoria.MENSALIDADE_PAGA,
+      isentar: AcoesAuditoria.MENSALIDADE_ISENTA,
+      desfazer: AcoesAuditoria.MENSALIDADE_DESFEITA,
+    }[acao];
+    await registrarAuditoriaAdmin(auditoriaFromRequest(req), acaoAuditoria, "mensalidade", id, detalhes);
+    res.json({ data: { ok: true } });
+  } catch (e) {
+    next(e);
+  }
+});
+
+/** Muda o valor ou o vencimento de uma mensalidade. */
+adminRouter.patch("/mensalidades/:id", validate(adminMensalidadeEditarSchema), async (req, res, next) => {
+  try {
+    const id = String(req.params.id);
+    const detalhes = await correcoes.editarMensalidadeAdmin(id, req.body);
+    await registrarAuditoriaAdmin(auditoriaFromRequest(req), AcoesAuditoria.MENSALIDADE_EDITADA, "mensalidade", id, detalhes);
+    res.json({ data: { ok: true } });
+  } catch (e) {
+    next(e);
+  }
+});

@@ -6,6 +6,8 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { SectionTitle } from "@/components/ui/sheet-list";
 import { BarraUso, formatBytes, nivelUso, porcentagem } from "./uso";
+import { avaliarSaude } from "./saude";
+import { sentrySiteAtivo } from "@/lib/sentry";
 
 function Linha({ titulo, bytes, limite }: { titulo: string; bytes: number; limite: number }) {
   const pct = porcentagem(bytes, limite);
@@ -32,6 +34,9 @@ export function AdminUsoResumo() {
     staleTime: 5 * 60 * 1000,
   });
   if (!data) return null;
+  const alertas = data.saude
+    ? avaliarSaude(data.saude, sentrySiteAtivo).filter((l) => l.nivel === "falha" || l.nivel === "atencao")
+    : [];
 
   return (
     <>
@@ -46,6 +51,11 @@ export function AdminUsoResumo() {
           {data.arquivos && !data.arquivos.erro && (
             <Linha titulo="Arquivos (R2)" bytes={data.arquivos.bytes} limite={data.arquivos.limiteBytes} />
           )}
+          <p className={cn("text-[13px] font-semibold", alertas.length ? "text-destructive" : "text-success")}>
+            {alertas.length
+              ? `Saúde: ${alertas.map((a) => a.titulo.toLowerCase()).join(", ")} ${alertas.length === 1 ? "precisa" : "precisam"} de atenção`
+              : "Saúde: tudo em dia"}
+          </p>
         </div>
         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
       </button>

@@ -699,9 +699,10 @@ export async function obterAlunoAdmin(alunoId: string) {
     cpf: string | null;
     criado_em: string;
     conta_criada_em: string | null;
+    conta_email: string | null;
   }>(
     `SELECT a.id, a.nome, a.sobrenome, a.telefone, a.email, a.rg, a.cpf, a.criado_em,
-            u.criado_em AS conta_criada_em
+            u.criado_em AS conta_criada_em, u.email AS conta_email
      FROM "Aluno" a
      LEFT JOIN "Usuario" u ON u.id = a.usuario_id
      WHERE a.id = $1`,
@@ -747,16 +748,22 @@ export async function obterAlunoAdmin(alunoId: string) {
 
   const pagamentos = await query<{
     id: string;
+    turma_id: string;
+    turma_nome: string;
     mes_referencia: string;
     valor_centavos: number;
+    valor_original_centavos: number | null;
     status: string;
     vencimento: string | null;
+    observacao: string | null;
   }>(
-    `SELECT id, mes_referencia, valor_centavos, status, vencimento
-     FROM "Pagamento"
-     WHERE aluno_id = $1
-     ORDER BY mes_referencia DESC
-     LIMIT 12`,
+    `SELECT p.id, p.turma_id, t.nome AS turma_nome, p.mes_referencia, p.valor_centavos,
+            p.valor_original_centavos, p.status, p.vencimento, p.observacao
+     FROM "Pagamento" p
+     JOIN "Turma" t ON t.id = p.turma_id
+     WHERE p.aluno_id = $1
+     ORDER BY p.mes_referencia DESC, t.nome
+     LIMIT 24`,
     [alunoId],
   );
 
@@ -766,10 +773,14 @@ export async function obterAlunoAdmin(alunoId: string) {
     .filter((p) => !isMesFuturo(p.mes_referencia, hoje))
     .map((p) => ({
       id: p.id,
+      turmaId: p.turma_id,
+      turmaNome: p.turma_nome,
       mesReferencia: p.mes_referencia,
       valorCentavos: p.valor_centavos,
       status: statusEfetivo(p, hoje),
       vencimento: p.vencimento ?? null,
+      observacao: p.observacao ?? null,
+      isentaPeloAdmin: p.valor_original_centavos != null,
     }));
 
   return {
@@ -777,13 +788,15 @@ export async function obterAlunoAdmin(alunoId: string) {
     nome: aluno.nome,
     sobrenome: aluno.sobrenome ?? "",
     telefone: aluno.telefone,
-    email: aluno.email,
+    // O e-mail que vale para o login é o da conta; o do cadastro do aluno pode estar desatualizado.
+    email: aluno.conta_email ?? aluno.email,
     rg: aluno.rg ?? null,
     cpf: aluno.cpf ?? null,
     criadoEm: new Date(aluno.criado_em).toISOString(),
     contaCriadaEm: aluno.conta_criada_em
       ? new Date(aluno.conta_criada_em).toISOString()
       : null,
+    temConta: aluno.conta_criada_em != null,
     turmas,
     mensalidades,
   };

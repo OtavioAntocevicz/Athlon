@@ -3,6 +3,9 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_URL: string;
+  /** Sentry do site (opcional). */
+  readonly VITE_SENTRY_DSN?: string;
+  readonly VITE_APP_VERSION?: string;
 }
 
 interface ImportMeta {

@@ -13,6 +13,8 @@ export default defineConfig({
       includeAssets: ["logo.png", "icon-192.png", "icon-512.png", "push-handler.js"],
       workbox: {
         importScripts: ["push-handler.js"],
+        // Sentry carrega sob demanda; não entra no download inicial do PWA.
+        globIgnores: ["**/node_modules/**/*", "**/sentry-sdk-*.js"],
         navigateFallback: "index.html",
         navigateFallbackDenylist: [/^\/api/, /\/[^/?]+\.[^/]+$/],
       },

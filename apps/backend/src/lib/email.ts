@@ -1,5 +1,28 @@
 import { env } from "../config/env.js";
 import { escapeHtml } from "./security.js";
+import { registrarFalha, registrarOk } from "./saude.js";
+
+/** Envia pelo Resend e registra sucesso/falha no painel de saúde do admin. */
+async function enviarResend(payload: { from: string; to: string; subject: string; html: string }) {
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.resendApiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      const body = await response.text();
+      throw new Error(`Falha ao enviar e-mail (HTTP ${response.status}): ${body}`);
+    }
+  } catch (err) {
+    void registrarFalha("email", err);
+    throw err;
+  }
+  void registrarOk("email");
+}
 
 type SendPasswordResetEmailInput = {
   to: string;
@@ -32,24 +55,12 @@ export async function sendPasswordResetEmail(input: SendPasswordResetEmailInput)
     return;
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.resendApiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: env.emailFrom,
-      to: input.to,
-      subject,
-      html,
-    }),
+  await enviarResend({
+    from: env.emailFrom,
+    to: input.to,
+    subject,
+    html,
   });
-
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Falha ao enviar e-mail: ${body}`);
-  }
 }
 
 type SendProfessorWelcomeEmailInput = {
@@ -81,24 +92,12 @@ export async function sendProfessorWelcomeEmail(
     return;
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.resendApiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: env.emailFrom,
-      to: input.to,
-      subject,
-      html,
-    }),
+  await enviarResend({
+    from: env.emailFrom,
+    to: input.to,
+    subject,
+    html,
   });
-
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Falha ao enviar e-mail: ${body}`);
-  }
 }
 
 type SendChamadoRespondidoEmailInput = {
@@ -136,24 +135,12 @@ export async function sendChamadoRespondidoEmail(
     return;
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.resendApiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: env.emailFrom,
-      to: input.to,
-      subject,
-      html,
-    }),
+  await enviarResend({
+    from: env.emailFrom,
+    to: input.to,
+    subject,
+    html,
   });
-
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Falha ao enviar e-mail: ${body}`);
-  }
 }
 
 type SendEmailVerificationInput = {
@@ -193,24 +180,12 @@ export async function sendAccountExistsEmail(
     return;
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.resendApiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: env.emailFrom,
-      to: input.to,
-      subject,
-      html,
-    }),
+  await enviarResend({
+    from: env.emailFrom,
+    to: input.to,
+    subject,
+    html,
   });
-
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Falha ao enviar e-mail: ${body}`);
-  }
 }
 
 export async function sendEmailVerificationEmail(
@@ -236,22 +211,10 @@ export async function sendEmailVerificationEmail(
     return;
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.resendApiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: env.emailFrom,
-      to: input.to,
-      subject,
-      html,
-    }),
+  await enviarResend({
+    from: env.emailFrom,
+    to: input.to,
+    subject,
+    html,
   });
-
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Falha ao enviar e-mail: ${body}`);
-  }
 }

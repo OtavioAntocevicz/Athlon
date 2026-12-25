@@ -1,3 +1,4 @@
+import { registrarFalha, registrarOk } from "../../saude.js";
 import webpush from "web-push";
 import { env } from "../../../config/env.js";
 import { listarDispositivosDoUsuario, invalidarDispositivo } from "../../devices/device.service.js";
@@ -63,6 +64,7 @@ export const webPushProvider: NotificationProvider = {
             TTL: 60 * 60 * 24,
             urgency: "high",
           });
+          void registrarOk("push");
         } catch (err: unknown) {
           const status = (err as { statusCode?: number })?.statusCode;
           if (status === 404 || status === 410 || status === 403) {
@@ -70,6 +72,7 @@ export const webPushProvider: NotificationProvider = {
             return;
           }
           console.error("[web-push] falha ao enviar", status ?? err);
+          void registrarFalha("push", err);
         }
       }),
     );
