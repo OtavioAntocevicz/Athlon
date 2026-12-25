@@ -1,6 +1,17 @@
 [build]
 builder = "NIXPACKS"
 buildCommand = "pnpm install && pnpm --filter @athlon/backend build"
+# Só reconstrói a API quando muda algo que ela usa: o backend, os tipos compartilhados
+# ou a configuração da raiz (versão do Node, dependências, este arquivo).
+watchPatterns = [
+  "/apps/backend/**",
+  "/packages/shared-types/**",
+  "/package.json",
+  "/pnpm-lock.yaml",
+  "/pnpm-workspace.yaml",
+  "/.nvmrc",
+  "/railway.toml",
+]
 
 [deploy]
 # Migra o banco na subida (rede interna do Railway) e sobe a API.
